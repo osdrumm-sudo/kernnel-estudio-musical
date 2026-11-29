@@ -294,7 +294,8 @@ service cloud.firestore {
     && resource.data.ownerUid == request.resource.data.ownerUid
     && resource.data.version == request.resource.data.version
     && request.resource.data.revision == resource.data.revision + 1;
-   allow delete: if isAdmin() || (isAuthorized() && resource.data.ownerUid == request.auth.uid);
+   allow delete: if isAdmin() || (isAuthorized() && resource.data.ownerUid == request.auth.uid
+    && hasEvaluationPermission(resource.data.version));
   }
 
   match /{document=**} { allow read, write: if false; }
