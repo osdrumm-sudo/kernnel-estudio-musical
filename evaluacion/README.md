@@ -23,6 +23,19 @@
 - Borrador local por UID/versión, exportación JSON, guardado explícito con transacción Firestore y revisión optimista. Si otro dispositivo cambió el informe, hay que resolverlo antes de guardar.
 - No se modifica ninguna canción, repertorio, minieditor ni archivo privado con este portal.
 
+## Registro cronológico de cambios por pendiente (29/11/2026)
+
+Cada ítem de las listas Full e Inicial contiene un **historial compartido de cambios**. Un registro corresponde a un cambio individual y queda asociado a un ID de checklist; no altera las respuestas del evaluador. Solo el administrador puede incorporarlo, aportar el commit o PR, la URL de pruebas y la fecha exacta de incorporación.
+
+- `Sin fecha de pruebas`: cambio planificado o en desarrollo, todavía no se anuncia como desplegado.
+- `Fecha de pruebas`: se agrega únicamente después de comprobar que la versión está efectivamente disponible en un entorno de prueba. Es obligatoria una referencia técnica y una URL HTTPS de ese entorno.
+- `Fecha pública`: se agrega **después** de pruebas y una vez verificada la publicación en producción. Se bloquean fechas anteriores a pruebas y fechas futuras.
+- Las fechas confirmadas no pueden borrarse o alterarse; si hay una corrección se crea un registro adicional. Nunca se usa automáticamente la fecha de un commit como fecha de incorporación a pruebas.
+- Los evaluadores autorizados pueden leer los cambios de su versión; no pueden crear, publicar o borrar registros.
+- Los registros se almacenan en `evaluationChanges/{id}`; no se almacenan dentro de documentos de canciones ni de listas privadas de otro usuario.
+- Es imprescindible desplegar y probar las **reglas propuestas de Firestore** antes de activar esta función. GitHub Actions comprueba sintaxis de JS y reglas estáticas, pero **no** reemplaza una sesión real ni la validación con Firebase Emulator.
+- **Aún no existe un enlace operativo del portal de pruebas**: la rama GitHub y su PR son para revisión de código. No anunciar disponibilidad hasta desplegar un entorno autenticado real.
+
 ## Reconciliación de reglas recibidas (27/11/2026)
 Se integró en `firestore.rules` el bloque QA sobre el texto completo proporcionado por el administrador (239 líneas), en lugar de sustituir las reglas vigentes por la versión del repositorio. Se conservaron **sin cambios** los permisos de `studyNotes`, `studyProgress`, `studyRooms`, invitaciones, partituras por partes, reloj de salas, biblioteca incremental, acceso Google y estadísticas. Se añadió solamente el bloque de `evaluationProfiles`, `evaluationRoles` y `evaluationReports` antes del cierre denegatorio.
 
