@@ -49,6 +49,8 @@
         <label>Prioridad<select id="filter-priority"><option value="all">Todas</option><option value="P0">P0 · Crítica</option><option value="P1">P1 · Principal</option><option value="P2">P2 · Posterior</option></select></label>
         <label>Resultado<select id="filter-result"><option value="all">Todos</option><option value="pending">Sin evaluar</option><option value="passed">Aprobado</option><option value="issue">Con incidencia</option><option value="blocked">Bloqueado / aún no disponible</option><option value="na">No aplica</option></select></label>
       </div>
+      <p id="change-status" class="hint" role="status" aria-live="polite">El historial de incorporación a pruebas se cargará al seleccionar una versión.</p>
+      <p class="hint">Cada cambio se registra en su ítem, indicando su incorporación al entorno de pruebas antes de la publicación pública. Una fecha de commit no equivale a un despliegue.</p>
       <p class="hint">Marca una casilla solo después de comprobar la prueba. También puedes indicar una incidencia o que la función aún no está disponible. El checklist no certifica automáticamente el estado del desarrollo.</p>
       <div id="checklist" class="checklist"></div>
       <div class="general-notes"><label for="general-notes">Observaciones generales de esta versión</label><textarea id="general-notes" maxlength="3000" rows="4" placeholder="Problemas encontrados, equipo/navegador, pasos para reproducir…"></textarea></div>
