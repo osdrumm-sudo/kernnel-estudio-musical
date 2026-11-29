@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isGoogleUser() {
+   return request.auth != null
+    && request.auth.token.firebase.sign_in_provider == 'google.com'
+    && request.auth.token.email_verified == true;
+  }
+  function isAdmin() { return isGoogleUser() && request.auth.token.email == 'ols.bds@gmail.com'; }
+  function isAuthorized() {
+   return isGoogleUser() && (isAdmin() || get(/databases/$(database)/documents/authorizedEmails/$(request.auth.token.email)).data.active == true);
+  }
+  function isOwner(userId) { return isAuthorized() && request.auth.uid == userId; }
+  match /authorizedEmails/{email} {
+   allow get: if isGoogleUser() && (isAdmin() || request.auth.token.email == email);
+   allow list: if isAdmin();
+   allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['active']) && request.resource.data.active is bool;
+   allow delete: if isAdmin();
+  }
+  match /accessRequests/{userId} {
+   allow create: if isGoogleUser() && request.auth.uid == userId
+    && request.resource.data.keys().hasAll(['email','name','reason','status','createdAt'])
+    && request.resource.data.keys().hasOnly(['email','name','reason','status','createdAt'])
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+    && request.resource.data.reason is string && request.resource.data.reason.size() <= 1000
+    && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+   allow get: if isGoogleUser() && (isAdmin() || request.auth.uid == userId);
+   allow list: if isAdmin();
+   allow update, delete: if isAdmin();
+  }
+  match /users/{userId}/kernnelSaves/{saveId} { allow read, write: if isOwner(userId) && saveId == 'latest'; }
+  match /users/{userId}/kernnelSnapshots/{snapshotId}/parts/{partId} { allow read, write: if isOwner(userId); }
+  match /users/{userId}/profile/display {
+   allow get: if isOwner(userId);
+   allow create, update: if isOwner(userId)
+    && request.resource.data.keys().hasOnly(['displayName'])
+    && request.resource.data.displayName is string
+    && request.resource.data.displayName.size() > 0
+    && request.resource.data.displayName.size() <= 60;
+  }
+  // Estadísticas separadas: nunca contienen información musical.
+  match /usageSessions/{sessionId} {
+   allow read: if isAdmin();
+   allow create: if isAuthorized()
+    && request.resource.data.keys().hasOnly(['uid','email','seconds','lastSeen'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.seconds == 0
+    && request.resource.data.lastSeen == request.time;
+   allow update: if isAuthorized()
+    && resource.data.uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['uid','email','seconds','lastSeen'])
+    && request.resource.data.uid == resource.data.uid
+    && request.resource.data.email == resource.data.email
+    && request.resource.data.seconds is int
+    && request.resource.data.seconds >= resource.data.seconds
+    && request.resource.data.seconds <= resource.data.seconds + 120
+    && request.resource.data.lastSeen == request.time;
+   allow delete: if isAdmin();
+  }
+  // Biblioteca incremental: sólo su propietario autorizado puede acceder.
+  function validSyncHead() {
+   let d = request.resource.data;
+   return d.keys().hasAll(['version','kind','id','hash','modifiedAt','name','parts','bytes','deleted','history','committedAt'])
+    && d.keys().hasOnly(['version','kind','id','hash','modifiedAt','name','parts','bytes','deleted','history','committedAt'])
+    && d.version is string && d.version.size() <= 100
+    && d.kind in ['temas','repertorios'] && d.id is string && d.id.size() <= 500
+    && d.name is string && d.name.size() <= 2000
+    && d.modifiedAt is number && d.modifiedAt > 0
+    && d.parts is int && d.parts >= 0 && d.parts <= 300
+    && d.bytes is int && d.bytes >= 0 && d.bytes <= 26214400
+    && d.deleted is bool && ((d.deleted && d.hash == null && d.parts == 0) || (!d.deleted && d.hash is string && d.hash.size() == 64 && d.parts > 0))
+    && d.history is list && d.history.size() > 0 && d.history.size() <= 20
+    && d.committedAt == request.time;
+  }
+  match /users/{userId}/syncItems/{itemId} {
+   allow read: if isOwner(userId);
+   allow create, update: if isOwner(userId) && validSyncHead();
+   // Las eliminaciones se registran como versiones, no borran el historial.
+   allow delete: if false;
+  }
+  match /users/{userId}/syncVersions/{versionId}/parts/{partId} {
+   allow read, delete: if isOwner(userId);
+   allow create: if isOwner(userId)
+    && request.resource.data.keys().hasOnly(['index','payload'])
+    && request.resource.data.index is int && request.resource.data.index >= 0 && request.resource.data.index < 300
+    && request.resource.data.payload is string && request.resource.data.payload.size() <= 560000;
+   allow update: if false;
+  }
+
+  // Portal QA: registros propios (la lista sólo puede consultarla administración).
+  match /evaluationProfiles/{userId} {
+   allow get: if isAdmin() || (isAuthorized() && request.auth.uid == userId);
+   allow list: if isAdmin();
+   allow create, update: if isAuthorized() && request.auth.uid == userId
+    && request.resource.data.keys().hasAll(['uid','email','displayName','lastSeen'])
+    && request.resource.data.keys().hasOnly(['uid','email','displayName','lastSeen'])
+    && request.resource.data.uid == userId
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.displayName is string
+    && request.resource.data.displayName.size() <= 80
+    && request.resource.data.lastSeen == request.time;
+   allow delete: if isAdmin() || (isAuthorized() && request.auth.uid == userId);
+  }
+  function validEvaluatorRole() {
+   let d = request.resource.data;
+   return d.keys().hasAll(['email','active','versions','updatedAt'])
+    && d.keys().hasOnly(['email','active','versions','updatedAt'])
+    && d.email is string && d.email.size() >= 3 && d.email.size() <= 200
+    && d.active is bool
+    && d.versions is list && d.versions.size() <= 2
+    && d.versions.hasOnly(['full','initial'])
+    && d.updatedAt == request.time;
+  }
+  function hasEvaluationPermission(version) {
+   return isAuthorized() && exists(/databases/$(database)/documents/evaluationRoles/$(request.auth.uid))
+    && get(/databases/$(database)/documents/evaluationRoles/$(request.auth.uid)).data.active == true
+    && version in get(/databases/$(database)/documents/evaluationRoles/$(request.auth.uid)).data.versions;
+  }
+  match /evaluationRoles/{userId} {
+   allow get: if isAdmin() || (isAuthorized() && request.auth.uid == userId);
+   allow list: if isAdmin();
+   allow create, update: if isAdmin() && validEvaluatorRole();
+   allow delete: if isAdmin();
+  }
+  function validEvaluationReport(reportId) {
+   let d = request.resource.data;
+   return d.keys().hasAll(['ownerUid','version','answers','generalNotes','revision','updatedAt'])
+    && d.keys().hasOnly(['ownerUid','version','answers','generalNotes','revision','updatedAt'])
+    && d.ownerUid == request.auth.uid
+    && d.version in ['full','initial']
+    && reportId == request.auth.uid + '_' + d.version
+    && d.answers is map && d.answers.keys().size() <= 160
+    && d.generalNotes is string && d.generalNotes.size() <= 3000
+    && d.revision is int && d.revision >= 1 && d.revision <= 1000000
+    && d.updatedAt == request.time;
+  }
+  match /evaluationReports/{reportId} {
+   // Leer también cuando todavía no existe informe; nunca depende de resource.data.
+   allow get: if isAdmin() || (isAuthorized() && (
+    (reportId == request.auth.uid + '_full' && hasEvaluationPermission('full')) ||
+    (reportId == request.auth.uid + '_initial' && hasEvaluationPermission('initial'))));
+   allow list: if isAdmin();
+   allow create: if (isAdmin() || hasEvaluationPermission(request.resource.data.version))
+    && validEvaluationReport(reportId) && request.resource.data.revision == 1;
+   allow update: if (isAdmin() || hasEvaluationPermission(request.resource.data.version))
+    && validEvaluationReport(reportId)
+    && resource.data.ownerUid == request.resource.data.ownerUid
+    && resource.data.version == request.resource.data.version
+    && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if isAdmin() || (isAuthorized() && resource.data.ownerUid == request.auth.uid
+    && hasEvaluationPermission(resource.data.version));
+  }
+
+  // Historial compartido por ítem: el administrador registra cada cambio después del despliegue.
+  // Las fechas son pruebas de despliegue, no la fecha del commit GitHub.
+  function validEvaluationChange() {
+   let d = request.resource.data;
+   return d.keys().hasAll(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
+    && d.keys().hasOnly(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
+    && d.itemId is string && d.itemId.matches('^(F-[A-Z][0-9][0-9]|I-[A-Z][0-9][0-9]|Q-[0-9][0-9])
+ }
+})
+    && d.version in ['full','initial']
+    && ((d.itemId.matches('^F-.*') && d.version == 'full')
+     || (d.itemId.matches('^I-.*') && d.version == 'initial')
+     || d.itemId.matches('^Q-.*'))
+    && d.description is string && d.description.size() >= 8 && d.description.size() <= 1200
+    && d.reference is string && d.reference.size() <= 250
+    && d.testUrl is string && d.testUrl.size() <= 500
+    && (d.testAt == null || (d.testAt is timestamp && d.testAt <= request.time))
+    && (d.publicAt == null || (d.publicAt is timestamp && d.publicAt <= request.time))
+    && (d.publicAt == null || (d.testAt != null && d.publicAt >= d.testAt))
+    && (d.testAt == null || (d.testUrl.matches('^https://.+') && d.reference.size() > 0))
+    && d.recordedAt is timestamp && d.updatedAt == request.time;
+  }
+  match /evaluationChanges/{changeId} {
+   allow get, list: if isAdmin() || hasEvaluationPermission(resource.data.version);
+   allow create: if isAdmin() && validEvaluationChange()
+    && request.resource.data.recordedAt == request.time;
+   // Fechas confirmadas e información de autoría son inmutables.
+   // Solo puede completarse el paso pruebas -> publicación pública.
+   allow update: if isAdmin() && validEvaluationChange()
+    && request.resource.data.itemId == resource.data.itemId
+    && request.resource.data.version == resource.data.version
+    && request.resource.data.description == resource.data.description
+    && (resource.data.testAt == null || request.resource.data.reference == resource.data.reference)
+    && request.resource.data.recordedAt == resource.data.recordedAt
+    && (resource.data.testAt == null || request.resource.data.testAt == resource.data.testAt)
+    && (resource.data.publicAt == null || request.resource.data.publicAt == resource.data.publicAt)
+    && (resource.data.testAt == null || request.resource.data.testUrl == resource.data.testUrl);
+   allow delete: if false;
+  }
+
+  match /{document=**} { allow read, write: if false; }
+ }
+}
