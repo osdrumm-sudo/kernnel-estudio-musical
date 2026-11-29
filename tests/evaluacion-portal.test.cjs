@@ -157,3 +157,46 @@ test('revocar rol impide borrar también un informe existente',()=>{
  const rules=read('firestore.rules');
  assert.match(rules,/allow delete: if isAdmin\(\) \|\| \(isAuthorized\(\) && resource\.data\.ownerUid == request\.auth\.uid\s*&& hasEvaluationPermission\(resource\.data\.version\)\);/);
 });
+
+
+test('cada ítem del checklist integra un historial de cambios con fecha de pruebas',()=>{
+ const script=read('evaluacion/app.js');
+ const html=read('evaluacion/index.html');
+ assert.match(script,/renderItemChanges\(item,article\)/);
+ assert.match(script,/state\.changes\.filter\(change=>change\.itemId===item\.id\)/);
+ assert.match(script,/Pruebas: /);
+ assert.match(script,/Público: /);
+ assert.match(script,/Fecha de incorporación a pruebas: pendiente/);
+ assert.match(html,/id="change-status"/);
+});
+
+test('solo administración puede registrar cambios y fechas de incorporación a pruebas',()=>{
+ const script=read('evaluacion/app.js');
+ const rules=read('firestore.rules');
+ assert.match(script,/if\(state\.admin\)\{\s*const form=node\('details','change-form'\)/);
+ assert.match(script,/if\(state\.admin&&!c\.testAt\)/);
+ assert.match(script,/async function recordTestDate\(change\)/);
+ assert.match(rules,/match \/evaluationChanges\/\{changeId\}/);
+ assert.match(rules,/allow create: if isAdmin\(\) && validEvaluationChange\(\)/);
+ assert.match(rules,/allow update: if isAdmin\(\) && validEvaluationChange\(\)/);
+ assert.match(rules,/allow delete: if false;/);
+});
+
+test('no se puede registrar como pública una mejora que no pasó por pruebas',()=>{
+ const script=read('evaluacion/app.js'),rules=read('firestore.rules');
+ assert.match(script,/if\(state\.admin&&c\.testAt&&!c\.publicAt\)/);
+ assert.match(script,/date<stage\|\|date>new Date\(\)/);
+ assert.match(rules,/d\.publicAt == null \|\| \(d\.testAt != null && d\.publicAt >= d\.testAt\)/);
+ assert.match(rules,/d\.testAt == null \|\| \(d\.testUrl\.matches\('\^https:/);
+});
+
+test('las fechas confirmadas son inmutables y el historial se recupera desde Firebase',()=>{
+ const script=read('evaluacion/app.js'),rules=read('firestore.rules');
+ assert.match(script,/sdk\.query\(sdk\.collection\(state\.db,'evaluationChanges'\),sdk\.where\('version','==',version\)\)/);
+ assert.match(script,/testAt:testAt\?sdk\.Timestamp\.fromDate\(testAt\):null,publicAt:null/);
+ assert.match(script,/testAt:sdk\.Timestamp\.fromDate\(date\)/);
+ assert.match(script,/publicAt:sdk\.Timestamp\.fromDate\(date\)/);
+ assert.match(rules,/resource\.data\.testAt == null \|\| request\.resource\.data\.testAt == resource\.data\.testAt/);
+ assert.match(rules,/resource\.data\.publicAt == null \|\| request\.resource\.data\.publicAt == resource\.data\.publicAt/);
+ assert.match(rules,/allow get, list: if isAdmin\(\) \|\| hasEvaluationPermission\(resource\.data\.version\)/);
+});
