@@ -5,7 +5,7 @@ const ADMIN='ols.bds@gmail.com';
 const $=id=>document.getElementById(id);
 const state={sdk:null,auth:null,db:null,user:null,admin:false,role:null,versions:[],
   version:null,report:null,remote:null,baselineRevision:0,conflicted:false,dirty:false,
-  epoch:0,openEpoch:0,roleUnsubscribe:null,adminUsers:[],adminRoles:new Map()};
+  epoch:0,openEpoch:0,roleUnsubscribe:null,adminUsers:[],adminRoles:new Map(),changes:[],changesLoaded:false};
 function node(tag,cls,text){
  const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;
 }
@@ -112,6 +112,8 @@ async function openVersion(version){
  if(!Core.canEvaluate(state.role,state.admin,version)||!state.user)return;
  const opening=++state.openEpoch;
  state.version=version;
+ state.changes=[];state.changesLoaded=false;
+ message('change-status','Consultando historial de cambios de la plataforma de pruebas…');
  $('review').hidden=false;
  for(const v of Core.VERSIONS)$('choose-'+v).setAttribute('aria-pressed',String(v===version));
  message('review-title',Catalog.versionNames[version]);
@@ -136,6 +138,7 @@ async function openVersion(version){
   $('draft-warning').hidden=!state.conflicted;
   $('save-report').disabled=state.conflicted;
   renderChecklist();
+  loadChanges(version,opening);
   message('save-status',state.conflicted?'Conflicto de borradores: elige versión antes de guardar.':
    state.dirty?'Borrador de este dispositivo pendiente de guardar.':'Evaluación lista; versión de nube '+remote.revision+'.');
  }catch(e){
@@ -146,9 +149,145 @@ async function openVersion(version){
   $('draft-warning').hidden=true;
   $('save-report').disabled=true;
   renderChecklist();
+  loadChanges(version,opening);
   message('save-status','Sin lectura de nube. No se permite sobrescribir: '+classify(e));
  }
 }
+
+function asDate(v){
+ if(!v)return null;
+ if(typeof v.toDate==='function')return v.toDate();
+ if(typeof v==='string')return new Date(v);
+ return null;
+}
+function dateDisplay(v){
+ const d=asDate(v);return d&&!Number.isNaN(d.valueOf())
+  ?d.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'})
+  :'Pendiente de incorporación';
+}
+function dateInputValue(d){
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+day;
+}
+function parseInputDate(value){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const d=new Date(value+'T00:00:00');
+ return Number.isNaN(d.valueOf())||dateInputValue(d)!==value?null:d;
+}
+async function loadChanges(version,opening){
+ try{
+  cloudReady();
+  const sdk=state.sdk;
+  const q=sdk.query(sdk.collection(state.db,'evaluationChanges'),sdk.where('version','==',version));
+  const snap=await sdk.getDocsFromServer(q);
+  if(opening!==state.openEpoch||state.version!==version)return;
+  state.changes=snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+  state.changesLoaded=true;
+  state.changes.sort((a,b)=>(asDate(b.testAt)?.getTime()||0)-(asDate(a.testAt)?.getTime()||0));
+  message('change-status','Historial cargado: '+state.changes.length+
+   ' cambios registrados en '+Catalog.versionNames[version]+'. Fechas de prueba solo con evidencia de despliegue.');
+  renderChecklist();
+ }catch(error){
+  if(opening!==state.openEpoch||state.version!==version)return;
+  state.changes=[];state.changesLoaded=false;
+  message('change-status','No se puede consultar el historial de cambios: '+classify(error)+
+    '. Las fechas de pruebas no están verificadas.');
+  renderChecklist();
+ }
+}
+function renderItemChanges(item,article){
+ const holder=node('section','item-changes');
+ holder.setAttribute('aria-label','Historial de cambios para '+item.title);
+ holder.append(node('strong','item-changes-heading','Cambios incorporados a esta función'));
+ const records=state.changes.filter(change=>change.itemId===item.id);
+ if(!state.changesLoaded)holder.append(node('p','hint','Historial no confirmado: consulta en curso o error de lectura.'));
+ else if(!records.length)holder.append(node('p','hint','Sin cambios registrados. Fecha de incorporación a pruebas: pendiente.'));
+ else{
+  for(const c of records){
+   const entry=node('div','change-entry'),description=node('p','',c.description);
+   const dates=node('small','', 'Pruebas: '+dateDisplay(c.testAt)+' · Público: '+
+    (c.publicAt?dateDisplay(c.publicAt):'Aún no publicado'));
+   entry.append(description,dates);
+   if(c.reference)entry.append(node('small','', 'Versión / commit: '+c.reference));
+   if(c.testUrl){
+    const link=node('a','','Ver implementación de prueba');
+    link.href=c.testUrl;link.target='_blank';link.rel='noopener noreferrer';entry.append(link);
+   }
+   if(state.admin&&c.testAt&&!c.publicAt){
+    const publish=node('button','tiny-action','Registrar fecha de publicación');
+    publish.type='button';
+    publish.addEventListener('click',()=>recordPublicDate(c));
+    entry.append(publish);
+   }
+   holder.append(entry);
+  }
+ }
+ if(state.admin){
+  const form=node('details','change-form');
+  const head=node('summary','','+ Registrar cambio de este ítem');form.append(head);
+  const fields=node('div','change-fields');
+  const control=(labelText,type,placeholder,maxlength)=>{
+   const label=node('label','',labelText);
+   const el=node(type==='textarea'?'textarea':'input');
+   if(type!=='textarea')el.type=type;
+   if(placeholder)el.placeholder=placeholder;
+   if(maxlength)el.maxLength=maxlength;
+   label.append(el);fields.append(label);return el;
+  };
+  const description=control('Cambio implementado','textarea','Qué se modificó y qué debe comprobar el evaluador',1200);
+  description.required=true;description.rows=2;
+  const reference=control('Commit o referencia técnica','text','SHA de GitHub, PR u otro identificador',250);
+  const url=control('URL real de la plataforma de pruebas','url','https://...',500);
+  const date=control('Fecha en que quedó disponible en PRUEBAS','date');
+  date.max=dateInputValue(new Date());
+  fields.append(node('small','hint','Deja fecha y URL vacías si el cambio sigue en desarrollo. No confundas la fecha del commit con la puesta a disposición en pruebas.'));
+  const submit=node('button','primary','Añadir historial');
+  submit.type='button';
+  const status=node('p','hint','');
+  submit.addEventListener('click',async()=>{
+   if(!state.admin||!state.user)return;
+   const desc=description.value.trim(),ref=reference.value.trim(),testUrl=url.value.trim(),testAt=parseInputDate(date.value);
+   if(desc.length<8){status.textContent='Describe el cambio con al menos ocho caracteres.';return;}
+   if(date.value&&!testAt){status.textContent='La fecha de pruebas no es válida.';return;}
+   if(testAt&&(testAt>new Date()||!/^https:\/\/.+/.test(testUrl)||!ref)){
+    status.textContent='Para registrar pruebas, indica fecha real, URL HTTPS verificable y commit o referencia técnica.';return;
+   }
+   if(!testAt&&testUrl){status.textContent='No registres una URL de pruebas sin la fecha real de incorporación.';return;}
+   if(!confirm('¿Registrar este cambio en '+item.id+'? La descripción y la fecha de pruebas confirmada serán permanentes.'))return;
+   submit.disabled=true;status.textContent='Guardando el registro en Firestore…';
+   try{
+    cloudReady();const sdk=state.sdk,v=state.version;
+    await sdk.setDoc(sdk.doc(state.db,'evaluationChanges',crypto.randomUUID()),{
+     itemId:item.id,version:v,description:desc,reference:ref,testUrl,
+     testAt:testAt?sdk.Timestamp.fromDate(testAt):null,publicAt:null,
+     recordedAt:sdk.serverTimestamp(),updatedAt:sdk.serverTimestamp()
+    });
+    status.textContent='Cambio registrado.';
+    await loadChanges(v,state.openEpoch);
+   }catch(e){status.textContent='No se guardó: '+classify(e);submit.disabled=false;}
+  });
+  fields.append(submit,status);form.append(fields);holder.append(form);
+ }
+ article.append(holder);
+}
+async function recordPublicDate(change){
+ if(!state.admin||!change.testAt||change.publicAt)return;
+ const input=prompt('Fecha REAL de publicación al público de '+change.itemId+' (AAAA-MM-DD). No uses una fecha de compromiso.');
+ if(input===null)return;
+ const date=parseInputDate(input.trim()),stage=asDate(change.testAt);
+ if(!date||!stage||date<stage||date>new Date()){
+  alert('Fecha inválida: debe ser igual o posterior a la fecha de pruebas y no puede ser futura.');return;
+ }
+ if(!confirm('¿Confirmas publicación efectiva el '+dateDisplay({toDate:()=>date})+'? Este registro será permanente.'))return;
+ try{
+  cloudReady();const sdk=state.sdk,v=state.version;
+  await sdk.updateDoc(sdk.doc(state.db,'evaluationChanges',change.id),{
+   publicAt:sdk.Timestamp.fromDate(date),updatedAt:sdk.serverTimestamp()
+  });
+  await loadChanges(v,state.openEpoch);
+ }catch(e){message('change-status','No se pudo registrar publicación: '+classify(e));}
+}
+
 function renderChecklist(){
  const report=state.report;if(!report)return;
  const root=$('checklist');root.replaceChildren();
@@ -183,6 +322,7 @@ function renderChecklist(){
    const note=node('textarea');note.rows=2;note.maxLength=1000;note.placeholder='Hallazgo, fecha, navegador o enlace de evidencia';note.value=value.note||'';
    note.setAttribute('aria-label','Observación para '+item.title);noteLabel.append(note);controls.append(statusLabel,noteLabel);
    article.append(controls);
+   renderItemChanges(item,article);
    const source=node('a','task-source','Referencia de requisito');source.href=item.source;source.target='_blank';source.rel='noopener noreferrer';article.append(source);
    cb.addEventListener('change',()=>{select.value=cb.checked?'passed':'pending';updateAnswer(item.id,select.value,note.value);});
    select.addEventListener('change',()=>{cb.checked=select.value==='passed';updateAnswer(item.id,select.value,note.value);});
