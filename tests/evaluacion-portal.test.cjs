@@ -200,3 +200,14 @@ test('las fechas confirmadas son inmutables y el historial se recupera desde Fir
  assert.match(rules,/resource\.data\.publicAt == null \|\| request\.resource\.data\.publicAt == resource\.data\.publicAt/);
  assert.match(rules,/allow get, list: if isAdmin\(\) \|\| hasEvaluationPermission\(resource\.data\.version\)/);
 });
+
+test('reglas de cambios no contienen la expresión regex truncada y cierran la validación',()=>{
+ for(const file of ['firestore.rules','evaluacion/reglas-adaptadas-a-firebase-2026-11-29.rules']){
+  const rules=read(file);
+  assert.ok(rules.includes("&& d.itemId is string && (d.itemId.matches('^F-[A-Z][0-9][0-9]$')"),file);
+  assert.ok(rules.includes("|| d.itemId.matches('^I-[A-Z][0-9][0-9]$')"),file);
+  assert.ok(rules.includes("|| d.itemId.matches('^Q-[0-9][0-9]$'))"),file);
+  assert.ok(!rules.includes("&& d.itemId.matches('^(F-"),file);
+  assert.ok(!rules.includes("\n }\n})"),file);
+ }
+});
