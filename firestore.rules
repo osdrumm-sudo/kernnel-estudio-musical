@@ -330,7 +330,7 @@ service cloud.firestore {
     && request.resource.data.itemId == resource.data.itemId
     && request.resource.data.version == resource.data.version
     && request.resource.data.description == resource.data.description
-    && request.resource.data.reference == resource.data.reference
+    && (resource.data.testAt == null || request.resource.data.reference == resource.data.reference)
     && request.resource.data.recordedAt == resource.data.recordedAt
     && (resource.data.testAt == null || request.resource.data.testAt == resource.data.testAt)
     && (resource.data.publicAt == null || request.resource.data.publicAt == resource.data.publicAt)
