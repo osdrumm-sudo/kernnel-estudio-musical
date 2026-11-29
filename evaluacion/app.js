@@ -213,6 +213,12 @@ function renderItemChanges(item,article){
     const link=node('a','','Ver implementación de prueba');
     link.href=c.testUrl;link.target='_blank';link.rel='noopener noreferrer';entry.append(link);
    }
+   if(state.admin&&!c.testAt){
+    const stage=node('button','tiny-action','Registrar incorporación a pruebas');
+    stage.type='button';
+    stage.addEventListener('click',()=>recordTestDate(c));
+    entry.append(stage);
+   }
    if(state.admin&&c.testAt&&!c.publicAt){
     const publish=node('button','tiny-action','Registrar fecha de publicación');
     publish.type='button';
@@ -269,6 +275,29 @@ function renderItemChanges(item,article){
   fields.append(submit,status);form.append(fields);holder.append(form);
  }
  article.append(holder);
+}
+async function recordTestDate(change){
+ if(!state.admin||change.testAt)return;
+ const raw=prompt('Fecha REAL de incorporación a pruebas para '+change.itemId+' (AAAA-MM-DD)');
+ if(raw===null)return;
+ const date=parseInputDate(raw.trim());
+ if(!date||date>new Date()){alert('La fecha de pruebas debe existir y no puede ser futura.');return;}
+ const reference=prompt('Commit o referencia técnica de la versión desplegada:',change.reference||'');
+ if(reference===null)return;
+ const testUrl=prompt('Enlace HTTPS donde se comprobó el despliegue de prueba:',change.testUrl||'');
+ if(testUrl===null)return;
+ if(!reference.trim()||reference.trim().length>250||!/^https:\/\/.+/.test(testUrl.trim())||testUrl.trim().length>500){
+  alert('Se necesita una referencia técnica y una URL HTTPS del entorno realmente desplegado.');return;
+ }
+ if(!confirm('¿Confirmas que este cambio ya estuvo disponible en pruebas el '+date.toLocaleDateString('es-CL')+'?'))return;
+ try{
+  cloudReady();const sdk=state.sdk,v=state.version;
+  await sdk.updateDoc(sdk.doc(state.db,'evaluationChanges',change.id),{
+   testAt:sdk.Timestamp.fromDate(date),reference:reference.trim(),testUrl:testUrl.trim(),
+   updatedAt:sdk.serverTimestamp()
+  });
+  await loadChanges(v,state.openEpoch);
+ }catch(e){message('change-status','No se pudo registrar despliegue de pruebas: '+classify(e));}
 }
 async function recordPublicDate(change){
  if(!state.admin||!change.testAt||change.publicAt)return;
