@@ -298,6 +298,46 @@ service cloud.firestore {
     && hasEvaluationPermission(resource.data.version));
   }
 
+  // Historial compartido por ítem: el administrador registra cada cambio después del despliegue.
+  // Las fechas son pruebas de despliegue, no la fecha del commit GitHub.
+  function validEvaluationChange() {
+   let d = request.resource.data;
+   return d.keys().hasAll(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
+    && d.keys().hasOnly(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
+    && d.itemId is string && d.itemId.matches('^(F-[A-Z][0-9][0-9]|I-[A-Z][0-9][0-9]|Q-[0-9][0-9])
+ }
+})
+    && d.version in ['full','initial']
+    && ((d.itemId.matches('^F-.*') && d.version == 'full')
+     || (d.itemId.matches('^I-.*') && d.version == 'initial')
+     || d.itemId.matches('^Q-.*'))
+    && d.description is string && d.description.size() >= 8 && d.description.size() <= 1200
+    && d.reference is string && d.reference.size() <= 250
+    && d.testUrl is string && d.testUrl.size() <= 500
+    && (d.testAt == null || (d.testAt is timestamp && d.testAt <= request.time))
+    && (d.publicAt == null || (d.publicAt is timestamp && d.publicAt <= request.time))
+    && (d.publicAt == null || (d.testAt != null && d.publicAt >= d.testAt))
+    && (d.testAt == null || (d.testUrl.matches('^https://.+') && d.reference.size() > 0))
+    && d.recordedAt is timestamp && d.updatedAt == request.time;
+  }
+  match /evaluationChanges/{changeId} {
+   allow get, list: if isAdmin() || hasEvaluationPermission(resource.data.version);
+   allow create: if isAdmin() && validEvaluationChange()
+    && request.resource.data.recordedAt == request.time;
+   // Fechas confirmadas e información de autoría son inmutables.
+   // Solo puede completarse el paso pruebas -> publicación pública.
+   allow update: if isAdmin() && validEvaluationChange()
+    && request.resource.data.itemId == resource.data.itemId
+    && request.resource.data.version == resource.data.version
+    && request.resource.data.description == resource.data.description
+    && request.resource.data.reference == resource.data.reference
+    && request.resource.data.recordedAt == resource.data.recordedAt
+    && (resource.data.testAt == null || request.resource.data.testAt == resource.data.testAt)
+    && (resource.data.publicAt == null || request.resource.data.publicAt == resource.data.publicAt)
+    && (resource.data.testAt == null || request.resource.data.testUrl == resource.data.testUrl);
+   allow delete: if false;
+  }
+
   match /{document=**} { allow read, write: if false; }
  }
 }
