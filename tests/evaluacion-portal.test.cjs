@@ -152,3 +152,8 @@ test('las reglas aportadas para notas, progreso y salas se conservan junto con Q
  assert.match(rules,/allow read: if canReadRoomScore\(roomId, version\)/);
  assert.match(rules,/allow read: if isOwner\(userId\)/);
 });
+
+test('revocar rol impide borrar también un informe existente',()=>{
+ const rules=read('firestore.rules');
+ assert.match(rules,/allow delete: if isAdmin\(\) \|\| \(isAuthorized\(\) && resource\.data\.ownerUid == request\.auth\.uid\s*&& hasEvaluationPermission\(resource\.data\.version\)\);/);
+});
