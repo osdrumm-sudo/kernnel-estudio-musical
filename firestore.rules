@@ -304,9 +304,9 @@ service cloud.firestore {
    let d = request.resource.data;
    return d.keys().hasAll(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
     && d.keys().hasOnly(['itemId','version','description','reference','testUrl','testAt','publicAt','recordedAt','updatedAt'])
-    && d.itemId is string && d.itemId.matches('^(F-[A-Z][0-9][0-9]|I-[A-Z][0-9][0-9]|Q-[0-9][0-9])
- }
-})
+    && d.itemId is string && (d.itemId.matches('^F-[A-Z][0-9][0-9]$')
+     || d.itemId.matches('^I-[A-Z][0-9][0-9]$')
+     || d.itemId.matches('^Q-[0-9][0-9]$'))
     && d.version in ['full','initial']
     && ((d.itemId.matches('^F-.*') && d.version == 'full')
      || (d.itemId.matches('^I-.*') && d.version == 'initial')
