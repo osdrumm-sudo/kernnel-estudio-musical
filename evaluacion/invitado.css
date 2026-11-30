@@ -1,0 +1,23 @@
+/* Diseño minimalista del portal de evaluadores sin cuenta. */
+#invite-gate label{display:block;font-weight:700;margin:16px 0 7px}
+#invite-gate>input{font-size:21px;max-width:280px;text-transform:uppercase;letter-spacing:.11em}
+#invite-status,#guest-status{margin-top:14px;color:var(--muted)}
+.guest-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.guest-fields label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:750}
+.guest-fields textarea{resize:vertical;min-height:72px}
+.guest-fields .guest-check{display:flex;align-items:center;gap:10px}
+.guest-fields .guest-check input{width:18px}
+.guest-fields .guest-wide{grid-column:1/-1}
+#guest-tasks .task>strong{font-size:15px}
+#guest-tasks .task .criteria{margin:0}
+#guest-tasks .guest-fields{margin:3px 0}
+#guest-tasks .guest-fields label:last-child{grid-column:1/-1}
+#guest-tasks .task>button{justify-self:start;min-width:180px}
+#guest-tasks .task>.hint{margin:0}
+#guest-tasks .item-changes{margin:8px 0 0}
+#guest-tasks .item-changes summary{cursor:pointer;color:var(--amber);font-size:13px}
+#new-link input{font-size:13px;word-break:break-all}
+#new-link{margin-top:17px}
+#reviews-list p{overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+#reviews-list summary{cursor:pointer}
+@media(max-width:690px){.guest-fields{grid-template-columns:1fr}.guest-fields .guest-wide{grid-column:auto}.container{padding:17px 12px 36px}}
