@@ -70,7 +70,7 @@ test('enlace se guarda solo en fragmento y se retira de la barra',()=>{
  assert.match(script,/location.hash/);
  assert.match(script,/sessionStorage.setItem/);
  assert.match(script,/history.replaceState/);
- assert.match(script,/Authorization:'Bearer '/);
+ assert.match(script,/'Authorization':'Bearer '/);
  assert.match(script,/credentials:'omit'/);
  assert.match(read('evaluacion/invitado.html'),/no-referrer/);
 });
