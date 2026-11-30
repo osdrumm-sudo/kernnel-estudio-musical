@@ -121,6 +121,23 @@ async function handleChange(request,db){
   .bind(id,body.itemId,body.version,description,reference,testUrl,testAt,publicAt,isoNow()).run();
  return json({ok:true,id},201);
 }
+async function handleAdminChanges(request,db){
+ await requireAdmin(request);
+ if(request.method!=='GET')fail('Método no permitido',405);
+ const q=await db.prepare('SELECT id,version,item_id AS itemId,description,reference,test_url AS testUrl,test_at AS testAt,public_at AS publicAt,recorded_at AS recordedAt FROM qa_changes ORDER BY recorded_at DESC LIMIT 500').all();
+ return json({changes:q.results||[]});
+}
+async function handleAdminPublish(request,db){
+ await requireAdmin(request);
+ if(request.method!=='POST')fail('Método no permitido',405);
+ const body=await parseBody(request,300);
+ if(typeof body.id!=='string'||!/^[-a-f0-9]{36}$/.test(body.id)||!validDate(body.publicAt))
+  fail('Identificador o fecha pública incorrecta');
+ const result=await db.prepare('UPDATE qa_changes SET public_at=? WHERE id=? AND test_at IS NOT NULL AND test_at<=? AND public_at IS NULL')
+  .bind(body.publicAt,body.id,body.publicAt).run();
+ if(!result.meta?.changes)fail('Fecha inválida: el cambio no está en pruebas o ya fue publicado',409);
+ return json({ok:true});
+}
 export async function onRequest(context){
  const request=context.request;
  const action=String(context.params.action||'');
@@ -135,6 +152,8 @@ export async function onRequest(context){
    case 'admin-revoke':return await handleRevoke(request,db);
    case 'admin-overview':return await handleOverview(request,db);
    case 'admin-change':return await handleChange(request,db);
+   case 'admin-changes':return await handleAdminChanges(request,db);
+   case 'admin-publish':return await handleAdminPublish(request,db);
    default:return json({error:'Ruta no encontrada'},404);
   }
  }catch(error){
