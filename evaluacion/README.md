@@ -1,5 +1,7 @@
 # Portal de evaluadores · Metriqa Full e Inicial
 
+> **Cambio de modelo en rama separada (30/11/2026):** se implementó evaluación mediante enlaces individuales sin iniciar sesión, con iniciales obligatorias, calificación 1–5, comentarios y revocación. Consultar [ENLACES_SIN_LOGIN.md](./ENLACES_SIN_LOGIN.md). El modelo antiguo con Google se mantiene solo por compatibilidad mientras se verifica Cloudflare D1 y seguridad. No está publicado para invitados.
+
 **Estado:** rama de revisión, sin despliegue ni cambios de datos reales. No fusionar con main hasta validar reglas Firebase, autenticación y cuentas reales.
 
 ## Acceso y arquitectura
