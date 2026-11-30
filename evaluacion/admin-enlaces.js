@@ -32,7 +32,7 @@ async function start(){
    try{
     const r=await request('admin-invites');
     $('admin-login').hidden=true;$('admin-panel').hidden=false;
-    renderInvitations(r.invitations);updateChangeItems();await refreshReviews();
+    renderInvitations(r.invitations);updateChangeItems();await Promise.all([refreshReviews(),refreshChanges()]);
    }catch(e){
     $('admin-login').hidden=false;$('admin-panel').hidden=true;
     text('login-status','La sesión no tiene acceso administrativo: '+e.message);
@@ -118,6 +118,36 @@ async function refreshReviews(){
   root.append(audit);
  }catch(e){root.append(node('p','hint','No se pudo leer resultados: '+e.message));}
 }
+async function refreshChanges(){
+ const root=$('admin-change-list');root.replaceChildren();
+ try{
+  const data=await request('admin-changes');
+  if(!data.changes.length){root.append(node('p','hint','No hay cambios registrados por el nuevo sistema de enlaces.'));return;}
+  for(const change of data.changes){
+   const entry=node('div','summary-row');
+   entry.append(node('strong','',change.itemId+' · '+change.version.toUpperCase()+' · '+change.description));
+   entry.append(node('small','', 'Pruebas: '+(change.testAt||'Pendiente')+
+    ' · Público: '+(change.publicAt||'Sin publicar')));
+   if(change.testAt&&!change.publicAt){
+    const publish=node('button','','Registrar fecha pública');
+    publish.type='button';
+    publish.onclick=async()=>{
+     const value=prompt('Indica la fecha REAL en que se publicó (AAAA-MM-DD):');
+     if(value===null)return;
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<change.testAt||value>new Date().toISOString().slice(0,10)){
+      alert('La fecha pública debe ser válida y no anterior a pruebas.');return;
+     }
+     if(!confirm('¿Registrar publicación efectiva de '+change.itemId+' el '+value+'?'))return;
+     publish.disabled=true;
+     try{await request('admin-publish','POST',{id:change.id,publicAt:value});await refreshChanges();}
+     catch(e){alert('No se guardó fecha pública: '+e.message);publish.disabled=false;}
+    };
+    entry.append(publish);
+   }
+   root.append(entry);
+  }
+ }catch(e){root.append(node('p','hint','No se puede leer el historial: '+e.message));}
+}
 function updateChangeItems(){
  const version=$('change-version').value,select=$('change-item');select.replaceChildren();
  for(const item of Catalog.forVersion(version)){
@@ -137,6 +167,7 @@ async function saveChange(){
  try{
   await request('admin-change','POST',body);
   text('change-admin-status','Cambio registrado en '+body.itemId+'.');
+  await refreshChanges();
   $('change-description').value='';$('change-ref').value='';$('change-url').value='';
   $('change-test').value='';$('change-public').value='';
  }catch(e){text('change-admin-status',e.message);}finally{button.disabled=false;}
