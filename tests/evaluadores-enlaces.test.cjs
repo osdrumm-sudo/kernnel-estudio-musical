@@ -120,3 +120,75 @@ test('sintaxis de scripts principales, módulos de backend y scripts de evaluaci
   'functions/api/evaluacion/[action].js'
  ])assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',path.join(root,file)]),file);
 });
+
+
+test('API D1 exige iniciales y guarda la evaluación con su auditoría (simulación)',async()=>{
+ const qa=await import('../functions/_lib/qa.mjs');
+ const {onRequest}=await import('../functions/api/evaluacion/[action].js');
+ const token=qa.randomToken(),hash=await qa.hashToken(token);
+ const fake={id:'a-fake-uid',label:'Evaluador 01',token_hash:hash,versions:'["full"]',
+  initials:null,expires_at:new Date(Date.now()+86400000).toISOString(),active:1};
+ const writes=new Map(),events=[];
+ const db={
+  prepare(sql){
+   return {bind(...args){
+    return {
+     async first(){
+      if(sql.includes('token_hash=?'))return args[0]===fake.token_hash?{...fake}:null;
+      if(sql.includes('WHERE id=?'))return args[0]===fake.id?{...fake}:null;
+      throw Error('SQL first desconocida: '+sql);
+     },
+     async all(){
+      if(sql.includes('FROM qa_reviews'))return {results:[...writes.values()]};
+      if(sql.includes('FROM qa_changes'))return {results:[]};
+      throw Error('SQL all desconocida: '+sql);
+     },
+     async run(){
+      if(sql.startsWith('UPDATE qa_invites SET initials=')){
+       if(fake.initials===null&&fake.active){fake.initials=args[0];return {meta:{changes:1}};}
+       return {meta:{changes:0}};
+      }
+      if(sql.startsWith('INSERT INTO qa_reviews')){
+       const [inviteId,version,itemId,result,rating,comment,updatedAt]=args;
+       writes.set(version+'_'+itemId,{version,itemId,result,rating,comment,updatedAt});
+       return {meta:{changes:1}};
+      }
+      if(sql.startsWith('INSERT INTO qa_review_events')){events.push(args);return {meta:{changes:1}};}
+      throw Error('SQL run desconocida: '+sql);
+     }
+    };
+   }};
+  },
+  async batch(commands){for(const x of commands)await x.run();}
+ };
+ const call=(action,method,body,t=token)=>onRequest({
+  request:new Request('https://metriqa-evaluadores-test.pages.dev/api/evaluacion/'+action,{
+   method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},
+   body:JSON.stringify(body)
+  }),params:{action},env:{QA_DB:db}
+ });
+ const entry=await call('invite','POST',{initials:'o. s.'});
+ assert.equal(entry.status,200);
+ const session=await entry.json();
+ assert.equal(session.initials,'OS');assert.deepEqual(session.versions,['full']);
+ assert.equal(fake.initials,'OS');
+ const save=await call('review','PUT',{initials:'OS',version:'full',itemId:'F-E03',
+  result:'issue',rating:4,comment:'No se guardó el metrónomo'});
+ assert.equal(save.status,200);
+ assert.equal(writes.get('full_F-E03').rating,4);
+ assert.equal(events.length,1);
+ assert.equal(events[0][1],'OS');
+ assert.equal((await call('invite','POST',{initials:'AB'})).status,403);
+ assert.equal((await call('review','PUT',{initials:'OS',version:'initial',itemId:'I-C01',result:'passed',rating:5,comment:''})).status,400);
+ assert.equal((await call('review','PUT',{initials:'OS',version:'full',itemId:'F-Z99',result:'passed',rating:5,comment:''})).status,400);
+ fake.active=0;
+ assert.equal((await call('invite','POST',{initials:'OS'})).status,403);
+ assert.equal((await call('review','PUT',{initials:'OS',version:'full',itemId:'F-E03',result:'passed',rating:5,comment:''})).status,403);
+});
+
+test('sin D1 no se aceptan enlaces ni evaluaciones aunque Cloudflare tenga preview',async()=>{
+ const {onRequest}=await import('../functions/api/evaluacion/[action].js');
+ const response=await onRequest({request:new Request('https://example.test/api/evaluacion/invite',{method:'POST'}),params:{action:'invite'},env:{}});
+ assert.equal(response.status,503);
+ assert.match((await response.json()).error,/Servicio no disponible/);
+});
