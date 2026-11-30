@@ -41,6 +41,23 @@ Se integró en `firestore.rules` el bloque QA sobre el texto completo proporcion
 
 **No se ha desplegado en Firebase**. Las reglas aportadas son una copia suministrada por el usuario; no equivalen a una lectura verificada de la configuración desplegada. Pendiente validación de compilación y pruebas de reglas con Firebase Emulator, diferenciando administrador, evaluador asignado, usuario sin rol y revocado. El CI de GitHub solo verifica código, pruebas estáticas y detección de regresiones.
 
+## Despliegue privado de Cloudflare Pages — control antes de invitar a evaluadores (30/11/2026)
+
+**Estado por confirmar en el panel de Cloudflare**: proyecto `metriqa-evaluadores-test`, origen `osdrumm-sudo/kernnel-estudio-musical`, rama de producción del **proyecto de pruebas** `feature/portal-evaluadores-full-inicial-20261127`, sitio estático sin compilación (salida `.`). La rama principal del repositorio continúa independiente: no fusionar el PR #27 hasta autorizarlo. No asumir que el proyecto Pages existe ni que su implementación terminó por el mero hecho de estar configurado en el asistente.
+
+**Advertencia de seguridad comprobada en documentación oficial de Cloudflare**: «Enable access policy» en Pages protege por defecto solamente los despliegues de *preview*. **NO protege automáticamente el hostname de producción `metriqa-evaluadores-test.pages.dev`**, aunque la rama seleccionada se llame `feature/...`. Como esta rama es la rama de *producción del proyecto Pages de pruebas*, el hostname principal requiere una política Access propia. Ver:
+- https://developers.cloudflare.com/pages/configuration/preview-deployments/
+- https://developers.cloudflare.com/pages/platform/known-issues/#enable-access-on-your-pagesdev-domain
+
+### Verificaciones obligatorias antes de habilitar accesos
+1. Confirmar en Workers & Pages si el proyecto fue creado/desplegado, la rama y el SHA efectivo del último despliegue. No cambiar `kernnel.app` ni el proyecto `app-studio-26`.
+2. Proteger **`metriqa-evaluadores-test.pages.dev`** mediante una aplicación Cloudflare Access *Self-hosted* con política que incluya solo correos autorizados. Aplicar además protección a `*.metriqa-evaluadores-test.pages.dev` si hay previews. Comprobar ambos tipos de enlaces con una sesión anónima: deben exigir Access; no basta proteger solo previews.
+3. Revisar en Firebase Authentication que `metriqa-evaluadores-test.pages.dev` sea un dominio autorizado para el ingreso Google. Nunca divulgar claves privadas ni copiar credenciales entre proyectos.
+4. Confirmar en la consola Firebase que las reglas activas correspondan al paquete validado con Emulator Suite (13/13 pruebas comunicadas por el administrador). La ausencia de errores sintácticos no reemplaza pruebas de permisos.
+5. Probar secuencialmente con administración, evaluador Full, evaluador Inicial y usuario no designado; registrar revocación, cambios por ítem, fechas de pruebas y de público, lectura exclusiva y guardado de informes.
+6. Validar escritorio y Safari/iPad, los enlaces del portal, la salida `/evaluacion/` y el regreso a Metriqa. Comprobar que versión Inicial siga marcada como «En desarrollo» hasta contar con despliegue propio.
+7. No anunciar «portal privado habilitado» ni asignar evaluadores hasta corroborar autenticación de Cloudflare **y** de Firebase. Las reglas de Firestore protegen los datos, pero por sí solas no restringen la descarga del HTML.
+
 ## Procedimiento obligatorio de puesta en marcha
 1. Revisar y conservar una copia de firestore.rules actual de **la consola de Firebase** (las reglas reales podrían diferir del repositorio).
 2. Integrar las reglas de QA de esta rama mediante una revisión **no destructiva** de todas las reglas actuales. Validar sintaxis y permisos en Firebase Emulator con una identidad administradora, un evaluador autorizado, otro usuario y una cuenta revocada. Confirmar que los accesos actuales a canciones permanecen intactos.
