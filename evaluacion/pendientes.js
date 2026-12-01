@@ -2416,7 +2416,12 @@ const items=[
   }
 ];
 items.forEach((item,i)=>{items[i]=Object.freeze({...item,review:Object.freeze({...item.review,steps:Object.freeze(item.review.steps)})});});
-const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion(v){return items.filter(x=>x.version===v||x.version==='both');},get(id){return items.find(x=>x.id===id)||null;}});
+// Las iniciales solo seleccionan las pruebas visibles; no conceden permisos de administración.
+const seesAdministrativeReviews=initials=>typeof initials==='string'&&initials.trim().toLocaleUpperCase('es').replace(/[.\s-]/g,'')==='OSS';
+const forVersion=v=>items.filter(x=>x.version===v||x.version==='both');
+const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,
+ forEvaluator(v,initials){return forVersion(v).filter(x=>x.review.kind!=='technical'||seesAdministrativeReviews(initials));},
+ get(id){return items.find(x=>x.id===id)||null;}});
 root.KernnelEvalCatalog=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
 

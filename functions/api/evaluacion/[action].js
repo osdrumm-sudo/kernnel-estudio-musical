@@ -2,7 +2,7 @@
    No se usa Firestore anónimo y el administrador se verifica con JWT firmado. */
 import {json,parseBody,getD1,isoNow,randomToken,hashToken,bearer,
   normaliseInitials,validVersions,parseVersions,validReview,validDate} from '../../_lib/qa.mjs';
-import {validItem} from '../../_lib/qa-items.mjs';
+import {validItem,canReviewItem} from '../../_lib/qa-items.mjs';
 import {requireAdmin} from '../../_lib/qa-admin.mjs';
 
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
@@ -41,8 +41,8 @@ async function handleInvite(request,db){
  const response=await db.prepare('SELECT version,item_id AS itemId,result,rating,comment,updated_at AS updatedAt FROM qa_reviews WHERE invite_id=?')
   .bind(invite.id).all();
  return json({label:invite.label,initials,versions:invite.versions,expiresAt:invite.expires_at,
-  reviews:(response.results||[]).filter(r=>invite.versions.includes(r.version)),
-  changes:await changesFor(db,invite.versions)});
+  reviews:(response.results||[]).filter(r=>invite.versions.includes(r.version)&&canReviewItem(r.version,r.itemId,initials)),
+  changes:(await changesFor(db,invite.versions)).filter(r=>canReviewItem(r.version,r.itemId,initials))});
 }
 // Un enlace de grupo emite una credencial distinta por evaluador.
 // Las iniciales nunca se usan como llave ni sustituyen la credencial de sesión.
@@ -58,7 +58,8 @@ async function sharedSessionByToken(request,db){
 async function sharedSessionData(db,session){
  const response=await db.prepare('SELECT version,item_id AS itemId,result,rating,comment,updated_at AS updatedAt FROM qa_session_reviews WHERE session_id=?').bind(session.sessionId).all();
  return {sessionId:session.sessionId,label:session.label,initials:session.initials,versions:session.versions,expiresAt:session.expiresAt,
-  reviews:(response.results||[]).filter(r=>session.versions.includes(r.version)),changes:await changesFor(db,session.versions)};
+  reviews:(response.results||[]).filter(r=>session.versions.includes(r.version)&&canReviewItem(r.version,r.itemId,session.initials)),
+  changes:(await changesFor(db,session.versions)).filter(r=>canReviewItem(r.version,r.itemId,session.initials))};
 }
 async function handleSharedStart(request,db){
  if(request.method!=='POST')fail('Método no permitido',405);
@@ -94,6 +95,7 @@ async function handleSharedReview(request,db){
  const session=await sharedSessionByToken(request,db),body=await parseBody(request,4800);
  if(body.initials!==undefined&&normaliseInitials(body.initials)!==session.initials)fail('Las iniciales no corresponden a esta evaluación',403);
  if(!validReview(body)||!validItem(body.version,body.itemId)||!session.versions.includes(body.version))fail('Respuesta inválida o ítem fuera de la versión autorizada');
+ if(!canReviewItem(body.version,body.itemId,session.initials))fail('Este punto está reservado a la evaluación OSS',403);
  const now=isoNow(),comment=body.comment.trim();
  // Dos escrituras en una transacción; la condición evita guardar si el enlace se revocó antes del batch.
  const guard=' EXISTS (SELECT 1 FROM qa_evaluator_sessions s JOIN qa_invites i ON i.id=s.invite_id WHERE s.id=? AND i.active=1 AND i.expires_at>?)';
@@ -115,6 +117,7 @@ async function handleReview(request,db){
  if(!initials||!invite.initials||initials!==invite.initials)fail('Primero identifica tus iniciales en la invitación',403);
  if(!validReview(body)||!validItem(body.version,body.itemId)||!invite.versions.includes(body.version))
   fail('Respuesta inválida o ítem fuera de la versión autorizada',400);
+ if(!canReviewItem(body.version,body.itemId,invite.initials))fail('Este punto está reservado a la evaluación OSS',403);
  const now=isoNow(),comment=body.comment.trim();
  if(comment.length>1000)fail('Comentario demasiado extenso');
  const commands=[

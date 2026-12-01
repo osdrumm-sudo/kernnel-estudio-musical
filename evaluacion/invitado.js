@@ -79,7 +79,7 @@
  const RESULTS=[['pending','Sin evaluar'],['passed','Aprobado'],['issue','Con incidencia'],['blocked','Bloqueado / aún no disponible'],['na','No aplica']];
  function renderTasks(){
   const root=$('guest-tasks');root.replaceChildren();const groups=new Map();
-  const items=C.forVersion(state.version);
+  const items=C.forEvaluator(state.version,state.initials);
   for(const item of items){if(!groups.has(item.group))groups.set(item.group,[]);groups.get(item.group).push(item);}
   let n=0;
   for(const [groupName,rows] of groups){
@@ -144,8 +144,8 @@
   }
  }
  function updateProgress(){
-  const total=C.forVersion(state.version).length;
-  const count=C.forVersion(state.version).filter(x=>(state.reviews.get(key(state.version,x.id))?.result||'pending')!=='pending').length;
+  const items=C.forEvaluator(state.version,state.initials),total=items.length;
+  const count=items.filter(x=>(state.reviews.get(key(state.version,x.id))?.result||'pending')!=='pending').length;
   status('guest-progress',count+' de '+total+' puntos evaluados. Solo se guardan los puntos que confirmas individualmente.');
  }
  function newEvaluator(){

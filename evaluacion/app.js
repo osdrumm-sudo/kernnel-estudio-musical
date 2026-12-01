@@ -320,7 +320,8 @@ async function recordPublicDate(change){
 function renderChecklist(){
  const report=state.report;if(!report)return;
  const root=$('checklist');root.replaceChildren();
- const items=Catalog.forVersion(report.version);
+ // Este portal anterior no recoge iniciales: no muestra validaciones administrativas.
+ const items=Catalog.forEvaluator(report.version,'');
  const groups=new Map();
  items.forEach(t=>{if(!groups.has(t.group))groups.set(t.group,[]);groups.get(t.group).push(t);});
  let index=0;
@@ -371,7 +372,7 @@ function updateAnswer(id,result,note){
 }
 function updateProgress(){
  if(!state.report)return;
- const p=Core.progress(state.report,Catalog);
+ const p=Core.progress(state.report,{forVersion:v=>Catalog.forEvaluator(v,'')});
  const percentage=Math.round(p.reviewed*100/p.total)||0;
  $('progress-bar').max=p.total;$('progress-bar').value=p.reviewed;
  message('progress-text',p.reviewed+' de '+p.total+' puntos revisados ('+percentage+' %)');message('progress-breakdown',

@@ -45,3 +45,11 @@ Los 127 ítems del catálogo incluyen ruta o ubicación, preparación, pasos y r
 La guía distingue prueba funcional, función parcial, pendiente de entregar, revisión técnica y controles del formulario. La aplicación Inicial y las funciones no integradas no se presentan como disponibles. Para probar funciones musicales se necesita una URL de aplicación y una cuenta de pruebas autorizada; el enlace del formulario no concede acceso a bibliotecas musicales. Las pruebas destructivas o de concurrencia requieren datos ficticios y un entorno preparado por administración.
 
 Las rutas se contrastaron con los controles del código incluido en esta rama; el minieditor BAT 01–03 sigue fuera de este despliegue. Al incorporar una función debe actualizarse su guía y registrarse su fecha real de disponibilidad en pruebas.
+
+## Validaciones administrativas: iniciales OSS
+
+Las 32 validaciones clasificadas como revisión técnica o administrativa solo aparecen al ingresar las iniciales OSS. Se normalizan mayúsculas y separadores igual que en el ingreso: `oss` y `O.S.S.` corresponden a OSS. Otras iniciales ven 67 puntos Full y 32 Inicial; OSS ve 87 Full y 46 Inicial, incluidos los comunes. La búsqueda y el progreso usan únicamente los puntos visibles. Las respuestas anteriores se conservan en D1, aunque una respuesta administrativa quede oculta a su evaluador original.
+
+La API aplica la selección con las iniciales almacenadas de la sesión: filtra respuestas y cambios, y rechaza guardar validaciones administrativas desde otra evaluación. No basta enviar OSS en el cuerpo de una respuesta. El portal anterior con Google, que no recoge iniciales, oculta estas validaciones en su checklist; la administración autenticada conserva los informes completos.
+
+OSS es una identidad declarada para organizar la revisión, no una contraseña ni un rol. Escribir OSS no permite administrar invitaciones, consultar a otras personas, cambiar Firebase ni publicar. Las operaciones administrativas conservan su comprobación de Google en servidor.
