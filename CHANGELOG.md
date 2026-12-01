@@ -1,5 +1,15 @@
 # Historial de actualizaciones · Kernnel / Metriqa
 
+## 2026-12-01 · Estudio limpio y colores de pulsos
+
+- Partitura completa abierta por defecto y situada antes de los recursos secundarios de Estudio.
+- Eliminados Estructura del tema, Compás actual y Pulso/acento; se conserva la sección actual.
+- Minieditor bajo un botón, cerrado al entrar/cambiar de vista y sin modificar notas al desplegarlo.
+- Colores de pulso con señal visible permanente y selector accesible de 44 px; guardado por pulso conservado en todas las vistas activas.
+- Herramientas cerradas al iniciar y al volver desde caché de navegación; en Estudio solo metrónomo/acentos, intervalo/loop y visualización de práctica.
+- [Pruebas y alcance](docs/estudio-limpio-2026-12-01.md): 107 pruebas públicas, 166 QA y Chrome con datos ficticios; Safari/iPad físico y Firebase real pendientes.
+
+
 ## 2026-12-01 · Integración musical, adaptación táctil y panel lateral
 
 - Panel de herramientas cerrado al iniciar y al cambiar entre Inicio, Edición y Estudio; apertura mediante acción del usuario.

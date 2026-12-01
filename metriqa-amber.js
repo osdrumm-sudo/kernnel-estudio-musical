@@ -3,7 +3,7 @@
 (function(){
   const $a=id=>document.getElementById(id);
   const key='metriqa-palette-4-2026';
-  const state={enabled:true,songId:null,measure:1,tab:'comments',showScore:false};
+  const state={enabled:true,songId:null,measure:1,tab:'comments',showScore:true,view:null};
   try{state.enabled=localStorage.getItem(key)!=='classic'}catch(_){}
   function applyPalette(){
     document.documentElement.dataset.metriqaPalette=state.enabled?'amber':'classic';
@@ -16,11 +16,13 @@
     }
     const score=$a('scorebox-amber-anchor')||document.querySelector('.scorebox');
     score?.classList.toggle('mq-score-open',state.enabled&&state.showScore);
+    const scoreToggle=$a('mq-show-score');
+    if(scoreToggle){scoreToggle.textContent=state.showScore?'Ocultar partitura completa':'Ver partitura completa';scoreToggle.setAttribute('aria-expanded',String(state.showScore));}
   }
   function currentMeasure(){
     const t=current();
     if(!t)return 1;
-    if(state.songId!==t.id){state.songId=t.id;state.measure=1;state.showScore=false;state.tab='comments'}
+    if(state.songId!==t.id){state.songId=t.id;state.measure=1;state.showScore=true;state.tab='comments'}
     const n=Number(clock.visualMeasure)||state.measure;
     return Math.max(1,Math.min(t.notas.length,n));
   }
@@ -43,16 +45,6 @@
     b.type='button';b.textContent=text;b.className=className;
     for(const [name,value] of Object.entries(attributes))b.setAttribute(name,String(value));
     b.addEventListener('click',onClick);return b;
-  }
-  function renderSections(t,n){
-    const parent=$a('mq-section-buttons');if(!parent)return;
-    parent.replaceChildren();
-    for(const s of sectionList(t)){
-      const isActive=n>=s.desde&&n<=s.hasta;
-      const b=addButton(s.nombre,()=>selectMeasure(s.desde),'mq-section-button'+(isActive?' is-active':''),{'aria-current':isActive?'true':'false',title:'Ir a '+s.nombre+', compás '+s.desde});
-      const sub=document.createElement('small');sub.textContent=s.desde+'–'+s.hasta;b.append(sub);
-      parent.append(b);
-    }
   }
   function renderMeasureStrip(t,n,x){
     const parent=$a('mq-measure-strip');if(!parent)return;
@@ -117,9 +109,13 @@
     document.querySelectorAll('.mq-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===state.tab)));
   }
   function renderStudioAmber(){
+    const entering=ui.view==='study'&&state.view!=='study';
+    state.view=ui.view;
+    if(entering)state.showScore=true;
     if(!state.enabled||ui.view!=='study')return;
     const t=current();if(!t)return;
     const x=setting(t),n=currentMeasure(),s=getSection(t,n);
+    applyPalette();
     const activeMeter=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm)[n-1]:null;
     const meterLabel=activeMeter?(activeMeter.numerator+'/'+activeMeter.denominator):x.meter;
     state.measure=n;
@@ -137,7 +133,6 @@
     setText('mq-section-name',s.nombre);
     setText('mq-section-range','Compases '+s.desde+'–'+s.hasta);
     setText('mq-meter',meterLabel);
-    renderSections(t,n);
     renderMeasureStrip(t,n,x);
     renderImages(t,n);
     renderNotes(t,n);
@@ -150,25 +145,8 @@
     if(n!==state.measure){
       state.measure=n;renderStudioAmber();return;
     }
-    const x=setting(t),active=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm)[n-1]:null;
-    const count=clock.position?.pulseCount||active?.pulseCount||beatsPerMeasure(x),beat=Number(clock.visualBeat);
-    const accents=t.musica&&active&&Array.isArray(t.musica.accentOverrides?.[active.id])?t.musica.accentOverrides[active.id]:x.accents;
-    setText('mq-measure-num',String(n));
-    setText('mq-measure-total','/ '+t.notas.length);
-    setText('mq-beat-number',beat>=0&&beat<count?(beat+1)+' / '+count:'— / '+count);
     setText('mq-position-label','Compás '+n+' de '+t.notas.length);
     const range=$a('mq-seek');if(range){range.min='1';range.max=String(t.notas.length);range.value=String(n);range.style.setProperty('--position',(100*(n-1)/Math.max(1,t.notas.length-1)).toFixed(2)+'%')}
-    const dots=$a('mq-pulse-dots');if(dots&&dots.children.length!==count){
-      dots.replaceChildren();
-      for(let i=0;i<count;i++){
-        const dot=document.createElement('span');dot.className='mq-pulse';dot.setAttribute('aria-label','Pulso '+(i+1));
-        dots.append(dot);
-      }
-    }
-    [...(dots?.children||[])].forEach((dot,i)=>{
-      dot.classList.toggle('is-now',i===beat);
-      dot.classList.toggle('is-accent',accents.includes(i+1));
-    });
     document.querySelectorAll('.mq-measure-card').forEach(btn=>btn.classList.toggle('is-now',Number(btn.firstChild?.textContent)===n));
   }
   function editCurrentMeasure(){

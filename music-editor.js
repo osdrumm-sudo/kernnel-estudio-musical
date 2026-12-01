@@ -20,7 +20,7 @@
   const modeLabels = {rhythm:'Ritmo',melody:'Melodía',percussion:'Batería'};
   const pitchNames = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
   const state = {fragmentId:null,mode:'percussion',name:'',measure:0,endMeasure:0,activeMeasureId:null,duration:480,step:240,
-    voice:1,pitch:60,instrumentId:'kick',kind:'note',undo:[],lastSong:null};
+    voice:1,pitch:60,instrumentId:'kick',kind:'note',undo:[],lastSong:null,lastView:null,expanded:false};
   // Helpers P1: no modifican el contrato del núcleo ni el reloj de P0.
   function fragmentMeasures(t, f) {
     const measures = C.timeline(t,{readOnly:true});
@@ -438,30 +438,36 @@
     if (!host) return;
     const t = song();
     const view = typeof ui === 'object' ? ui.view : 'home';
+    if(state.lastView!==view){state.lastView=view;state.expanded=false;}
     host.hidden = !t || (view !== 'edit' && view !== 'study');
     if (host.hidden) return;
     if (state.lastSong !== t.id) {
-      state.lastSong = t.id; state.fragmentId = t.musica?.fragments?.[0]?.id || null;
+      state.expanded=false;state.lastSong = t.id; state.fragmentId = t.musica?.fragments?.[0]?.id || null;
       state.undo=[];state.activeMeasureId=null;state.measure=0;state.endMeasure=0;message='';
     }
     host.replaceChildren();
+    host.classList.toggle('mqm-collapsed',!state.expanded);
+    const toggle=button(state.expanded?'Cerrar minieditor':'Abrir minieditor',()=>{state.expanded=!state.expanded;render()},'mqm-toggle mqm-study-nav');
+    toggle.setAttribute('aria-expanded',String(state.expanded));toggle.setAttribute('aria-controls','mqm-content');host.append(toggle);
+    const content=h('div','mqm-content');content.id='mqm-content';content.hidden=!state.expanded;host.append(content);
+    if(!state.expanded)return;
     const head = h('div','mqm-head');
     const title = h('div');title.append(h('h3','','Minieditor Musical'));
     title.append(h('p','mqm-helper','Fase 1 · escritura de fragmentos y guardado estructurado'));
     head.append(title);
     const badge=h('span','mqm-pill',t.musica ? 'Notación v2' : 'Sin activar');
-    head.append(badge);host.append(head);
-    try { formFor(t,host); }
-    catch (e) { host.append(h('p','mqm-error','No se pudo leer el fragmento: '+e.message)); }
+    head.append(badge);content.append(head);
+    try { formFor(t,content); }
+    catch (e) { content.append(h('p','mqm-error','No se pudo leer el fragmento: '+e.message)); }
     const status=h('p','mqm-status',message);
-    status.setAttribute('role','status');host.append(status);
+    status.setAttribute('role','status');content.append(status);
     if (view === 'study') {
       host.querySelectorAll('button,input,select').forEach(el=>{if(!el.matches('.mqm-practice,.mqm-study-nav'))el.disabled=true;});
       host.append(h('p','mqm-helper','Modo Estudio: lectura y navegación. Durante la práctica se sigue el compás del fragmento seleccionado.'));
     }
   }
   function updatePlayback(t,position) {
-    if(!host||host.hidden||!t||!t.musica)return;
+    if(!host||host.hidden||!state.expanded||!t||!t.musica)return;
     const f=fragment(t);
     if(!f)return;
     let m=activeMeasure(t,f);
@@ -499,7 +505,7 @@
     scorebox.parentElement.insertBefore(host,scorebox);
     render();
   }
-  root.MetriqaMusic = {init,render,updatePlayback,hasScore:t=>Boolean(t?.musica?.fragments?.length),
+  root.MetriqaMusic = {init,render,updatePlayback,collapse:()=>{state.expanded=false;render()},hasScore:t=>Boolean(t?.musica?.fragments?.length),
     hasEventsOnLastMeasure:t=>Boolean(t?.musica?.fragments?.some(f=>{
       const id=t.musica.measures[t.musica.measures.length-1]?.id;
       return f.start?.measureId===id || f.end?.measureId===id || f.events?.some(e=>e.measureId===id);

@@ -132,6 +132,7 @@
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
+<link rel="stylesheet" href="./study-mode.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <section id="access-gate" role="region" aria-labelledby="access-title">
@@ -240,20 +241,17 @@
  <div class="mq-stage mq-panel">
   <div class="mq-song-icon" aria-hidden="true">♫</div>
   <div class="mq-song-meta"><h2 id="mq-song-name">Canción</h2><p id="mq-song-details">Compases · BPM</p><label class="mq-song-change">Cambiar canción<select id="mq-song-select" aria-label="Elegir canción para estudiar"></select></label></div>
-  <div class="mq-structure"><span class="mq-structure-label">Estructura del tema</span><div id="mq-section-buttons" class="mq-section-buttons" role="group" aria-label="Ir a una sección"></div></div>
+  <button id="mq-show-score" class="mq-score-toggle primary" type="button" aria-controls="score" aria-expanded="true">Ocultar partitura completa</button>
   <button id="mq-open-settings" class="mq-open-settings" type="button">⚙ Ajustes y acentos</button>
  </div>
  <div class="mq-position"><span id="mq-position-label">Compás 1</span><input id="mq-seek" type="range" min="1" max="1" value="1" aria-label="Navegar a un compás"><span>Posición en compases</span></div>
  <div class="mq-columns">
-  <div class="mq-left">
-   <div class="mq-fact mq-panel"><small>Compás actual</small><div class="mq-measure-number"><span id="mq-measure-num">1</span> <em id="mq-measure-total">/ 1</em></div></div>
-   <div class="mq-fact mq-panel"><small>Pulso / acento</small><div class="mq-pulses" id="mq-pulse-dots" aria-label="Pulsos del metrónomo"></div><strong class="mq-pulse-count" id="mq-beat-number">—</strong></div>
-  </div>
+
   <section class="mq-center mq-panel" aria-label="Posición y recursos del tema">
    <div class="mq-section-head"><span class="mq-section-marker" aria-hidden="true"></span><div><h3 id="mq-section-name">Sección actual</h3><p id="mq-section-range">Compases</p></div><span class="mq-meter" id="mq-meter">4/4</span></div>
    <div id="mq-measure-strip" class="mq-measure-strip" role="group" aria-label="Saltar a un compás"></div>
    <div class="mq-extract">
-    <div class="mq-extract-title"><h4>Extractos adjuntos del compás</h4><button id="mq-show-score" type="button" aria-controls="score">Ver partitura completa</button></div>
+    <div class="mq-extract-title"><h4>Extractos adjuntos del compás</h4></div>
     <div id="mq-attachments" class="mq-attachments"></div>
    </div>
   </section>
@@ -274,7 +272,7 @@
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
- <div class="scorebox"><div class="score-heading"><div><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button">⛶ Pantalla completa</button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
+ <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button">⛶ Pantalla completa</button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
 </section>
@@ -570,6 +568,7 @@ function renderPractice(){
  box.append(hr(),title('Visualización'));
  box.append(check('Desplazamiento automático',x.scroll,v=>{x.scroll=v;saveSoon()}));
  box.append(label('Zoom de la partitura',sel([['auto','Automático'],['0.75','75 %'],['0.9','90 %'],['1','100 %'],['1.15','115 %'],['1.3','130 %'],['1.5','150 %'],['1.75','175 %'],['2','200 %']],x.zoom,v=>{x.zoom=v==='auto'?'auto':Number(v);save();renderScore()})));
+ if(ui.study)return;
  box.append(hr(),title('Compases difíciles'));
  const marks=mk('div',{class:'bookmarks-inline'});x.marcadores.slice().sort((a,b)=>a-b).forEach(n=>marks.append(button('★ '+n,()=>{clock.visualMeasure=n;clock.visualBeat=-1;visualUpdate();const el=document.querySelector(`[data-measure="${n}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},'compact')));
  box.append(marks,x.marcadores.length?info('Selecciona una estrella para localizar el compás.'):info('Pulsa ☆ junto a un compás para marcarlo.'));
@@ -673,7 +672,7 @@ function renderScore(){
     }
     const beat=mk(beatProps.type?'button':'div',beatProps);
     beat.innerHTML=measureIsEighth?NOTE8:NOTE4;
-    if(data?.color)beat.style.backgroundColor=data.color+'25';
+    applyPulseColor(beat,data?.color,`Pulso ${k+1} del compás ${n}`);
     if(!ui.study&&comment)beat.append(mk('small',{text:comment,title:comment}));
     if(data?.img){const img=mk('img',{src:data.img,alt:'Imagen del pulso '+(k+1)});beat.append(img)}
     beatrow.append(beat);
@@ -691,9 +690,18 @@ function openBeatDialog(measure,beat){
  $('beat-comment').value=ui.beatDraft.txt;$('beat-image').value='';updateBeatPreview();renderBeatColors();
  $('beat-dialog').showModal();
 }
+function pulseColorName(color){return ({'#e5484d':'Rojo','#f08c00':'Naranjo','#f2c200':'Amarillo','#2f9e44':'Verde','#1c7ed6':'Azul'})[String(color).toLowerCase()]||String(color)}
+function applyPulseColor(beat,color,label='Pulso'){
+ if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return;
+ color=color.toLowerCase();
+ beat.classList.add('has-beat-color');beat.style.setProperty('--beat-color',color);
+ beat.style.backgroundColor=color+'25';beat.setAttribute('data-beat-color',color);
+ beat.setAttribute('aria-label',(beat.getAttribute('aria-label')||label)+' · color '+pulseColorName(color));
+ beat.append(mk('span',{class:'beat-color-marker','aria-hidden':'true'}));
+}
 function renderBeatColors(){const el=$('beat-colors');el.replaceChildren();
  for(const color of ['',...COLORS]){
-  const b=button(color?'':'Sin color',()=>{ui.beatDraft.color=color;renderBeatColors()},'compact',{'aria-pressed':String(ui.beatDraft.color===color),title:color||'Sin color',style:color?`background-color:${color};color:${color};width:30px;height:30px;padding:0;border-radius:50%;`:'font-size:11px;'});
+  const b=button(color?'':'Sin color',()=>{ui.beatDraft.color=color;renderBeatColors()},'compact beat-color-choice',{'aria-label':color?'Color '+pulseColorName(color):'Sin color','aria-pressed':String(ui.beatDraft.color===color),title:color?pulseColorName(color):'Sin color',style:color?`background-color:${color};color:${color};width:44px;height:44px;padding:0;border-radius:50%;`:'font-size:11px;'});
   el.append(b);
  }
 }

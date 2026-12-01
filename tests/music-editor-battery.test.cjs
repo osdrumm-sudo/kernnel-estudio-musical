@@ -63,7 +63,7 @@ class Element{
  querySelectorAll(q){return this.children.flatMap(c=>[...(c.matches(q)?[c]:[]),...c.querySelectorAll(q)])}
  querySelector(q){return this.querySelectorAll(q)[0]||null}
 }
-function harness(mode='percussion'){
+function harness(mode='percussion',expanded=true){
  const t=song(),f=fragment(t);f.mode=mode;
  if(mode==='percussion')for(let i=0;i<4;i++)hit(t,f,i);
  const parent=new Element('div'),score=new Element('div');score.className='scorebox';parent.append(score);
@@ -72,6 +72,7 @@ function harness(mode='percussion'){
  vm.runInNewContext(fs.readFileSync(require.resolve('../music-editor.js'),'utf8'),context);
  const api=context.window.MetriqaMusic;api.init();
  const host=parent.children[0];const button=label=>host.querySelectorAll('button').find(e=>e.textContent===label);
+ if(expanded)button('Abrir minieditor').click();
  const visible=()=>host.querySelectorAll('.mqm-drum-measure').map(e=>t.musica.measures.findIndex(m=>m.id===e.dataset.mqmMeasureId)+1);
  return {t,f,context,host,api,button,visible,dialogs,saved};
 }
@@ -96,7 +97,7 @@ test('BAT UI: cancelar limpieza no guarda; confirmar limpia fuera de pantalla y 
  h.button('↶ Deshacer').click();assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,2);
 });
 test('BAT UI: Estudio sigue ambos compases con el reloj existente y bloquea escritura',()=>{
- const h=harness();h.context.ui.view='study';h.api.render();
+ const h=harness();h.context.ui.view='study';h.api.render();h.button('Abrir minieditor').click();
  assert.equal(h.button('Limpiar tablatura').disabled,true);
  assert.equal(h.host.querySelector('.mqm-drum-slot').disabled,true);
  const m=C.timeline(h.t)[3];h.api.updatePlayback(h.t,{phase:'play',measureIndex:3,tick:m.startTick+240});
@@ -107,4 +108,24 @@ test('BAT UI: Estudio sigue ambos compases con el reloj existente y bloquea escr
 });
 test('las modalidades Ritmo y Melodía conservan sus superficies previas',()=>{
  for(const mode of ['rhythm','melody']){const h=harness(mode);assert.ok(h.host.querySelector('.mqm-grid'));assert.equal(h.host.querySelector('.mqm-drum-staff'),null)}
+});
+
+test('minieditor cerrado no crea controles ni cambia la canción; abre solo por acción explícita',()=>{
+ const h=harness('percussion',false),before=JSON.stringify(h.t);
+ assert.equal(h.host.querySelector('.mqm-content').hidden,true);
+ assert.equal(h.host.querySelector('.mqm-drum-staff'),null);
+ assert.equal(h.button('Abrir minieditor').attrs['aria-expanded'],'false');
+ h.api.updatePlayback(h.t,{phase:'play',measureIndex:0,tick:120});
+ assert.equal(h.host.querySelector('.mqm-drum-staff'),null);
+ h.button('Abrir minieditor').click();assert.deepEqual(h.visible(),[1,2]);
+ h.button('Cerrar minieditor').click();assert.equal(h.host.querySelector('.mqm-content').hidden,true);
+ assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,0);
+});
+test('salir, volver y reabrir cierran el minieditor conservando notas y guardado',()=>{
+ const h=harness(),before=JSON.stringify(h.t);
+ h.context.ui.view='home';h.api.render();assert.equal(h.host.hidden,true);
+ h.context.ui.view='study';h.api.render();assert.equal(h.host.querySelector('.mqm-content').hidden,true);
+ h.button('Abrir minieditor').click();assert.equal(h.button('Limpiar tablatura').disabled,true);
+ h.api.collapse();assert.equal(h.host.querySelector('.mqm-content').hidden,true);
+ assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,0);
 });
