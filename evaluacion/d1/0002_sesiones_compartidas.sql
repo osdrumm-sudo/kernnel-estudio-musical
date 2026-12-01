@@ -29,3 +29,4 @@ CREATE TABLE IF NOT EXISTS qa_session_review_events (
  recorded_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_qa_session_events ON qa_session_review_events(session_id,recorded_at);
+

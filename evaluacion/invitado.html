@@ -13,17 +13,17 @@
 <body>
 <header class="header">
  <div class="brand"><span aria-hidden="true">≋</span><div><strong>Metriqa</strong><small>Formulario de evaluación por invitación</small></div></div>
- <div class="header-actions"><span id="guest-identity" aria-live="polite"></span></div>
+ <div class="header-actions"><span id="guest-identity" aria-live="polite"></span><button id="new-evaluator" type="button">Nuevo evaluador</button></div>
 </header>
 <main class="container">
  <section id="invite-gate" class="card gate" aria-labelledby="invite-title">
-  <span class="eyebrow">Evaluación privada por enlace individual</span>
+  <span class="eyebrow">Evaluación por enlace compartido</span>
   <h1 id="invite-title">Ingresa tus iniciales</h1>
-  <p>Tu invitación permite evaluar sin cuenta Google ni contraseña. Las iniciales quedarán junto a cada valoración y comentario.</p>
+  <p>Este enlace permite evaluar sin cuenta Google ni contraseña. Las iniciales quedarán junto a cada valoración y comentario.</p>
   <label for="initials">Iniciales del evaluador (2 a 5 letras)</label>
   <input id="initials" type="text" maxlength="12" autocomplete="off" autocapitalize="characters"
     placeholder="Ejemplo: ODR" required aria-describedby="init-explanation">
-  <p id="init-explanation" class="hint">Escribe únicamente las letras iniciales de tu nombre. El vínculo es personal: no lo compartas. Las iniciales identifican la invitación, pero no verifican legalmente la identidad.</p>
+  <p id="init-explanation" class="hint">El mismo enlace puede usarlo tu grupo de confianza. Tus respuestas se guardan por separado, incluso si otra persona tiene las mismas iniciales. Para continuar, conserva esta pestaña; para cambiar de persona, elige Nuevo evaluador.</p>
   <div class="actions"><button id="enter" class="primary" type="button">Ingresar a mi evaluación</button></div>
   <p id="invite-status" role="status" aria-live="polite">Esperando iniciales…</p>
  </section>
@@ -52,3 +52,4 @@
 <script src="./invitado.js"></script>
 </body>
 </html>
+

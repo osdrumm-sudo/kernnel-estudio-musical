@@ -19,7 +19,7 @@ test('iniciales obligatorias de 2 a 5 letras sin pedir Google',async()=>{
  assert.equal(qa.normaliseInitials('MARIOJ'),null);
  const script=read('evaluacion/invitado.js'),html=read('evaluacion/invitado.html');
  assert.match(html,/id="initials"/);
- assert.match(script,/api\('invite','POST',\{initials\}\)/);
+ assert.match(script,/api\('shared-start','POST',body\)/);
  assert.ok(!script.includes('signInWithPopup'));
  assert.ok(!html.includes('firebase-config.js'));
 });
@@ -106,7 +106,7 @@ test('revisiones, auditoría y fechas permanecen aisladas en una base D1',()=>{
 test('página del portal conserva acceso al panel de invitaciones nuevo',()=>{
  const html=read('evaluacion/index.html');
  assert.match(html,/admin-enlaces\.html/);
- assert.match(html,/Enlaces individuales|enlaces individuales/);
+ assert.match(html,/Enlace compartido|enlaces compartidos/);
  assert.match(read('evaluacion/admin-enlaces.html'),/id="create-invite"/);
  assert.match(read('evaluacion/admin-enlaces.html'),/id="reviews-list"/);
  assert.match(read('evaluacion/admin-enlaces.html'),/id="admin-change-list"/);
@@ -192,3 +192,4 @@ test('sin D1 no se aceptan enlaces ni evaluaciones aunque Cloudflare tenga previ
  assert.equal(response.status,503);
  assert.match((await response.json()).error,/Servicio no disponible/);
 });
+

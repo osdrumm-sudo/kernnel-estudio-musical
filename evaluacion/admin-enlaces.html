@@ -18,25 +18,25 @@
  <p id="login-status" role="status" aria-live="polite">Comprobando sesión…</p>
 </section>
 <div id="admin-panel" hidden>
- <section class="page-heading"><div><span class="eyebrow">Invitaciones individuales</span><h1>Administrar evaluadores</h1>
- <p>Los enlaces no contienen contraseñas de Firebase. Solo se muestra cada código una vez al crearlo.</p></div></section>
+ <section class="page-heading"><div><span class="eyebrow">Enlaces compartidos</span><h1>Administrar evaluaciones</h1>
+ <p>Genera un enlace para tu grupo. Cada persona ingresa sus iniciales y guarda sus respuestas por separado. Guarda el enlace cuando aparezca: se muestra una sola vez.</p></div></section>
  <section class="card admin">
  <h2>Generar nuevo enlace</h2>
  <div class="guest-fields">
-  <label>Identificador del invitado (alias interno, no obligatorio poner su nombre real)<input id="invite-label" maxlength="80" placeholder="Ej. Evaluador 01" autocomplete="off"></label>
+  <label>Nombre del grupo de evaluación<input id="invite-label" maxlength="80" placeholder="Ej. Grupo de confianza" autocomplete="off"></label>
   <label>Vigencia<select id="invite-days"><option value="7">7 días</option><option value="14" selected>14 días</option><option value="30">30 días</option><option value="90">90 días</option></select></label>
   <label class="guest-check"><input type="checkbox" id="invite-full" checked> Metriqa Full</label>
   <label class="guest-check"><input type="checkbox" id="invite-initial"> Metriqa Inicial / Free</label>
  </div>
- <button id="create-invite" class="primary" type="button">Generar enlace único</button>
- <div id="new-link" class="alert" hidden><p>El enlace de acceso se muestra solo ahora. Compártelo únicamente con la persona invitada.</p>
-  <input type="text" readonly id="invite-url" aria-label="Enlace individual"><button id="copy-link" type="button">Copiar enlace</button></div>
+ <button id="create-invite" class="primary" type="button">Generar enlace compartido</button>
+ <div id="new-link" class="alert" hidden><p>El enlace de acceso se muestra solo ahora. Compártelo únicamente con tu grupo de confianza.</p>
+  <input type="text" readonly id="invite-url" aria-label="Enlace compartido"><button id="copy-link" type="button">Copiar enlace</button></div>
  <p id="invite-admin-status" class="hint" role="status" aria-live="polite"></p>
  </section>
- <section class="card admin"><div class="review-heading"><h2>Enlaces activos y revocados</h2><button id="refresh-invites" type="button">Actualizar</button></div>
+ <section class="card admin"><div class="review-heading"><h2>Enlaces de grupo activos y revocados</h2><button id="refresh-invites" type="button">Actualizar</button></div>
   <div id="invites-list" class="user-list"></div></section>
  <section class="card admin"><div class="review-heading"><h2>Evaluaciones recibidas</h2><button id="refresh-reviews" type="button">Actualizar</button></div>
-  <p class="hint">Las iniciales quedan asociadas a cada guardado. El enlace identifica a la invitación, no garantiza quién lo abrió.</p>
+  <p class="hint">Las iniciales quedan asociadas a cada guardado. Cada persona tiene una evaluación independiente. Las iniciales no verifican su identidad.</p>
   <div id="reviews-list" class="reports-summary"></div></section>
  <section class="card admin"><h2>Historial de modificaciones por ítem</h2>
   <p class="hint">Las fechas deben corresponder a despliegues realmente comprobados; no se asignan automáticamente a partir de commits.</p>

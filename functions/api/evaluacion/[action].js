@@ -44,6 +44,69 @@ async function handleInvite(request,db){
   reviews:(response.results||[]).filter(r=>invite.versions.includes(r.version)),
   changes:await changesFor(db,invite.versions)});
 }
+// Un enlace de grupo emite una credencial distinta por evaluador.
+// Las iniciales nunca se usan como llave ni sustituyen la credencial de sesión.
+async function sharedSessionByToken(request,db){
+ const hash=await hashToken(bearer(request));
+ if(!hash)fail('Identificación de evaluador inválida',401);
+ const row=await db.prepare('SELECT s.id AS sessionId,s.initials,s.invite_id AS inviteId,i.label,i.versions,i.active,i.expires_at AS expiresAt FROM qa_evaluator_sessions s JOIN qa_invites i ON i.id=s.invite_id WHERE s.token_hash=?').bind(hash).first();
+ if(!row||!row.active||row.expiresAt<=isoNow())fail('El enlace ha vencido o fue desactivado',403);
+ const versions=parseVersions(row);
+ if(!versions.length)fail('El enlace no tiene versiones autorizadas',403);
+ return {...row,versions};
+}
+async function sharedSessionData(db,session){
+ const response=await db.prepare('SELECT version,item_id AS itemId,result,rating,comment,updated_at AS updatedAt FROM qa_session_reviews WHERE session_id=?').bind(session.sessionId).all();
+ return {sessionId:session.sessionId,label:session.label,initials:session.initials,versions:session.versions,expiresAt:session.expiresAt,
+  reviews:(response.results||[]).filter(r=>session.versions.includes(r.version)),changes:await changesFor(db,session.versions)};
+}
+async function handleSharedStart(request,db){
+ if(request.method!=='POST')fail('Método no permitido',405);
+ const invite=await inviteByToken(request,db),body=await parseBody(request,500);
+ const initials=normaliseInitials(body.initials);
+ if(!initials)fail('Ingresa entre 2 y 5 iniciales, solo letras');
+ let session,token;
+ if(body.sessionToken!==undefined){
+  const hash=await hashToken(body.sessionToken);
+  if(!hash)fail('No se pudo recuperar tu evaluación. Usa Nuevo evaluador para comenzar otra.',401);
+  const row=await db.prepare('SELECT id,initials,invite_id FROM qa_evaluator_sessions WHERE token_hash=?').bind(hash).first();
+  if(!row||row.invite_id!==invite.id||row.initials!==initials)fail('La evaluación guardada no corresponde a este enlace e iniciales. Usa Nuevo evaluador.',403);
+  token=body.sessionToken;session={sessionId:row.id,initials:row.initials};
+ }else{
+  token=randomToken();const hash=await hashToken(token),id=crypto.randomUUID(),now=isoNow();
+  const result=await db.prepare('INSERT INTO qa_evaluator_sessions (id,invite_id,token_hash,initials,created_at) SELECT ?,id,?,?,? FROM qa_invites WHERE id=? AND active=1 AND expires_at>?')
+   .bind(id,hash,initials,now,invite.id,now).run();
+  if(!result.meta?.changes)fail('El enlace ha vencido o fue desactivado',403);
+  session={sessionId:id,initials};
+ }
+ // Revalidar también al recuperar una evaluación existente.
+ const current=await db.prepare('SELECT active,expires_at FROM qa_invites WHERE id=?').bind(invite.id).first();
+ if(!current?.active||current.expires_at<=isoNow())fail('El enlace ha vencido o fue desactivado',403);
+ return json({...await sharedSessionData(db,{...session,label:invite.label,versions:invite.versions,expiresAt:invite.expires_at}),sessionToken:token});
+}
+async function handleSharedSession(request,db){
+ if(request.method!=='GET')fail('Método no permitido',405);
+ const session=await sharedSessionByToken(request,db);
+ return json(await sharedSessionData(db,session));
+}
+async function handleSharedReview(request,db){
+ if(request.method!=='PUT')fail('Método no permitido',405);
+ const session=await sharedSessionByToken(request,db),body=await parseBody(request,4800);
+ if(body.initials!==undefined&&normaliseInitials(body.initials)!==session.initials)fail('Las iniciales no corresponden a esta evaluación',403);
+ if(!validReview(body)||!validItem(body.version,body.itemId)||!session.versions.includes(body.version))fail('Respuesta inválida o ítem fuera de la versión autorizada');
+ const now=isoNow(),comment=body.comment.trim();
+ // Dos escrituras en una transacción; la condición evita guardar si el enlace se revocó antes del batch.
+ const guard=' EXISTS (SELECT 1 FROM qa_evaluator_sessions s JOIN qa_invites i ON i.id=s.invite_id WHERE s.id=? AND i.active=1 AND i.expires_at>?)';
+ const commands=[
+  db.prepare('INSERT INTO qa_session_reviews (session_id,version,item_id,result,rating,comment,updated_at) SELECT ?,?,?,?,?,?,? WHERE'+guard+' ON CONFLICT(session_id,version,item_id) DO UPDATE SET result=excluded.result,rating=excluded.rating,comment=excluded.comment,updated_at=excluded.updated_at')
+   .bind(session.sessionId,body.version,body.itemId,body.result,body.rating,comment,now,session.sessionId,now),
+  db.prepare('INSERT INTO qa_session_review_events (session_id,initials,version,item_id,result,rating,comment,recorded_at) SELECT ?,?,?,?,?,?,?,? WHERE'+guard)
+   .bind(session.sessionId,session.initials,body.version,body.itemId,body.result,body.rating,comment,now,session.sessionId,now)
+ ];
+ const results=await db.batch(commands);
+ if(!results[0]?.meta?.changes)fail('El enlace ha vencido o fue desactivado',403);
+ return json({ok:true,updatedAt:now,initials:session.initials});
+}
 async function handleReview(request,db){
  if(request.method!=='PUT')fail('Método no permitido',405);
  const invite=await inviteByToken(request,db);
@@ -66,7 +129,7 @@ async function handleReview(request,db){
 async function handleAdminInvites(request,db){
  await requireAdmin(request);
  if(request.method==='GET'){
-  const result=await db.prepare('SELECT id,label,initials,versions,created_at AS createdAt,expires_at AS expiresAt,active,revoked_at AS revokedAt FROM qa_invites ORDER BY created_at DESC LIMIT 500').all();
+  const result=await db.prepare('SELECT i.id,i.label,i.initials,i.versions,i.created_at AS createdAt,i.expires_at AS expiresAt,i.active,i.revoked_at AS revokedAt,(SELECT COUNT(*) FROM qa_evaluator_sessions s WHERE s.invite_id=i.id) AS participants FROM qa_invites i ORDER BY i.created_at DESC LIMIT 500').all();
   return json({invitations:(result.results||[]).map(r=>({...r,versions:parseVersions(r)}))});
  }
  if(request.method!=='POST')fail('Método no permitido',405);
@@ -96,11 +159,14 @@ async function handleRevoke(request,db){
 async function handleOverview(request,db){
  await requireAdmin(request);
  if(request.method!=='GET')fail('Método no permitido',405);
- const [reviewRes,eventRes]=await Promise.all([
-  db.prepare('SELECT i.label,i.initials,r.version,r.item_id AS itemId,r.result,r.rating,r.comment,r.updated_at AS updatedAt FROM qa_reviews r JOIN qa_invites i ON i.id=r.invite_id ORDER BY r.updated_at DESC LIMIT 2000').all(),
-  db.prepare('SELECT i.label,e.initials,e.version,e.item_id AS itemId,e.result,e.rating,e.comment,e.recorded_at AS recordedAt FROM qa_review_events e JOIN qa_invites i ON i.id=e.invite_id ORDER BY e.id DESC LIMIT 500').all()
+ const [reviewRes,eventRes,sharedReviews,sharedEvents]=await Promise.all([
+  db.prepare('SELECT i.id AS inviteId,i.label,i.initials,r.version,r.item_id AS itemId,r.result,r.rating,r.comment,r.updated_at AS updatedAt FROM qa_reviews r JOIN qa_invites i ON i.id=r.invite_id ORDER BY r.updated_at DESC LIMIT 2000').all(),
+  db.prepare('SELECT i.id AS inviteId,i.label,e.initials,e.version,e.item_id AS itemId,e.result,e.rating,e.comment,e.recorded_at AS recordedAt FROM qa_review_events e JOIN qa_invites i ON i.id=e.invite_id ORDER BY e.id DESC LIMIT 500').all(),
+  db.prepare('SELECT i.id AS inviteId,i.label,s.id AS sessionId,s.initials,r.version,r.item_id AS itemId,r.result,r.rating,r.comment,r.updated_at AS updatedAt FROM qa_session_reviews r JOIN qa_evaluator_sessions s ON s.id=r.session_id JOIN qa_invites i ON i.id=s.invite_id ORDER BY r.updated_at DESC LIMIT 2000').all(),
+  db.prepare('SELECT i.id AS inviteId,i.label,s.id AS sessionId,e.initials,e.version,e.item_id AS itemId,e.result,e.rating,e.comment,e.recorded_at AS recordedAt FROM qa_session_review_events e JOIN qa_evaluator_sessions s ON s.id=e.session_id JOIN qa_invites i ON i.id=s.invite_id ORDER BY e.id DESC LIMIT 500').all()
  ]);
- return json({reviews:reviewRes.results||[],events:eventRes.results||[]});
+ return json({reviews:[...(reviewRes.results||[]),...(sharedReviews.results||[])].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),
+  events:[...(eventRes.results||[]),...(sharedEvents.results||[])].sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)).slice(0,500)});
 }
 async function handleChange(request,db){
  await requireAdmin(request);
@@ -146,6 +212,16 @@ export async function onRequest(context){
  try{
   const db=getD1(context.env);
   switch(action){
+   case 'health':{
+    if(request.method!=='GET')fail('Método no permitido',405);
+    await db.prepare('SELECT id FROM qa_evaluator_sessions LIMIT 0').all();
+    await db.prepare('SELECT session_id FROM qa_session_reviews LIMIT 0').all();
+    await db.prepare('SELECT id FROM qa_session_review_events LIMIT 0').all();
+    return json({ok:true,model:'shared-link-v1'});
+   }
+   case 'shared-start':return await handleSharedStart(request,db);
+   case 'shared-session':return await handleSharedSession(request,db);
+   case 'shared-review':return await handleSharedReview(request,db);
    case 'invite':return await handleInvite(request,db);
    case 'review':return await handleReview(request,db);
    case 'admin-invites':return await handleAdminInvites(request,db);
@@ -162,3 +238,4 @@ export async function onRequest(context){
   return json({error:status>=500?'Servicio no disponible. Revisa configuración D1.':error.message},status);
  }
 }
+

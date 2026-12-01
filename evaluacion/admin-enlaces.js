@@ -57,7 +57,7 @@ async function createInvite(){
  try{
   const data=await request('admin-invites','POST',{label,versions,days:Number($('invite-days').value)});
   $('new-link').hidden=false;$('invite-url').value=data.url;
-  text('invite-admin-status','Enlace creado. Copia el vínculo y entrégalo al invitado; no se podrá recuperar su código después.');
+  text('invite-admin-status','Enlace creado. Copia el vínculo y entrégalo a tu grupo de confianza; no se podrá recuperar su código después.');
   await refreshInvitations();
  }catch(e){text('invite-admin-status',e.message);}finally{button.disabled=false;}
 }
@@ -66,7 +66,7 @@ function renderInvitations(rows){
  if(!rows.length){root.append(node('p','hint','Todavía no hay invitaciones.'));return;}
  for(const x of rows){
   const row=node('div','user-row'),data=node('div');
-  data.append(node('strong','',x.label+' · '+(x.initials||'Iniciales pendientes')));
+  data.append(node('strong','',x.label+' · '+(x.participants||0)+' evaluadores'));
   data.append(node('small','',x.versions.join(' + ')+' · Vence: '+new Date(x.expiresAt).toLocaleDateString('es-CL')+' · '+(x.active?'Activo':'Revocado')));
   const controls=node('div','permissions');
   if(x.active){
@@ -93,13 +93,14 @@ async function refreshReviews(){
   if(!data.reviews.length){root.append(node('p','hint','No se han recibido evaluaciones.'));return;}
   const grouped=new Map();
   for(const row of data.reviews){
-   const key=row.label+'|'+row.initials;
+   const key=row.sessionId||('legacy:'+row.inviteId);
    if(!grouped.has(key))grouped.set(key,[]);
    grouped.get(key).push(row);
   }
-  for(const [who,rows] of grouped){
+  let evaluatorNumber=0;
+  for(const rows of grouped.values()){
    const wrap=node('details','summary-row');
-   wrap.append(node('summary','',who.replace('|',' · ')+' · '+rows.length+' respuestas'));
+   wrap.append(node('summary','',rows[0].initials+' · '+rows[0].label+' · Evaluación '+(++evaluatorNumber)+' · '+rows.length+' respuestas'));
    const panel=node('div','');
    for(const x of rows){
     panel.append(node('p','',
@@ -184,3 +185,4 @@ $('copy-link').addEventListener('click',async()=>{
  catch{ $('invite-url').select();text('invite-admin-status','Selecciona y copia manualmente el enlace.');}
 });
 start();
+

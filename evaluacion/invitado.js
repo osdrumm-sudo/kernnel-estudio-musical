@@ -1,10 +1,10 @@
 /* Invitado: sin Google y sin escrituras anónimas a Firestore.
-   El servidor comprueba el enlace individual y fija las iniciales en D1. */
+   El enlace compartido emite un identificador independiente por evaluador. */
 (()=>{
  'use strict';
  const C=window.KernnelEvalCatalog;
  const $=id=>document.getElementById(id);
- const state={token:null,initials:null,versions:[],version:null,reviews:new Map(),changes:[]};
+ const state={token:null,sessionToken:null,sessionId:null,saving:0,entering:false,initials:null,versions:[],version:null,reviews:new Map(),changes:[]};
  const node=(tag,cls,txt)=>{
   const el=document.createElement(tag);
   if(cls)el.className=cls;
@@ -25,7 +25,7 @@
  async function api(action,method,body){
   const response=await fetch('/api/evaluacion/'+action,{
    method,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
-   headers:{'Authorization':'Bearer '+state.token,'Content-Type':'application/json'},
+   headers:{'Authorization':'Bearer '+(action==='shared-start'?state.token:state.sessionToken),'Content-Type':'application/json'},
    body:JSON.stringify(body)
   });
   const data=await response.json().catch(()=>({error:'Servidor no disponible'}));
@@ -35,24 +35,29 @@
  const key=(version,id)=>version+'_'+id;
  function safeInput(value){return String(value||'').trim();}
  async function enter(){
+  if(state.entering)return;
   const initials=$('initials').value.trim().toLocaleUpperCase('es').replace(/[.\s-]/g,'');
   if(!/^[A-ZÁÉÍÓÚÜÑ]{2,5}$/.test(initials)){
    status('invite-status','Indica entre 2 y 5 letras correspondientes a tus iniciales.');return;
   }
-  if(!state.token){status('invite-status','Falta el código de invitación. Abre el enlace individual recibido.');return;}
-  const button=$('enter');button.disabled=true;
+  if(!state.token){status('invite-status','Falta el código de invitación. Abre el enlace compartido recibido.');return;}
+  const button=$('enter');button.disabled=true;state.entering=true;$('new-evaluator').disabled=true;
   status('invite-status','Validando tu enlace y registrando las iniciales…');
   try{
-   const data=await api('invite','POST',{initials});
+   const body={initials};
+   if(state.sessionToken)body.sessionToken=state.sessionToken;
+   const data=await api('shared-start','POST',body);
+   state.sessionToken=data.sessionToken;state.sessionId=data.sessionId;
+   try{sessionStorage.setItem('metriqa-qa-evaluator-v1',JSON.stringify({invitation:state.token,token:data.sessionToken,initials:data.initials}));}catch{}
    state.initials=data.initials;state.versions=data.versions;state.changes=data.changes||[];
    state.reviews=new Map((data.reviews||[]).map(x=>[key(x.version,x.itemId),x]));
    status('guest-identity','Evaluador '+data.initials);
-   status('guest-description','Invitación: '+data.label+' · Iniciales: '+data.initials+
+   status('guest-description','Grupo: '+data.label+' · Iniciales: '+data.initials+
     ' · Vencimiento: '+new Date(data.expiresAt).toLocaleDateString('es-CL'));
    $('invite-gate').hidden=true;$('guest-portal').hidden=false;
    renderVersions();selectVersion(data.versions[0]);
   }catch(error){status('invite-status',error.message);}
-  finally{button.disabled=false;}
+  finally{button.disabled=false;state.entering=false;$('new-evaluator').disabled=state.saving>0;}
  }
  function renderVersions(){
   const root=$('guest-versions');root.replaceChildren();
@@ -100,16 +105,16 @@
     const statusEl=node('p','hint',prev?'Guardado por '+state.initials+' · '+new Date(prev.updatedAt).toLocaleString('es-CL'):'Aún no evaluado');
     const save=node('button','primary','Guardar este punto');save.type='button';
     save.onclick=async()=>{
-     save.disabled=true;statusEl.textContent='Guardando…';
+     save.disabled=true;state.saving++;$('new-evaluator').disabled=true;statusEl.textContent='Guardando…';
      try{
       const record={initials:state.initials,version:state.version,itemId:item.id,result:result.value,
        rating:rating.value?Number(rating.value):null,comment:safeInput(comment.value)};
-      const output=await api('review','PUT',record);
+      const output=await api('shared-review','PUT',record);
       state.reviews.set(key(record.version,record.itemId),{...record,updatedAt:output.updatedAt});
       statusEl.textContent='✓ Guardado por '+output.initials+' · '+new Date(output.updatedAt).toLocaleString('es-CL');
       updateProgress();
      }catch(e){statusEl.textContent='No guardado: '+e.message;}
-     finally{save.disabled=false;}
+     finally{save.disabled=false;state.saving--;$('new-evaluator').disabled=state.saving>0;}
     };
     article.append(save,statusEl);
     const changes=state.changes.filter(x=>x.itemId===item.id&&x.version===state.version);
@@ -143,8 +148,24 @@
   const count=C.forVersion(state.version).filter(x=>(state.reviews.get(key(state.version,x.id))?.result||'pending')!=='pending').length;
   status('guest-progress',count+' de '+total+' puntos evaluados. Solo se guardan los puntos que confirmas individualmente.');
  }
+ function newEvaluator(){
+  if(state.saving||state.entering)return;
+  if(state.initials&&!confirm('¿Comenzar una evaluación de otra persona? Las respuestas guardadas se conservarán. Las modificaciones sin guardar se descartarán.'))return;
+  try{sessionStorage.removeItem('metriqa-qa-evaluator-v1');}catch{}
+  state.sessionToken=null;state.sessionId=null;state.initials=null;state.reviews=new Map();state.changes=[];
+  $('guest-portal').hidden=true;$('invite-gate').hidden=false;$('initials').value='';
+  status('guest-identity','');status('invite-status','Ingresa las iniciales de la persona que evaluará ahora.');$('initials').focus();
+ }
  state.token=identify();
- if(!state.token)status('invite-status','No se recibió una invitación. Solicita tu enlace personal al administrador.');
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('metriqa-qa-evaluator-v1')||'null');
+  if(saved?.invitation===state.token&&/^[A-Za-z0-9_-]{43}$/.test(saved.token)){
+   state.sessionToken=saved.token;$('initials').value=saved.initials;
+   status('invite-status','Puedes continuar tu evaluación en esta pestaña o elegir Nuevo evaluador.');
+  }
+ }catch{}
+ $('new-evaluator').addEventListener('click',newEvaluator);
+ if(!state.token)status('invite-status','No se recibió una invitación. Solicita el enlace compartido al administrador.');
  $('enter').addEventListener('click',enter);
  $('initials').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enter();}});
  $('guest-search').addEventListener('input',filterTasks);
