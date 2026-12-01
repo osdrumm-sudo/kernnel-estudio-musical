@@ -74,32 +74,36 @@ test('vista alternativa conserva acceso a diseño clásico y CSS válido',()=>{
   assert.match(css,/data-contrast="true"/);
   assert.match(file('sw.js'),/metriqa-amber\.(css|js)/);
 });
-test('renderiza estructura, canción, compases y posición reales',()=>{
+test('renderiza canción, sección actual y posición sin crear el módulo de estructura',()=>{
   const h=harness();
   assert.equal(h.nodes['mq-song-name'].textContent,'Tema de prueba');
   assert.equal(h.nodes['mq-song-select'].children.length,1);
-  assert.equal(h.nodes['mq-section-buttons'].children.length,2);
+  assert.equal(h.nodes['mq-section-buttons'].children.length,0);
   assert.equal(h.nodes['mq-measure-strip'].children.length,4);
   assert.equal(h.nodes['mq-seek'].max,'4');
-  assert.equal(h.nodes['mq-measure-num'].textContent,'1');
+  assert.equal(h.nodes['mq-position-label'].textContent,'Compás 1 de 4');
   assert.equal(h.nodes['mq-attachments'].children.length,1);
 });
-test('navegar a una sección cambia compás, sección y contenido',()=>{
+test('navegar por compases conserva sección actual y anotaciones',()=>{
   const h=harness();
-  h.nodes['mq-section-buttons'].children[1].click();
-  assert.equal(h.nodes['mq-measure-num'].textContent,'3');
+  h.nodes['mq-measure-strip'].children[2].click();
+  assert.equal(h.nodes['mq-position-label'].textContent,'Compás 3 de 4');
   assert.equal(h.nodes['mq-section-name'].textContent,'Coro');
   assert.equal(h.nodes['mq-note-list'].children.length,2);
   assert.equal(h.nodes['mq-note-list'].children[0].children[1].textContent,'Acentuar el 3');
   assert.equal(h.nodes['mq-note-list'].children[1].children[1].textContent,'Crescendo');
 });
-test('seguimiento visual identifica pulsos y acentos configurados',()=>{
-  const h=harness();
-  assert.equal(h.nodes['mq-pulse-dots'].children.length,4);
-  assert.equal(h.nodes['mq-pulse-dots'].children[0].classList.contains('is-accent'),true);
-  assert.equal(h.nodes['mq-pulse-dots'].children[2].classList.contains('is-accent'),true);
-  h.state.clock.visualBeat=2;h.window.updateStudioAmber();
-  assert.equal(h.nodes['mq-pulse-dots'].children[2].classList.contains('is-now'),true);
+test('la partitura abre al entrar y volver a Estudio; ocultarla no altera datos',()=>{
+  const h=harness(),before=JSON.stringify(h.song);
+  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'true');
+  assert.equal(h.document.querySelector('.scorebox').classList.contains('mq-score-open'),true);
+  h.nodes['mq-show-score'].click();
+  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'false');
+  h.state.ui.view='home';h.window.renderStudioAmber();
+  h.state.ui.view='study';h.window.renderStudioAmber();
+  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'true');
+  assert.equal(h.document.querySelector('.scorebox').classList.contains('mq-score-open'),true);
+  assert.equal(JSON.stringify(h.song),before);
 });
 test('permite ampliar los recursos de partitura reales',()=>{
   const h=harness();h.nodes['mq-attachments'].children[0].click();

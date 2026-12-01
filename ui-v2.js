@@ -373,7 +373,14 @@ function openModeV2(view){
   picker.showModal();
 }
 
+function closeToolsV2(){
+  ui.studyMenu=false;ui.sidebarCollapsed=true;ui.homeSidebarOpen=false;ui.mobileMenu=false;
+  $('sidebar').classList.remove('show-mobile');
+  $('mobile-menu').setAttribute('aria-expanded','false');
+  applyPrefs();window.MetriqaMusic?.collapse?.();
+}
 function initV2(){
+  window.addEventListener?.('pageshow',event=>{if(event.persisted)closeToolsV2()});
   // La biblioteca inicia en Inicio, y el formulario de repertorios no guarda nada hasta crear canción.
   ui.view='home';
   ui.study=false;
