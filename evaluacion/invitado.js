@@ -2,7 +2,7 @@
    El enlace compartido emite un identificador independiente por evaluador. */
 (()=>{
  'use strict';
- const C=window.KernnelEvalCatalog;
+ const C=window.KernnelEvalCatalog,ReviewUI=window.KernnelEvalReviewUI;
  const $=id=>document.getElementById(id);
  const state={token:null,sessionToken:null,sessionId:null,saving:0,entering:false,initials:null,versions:[],version:null,reviews:new Map(),changes:[]};
  const node=(tag,cls,txt)=>{
@@ -88,8 +88,8 @@
    const box=node('div','items');group.append(box);
    for(const item of rows){
     const prev=state.reviews.get(key(state.version,item.id));
-    const article=node('article','task');article.dataset.search=(item.id+' '+item.title+' '+item.criteria+' '+item.group+' '+item.priority).toLocaleLowerCase('es');
-    article.append(node('strong','',item.id+' · '+item.priority+' · '+item.title),node('p','criteria',item.criteria));
+    const article=node('article','task');article.dataset.search=ReviewUI.searchText(item);
+    article.append(node('strong','',item.id+' · '+item.priority+' · '+item.title),ReviewUI.render(item,document));
     const fields=node('div','guest-fields');
     const resultLabel=node('label','', 'Resultado');const result=node('select');
     for(const [value,text] of RESULTS){const option=node('option','',text);option.value=value;result.append(option);}

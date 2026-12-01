@@ -37,3 +37,11 @@ El enlace funciona como llave para el grupo, y las iniciales son una identidad d
 Pruebas locales con SQLite real, adaptador de D1 e interfaz ejecutada en DOM simulado: dos evaluadores con iguales iniciales, recarga, credencial incorrecta, cruce entre enlaces, catálogo y permisos, nota/comentario inválidos, vencimiento, revocación antes y durante el guardado, auditoría y administración con JWT firmado de prueba. No sustituyen la aceptación del runtime Cloudflare, Google real ni Safari/iPad.
 
 Pendiente: comprobar health en el nuevo despliegue, generar enlace de grupo, probar con dos navegadores, ver resultados en administración y probar revocación. Registrar la fecha real de incorporación a pruebas por ítem antes de publicación pública; no inferirla del commit.
+
+## Instrucciones por ítem de evaluación
+
+Los 127 ítems del catálogo incluyen ruta o ubicación, preparación, pasos y resultado esperado. El mismo componente presenta las guías en el formulario compartido y en el portal anterior. La búsqueda incluye ubicaciones e instrucciones. Se conservan los IDs y las respuestas existentes.
+
+La guía distingue prueba funcional, función parcial, pendiente de entregar, revisión técnica y controles del formulario. La aplicación Inicial y las funciones no integradas no se presentan como disponibles. Para probar funciones musicales se necesita una URL de aplicación y una cuenta de pruebas autorizada; el enlace del formulario no concede acceso a bibliotecas musicales. Las pruebas destructivas o de concurrencia requieren datos ficticios y un entorno preparado por administración.
+
+Las rutas se contrastaron con los controles del código incluido en esta rama; el minieditor BAT 01–03 sigue fuera de este despliegue. Al incorporar una función debe actualizarse su guía y registrarse su fecha real de disponibilidad en pruebas.

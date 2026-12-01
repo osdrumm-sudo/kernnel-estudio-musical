@@ -106,7 +106,7 @@ class El{
 function guest(f,{storage=new Map(),hash='#invite='+f.token}={}){
  const ids=[...read('evaluacion/invitado.html').matchAll(/id="([^"]+)"/g)].map(m=>m[1]),nodes=Object.fromEntries(ids.map(id=>[id,new El()]));nodes['guest-portal'].hidden=true;
  const location={hash,pathname:'/evaluacion/invitado',search:''};
- const context={window:{KernnelEvalCatalog:Catalog},document:{getElementById:id=>nodes[id],createElement:tag=>new El(tag)},location,history:{replaceState(){location.hash=''}},URLSearchParams,confirm:()=>true,
+ const context={window:{KernnelEvalCatalog:Catalog,KernnelEvalReviewUI:require('../evaluacion/review-ui.js')},document:{getElementById:id=>nodes[id],createElement:tag=>new El(tag)},location,history:{replaceState(){location.hash=''}},URLSearchParams,confirm:()=>true,
   sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
   fetch:(url,options)=>f.api.onRequest({request:new Request('https://qa.test'+url,options),params:{action:url.split('/').at(-1)},env:{QA_DB:f.db}})};
  vm.runInNewContext(read('evaluacion/invitado.js'),context,{filename:'invitado.js'});return {nodes,storage};
@@ -127,4 +127,27 @@ test('interfaz: Nuevo evaluador conserva respuestas guardadas y crea identidad d
  await h.nodes['new-evaluator'].click();assert.equal(h.nodes['guest-portal'].hidden,true);assert.equal(h.nodes.initials.value,'');
  h.nodes.initials.value='OD';await h.nodes.enter.click();assert.notEqual(JSON.parse(h.storage.get('metriqa-qa-evaluator-v1')).token,first);
  assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_evaluator_sessions').get().n,2);
+});
+
+test('cada tarjeta Full e Inicial muestra una guía visible sin perder controles de evaluación',async t=>{
+ const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
+ const h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();
+ for(const [version,total] of [['full',87],['initial',46]]){
+  await h.nodes['guest-versions'].children.find(e=>e.dataset.version===version).click();
+  const cards=h.nodes['guest-tasks'].querySelectorAll('.task');assert.equal(cards.length,total);
+  for(const card of cards){
+   const guide=card.querySelectorAll('.review-guide');assert.equal(guide.length,1);assert.equal(guide[0].hidden,false);
+   for(const label of ['Dónde encontrarlo','Antes de empezar','Cómo revisarlo','Resultado esperado'])assert.ok(guide[0].textContent.includes(label));
+   assert.ok(guide[0].querySelectorAll('.review-steps')[0].children.length>=2);
+   assert.ok(card.querySelectorAll('.guest-fields').length===1);
+  }
+ }
+});
+test('la búsqueda encuentra instrucciones y ubicación aunque no estén en el título del ítem',async t=>{
+ const f=await fixture(t),h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();
+ h.nodes['guest-search'].value='restablece la red';
+ for(const fn of h.nodes['guest-search'].listeners.input)fn({target:h.nodes['guest-search']});
+ const visible=h.nodes['guest-tasks'].querySelectorAll('.task').filter(e=>!e.hidden);
+ assert.ok(visible.some(e=>e.textContent.includes('F-D05')));
+ assert.ok(visible.length<87);
 });
