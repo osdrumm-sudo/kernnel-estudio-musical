@@ -4,6 +4,7 @@ import {json,parseBody,getD1,isoNow,randomToken,hashToken,bearer,
   normaliseInitials,validVersions,parseVersions,validReview,validDate} from '../../_lib/qa.mjs';
 import {validItem,canReviewItem} from '../../_lib/qa-items.mjs';
 import {requireAdmin} from '../../_lib/qa-admin.mjs';
+import {adminUsers,adminUser} from '../../_lib/qa-dashboard.mjs';
 
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 async function inviteByToken(request,db){
@@ -229,6 +230,8 @@ export async function onRequest(context){
    case 'review':return await handleReview(request,db);
    case 'admin-invites':return await handleAdminInvites(request,db);
    case 'admin-revoke':return await handleRevoke(request,db);
+   case 'admin-users':return await adminUsers(request,db);
+   case 'admin-user':return await adminUser(request,db);
    case 'admin-overview':return await handleOverview(request,db);
    case 'admin-change':return await handleChange(request,db);
    case 'admin-changes':return await handleAdminChanges(request,db);

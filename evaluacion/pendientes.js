@@ -201,13 +201,13 @@ const items=[
     "criteria": "Sustituir editor simplificado dentro de Edición.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Abre una canción ficticia y habilita el minieditor si lo solicita; selecciona Batería.",
-        "Comprueba si aparece el pentagrama tradicional liviano integrado, no solo un prototipo separado. Si solo ves la vista simplificada, registra el pendiente."
+        "Comprueba el pentagrama de batería de cinco líneas integrado en Edición, y que puedas guardar y volver a abrir las notas."
       ],
-      "kind": "planned",
-      "note": "El pentagrama liviano está desarrollado por separado; esta rama del portal todavía contiene el editor anterior."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -220,13 +220,13 @@ const items=[
     "criteria": "Dos compases consecutivos en un mismo pentagrama con barra.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → fragmento de batería de varios compases",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
-        "Selecciona un fragmento de al menos cuatro compases cuando esté disponible la nueva interfaz.",
+        "Selecciona un fragmento de al menos cuatro compases en la interfaz integrada.",
         "Cuenta cinco líneas continuas y verifica que se ven dos compases consecutivos separados por una barra."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -239,13 +239,13 @@ const items=[
     "criteria": "Avanza un compás por paso, sin duplicar ni perder notas.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → Anterior / Siguiente de la ventana",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "En un fragmento de cuatro compases, anota las figuras del segundo compás y avanza 1–2 → 2–3 → 3–4.",
         "Vuelve hasta 1–2: el compás compartido debe conservar una sola copia de cada figura y la misma posición."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -258,13 +258,13 @@ const items=[
     "criteria": "Evitar índices inválidos al inicio o fin.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → navegación del fragmento",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Prueba un fragmento de un compás, otro de dos y otro de cuatro; intenta retroceder al comienzo y avanzar al final.",
         "Comprueba que los controles se detienen en los extremos y que nunca aparece un compás inexistente."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -277,13 +277,13 @@ const items=[
     "criteria": "Crash, Ride, Hi-hat, Tom, Caja, Tom de piso y Bombo.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → etiquetas junto al pentagrama",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Abre la nueva vista de batería y localiza las etiquetas de Bombo, Caja, Tom agudo, Tom de piso, Hi-hat, Platillo ride y Platillo crash.",
         "Relaciona cada etiqueta con la posición de una nota de ese instrumento; revisa que los nombres sean legibles en el iPad."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -296,13 +296,13 @@ const items=[
     "criteria": "Posiciones, cabezas X/ovaladas y plicas coherentes.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → pentagrama de batería",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Escribe un golpe de cada instrumento y observa su posición y tipo de cabeza.",
         "Comprueba cruces para platillos, cabezas ovales para tambores y dirección de plicas según la voz; usa el mapa entregado con la versión de pruebas."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -467,13 +467,13 @@ const items=[
     "criteria": "Confirmación advierte alcance completo, incluso compases no visibles.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → Limpiar tablatura",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Prepara un fragmento de cuatro compases con notas dentro y fuera de los dos visibles. Pulsa Limpiar tablatura.",
         "Lee nombre y alcance de la confirmación; confirma y recorre todo el fragmento. Debe quedar vacío y conservarse otro fragmento de prueba."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -486,13 +486,13 @@ const items=[
     "criteria": "Cancelar conserva todas las notas.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → Limpiar tablatura → Cancelar",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Anota cuántas figuras tiene un fragmento y abre la confirmación de limpieza.",
         "Pulsa Cancelar y recorre también los compases fuera de pantalla: todas las notas deben seguir allí."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -505,13 +505,13 @@ const items=[
     "criteria": "Recuperar cada evento del fragmento eliminado.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → Limpiar tablatura → Deshacer",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
         "Limpia un fragmento con figuras en varios compases y confirma el borrado.",
         "Pulsa Deshacer, recorre el fragmento y comprueba que se recuperaron instrumentos, voces y posiciones originales."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -543,13 +543,13 @@ const items=[
     "criteria": "Cambiar límites sin destruir figuras fuera de ventana.",
     "review": {
       "where": "Aplicación Full de pruebas → Edición → Minieditor Musical → rango inicial y final del fragmento",
-      "preparation": "El administrador debe entregar la función y su URL de pruebas antes de ejecutarla.",
+      "preparation": "Usa una canción ficticia en la aplicación QA. En Edición pulsa Abrir minieditor y habilita la notación v2 si aún no existe.",
       "steps": [
-        "Cuando exista el ajuste de rango, crea un fragmento con notas al principio y al final y amplía sus límites.",
+        "Crea un fragmento con notas al principio y al final y amplía sus límites.",
         "Intenta reducirlo excluyendo una nota: debe advertir o bloquear antes de perder figuras. Confirma que ampliar no duplica eventos."
       ],
-      "kind": "planned",
-      "note": "Si no se entregó la función o la URL de pruebas, marca Bloqueado / aún no disponible y explica qué falta."
+      "kind": "app",
+      "note": "Implementado e integrado; pendiente de aceptación en tu dispositivo. La entrega de código no equivale a una evaluación aprobada."
     }
   },
   {
@@ -626,7 +626,9 @@ const items=[
       ],
       "kind": "app",
       "note": ""
-    }
+    },
+    "retired": true,
+    "retiredReason": "Sustituido por la pantalla de Estudio limpio aprobada por Oss el 1 de diciembre de 2026. Las respuestas previas permanecen en el historial."
   },
   {
     "id": "F-S04",
@@ -645,7 +647,9 @@ const items=[
       ],
       "kind": "app",
       "note": ""
-    }
+    },
+    "retired": true,
+    "retiredReason": "Sustituido por la pantalla de Estudio limpio aprobada por Oss el 1 de diciembre de 2026. Las respuestas previas permanecen en el historial."
   },
   {
     "id": "F-S05",
@@ -653,14 +657,14 @@ const items=[
     "group": "Vista Estudio y navegación",
     "priority": "P1",
     "source": "https://chatgpt.com/space/page_c1b79e094d208191a272233d60fd01ab",
-    "title": "Seleccionar sección y loop",
-    "criteria": "Saltar a sección y preparar práctica de su rango.",
+    "title": "Sección actual y loop de práctica",
+    "criteria": "Conservar el nombre de la sección actual y repetir el intervalo elegido sin necesitar la estructura completa.",
     "review": {
-      "where": "Aplicación Full de pruebas → Estudio → secciones y botón Loop",
+      "where": "Estudio → Sección actual y Metrónomo / Práctica → rango de loop",
       "preparation": "Usa la URL de la aplicación de pruebas y una canción ficticia; el formulario no sustituye el acceso a la aplicación.",
       "steps": [
-        "Selecciona una sección de la canción y comprueba que el indicador salta a su primer compás.",
-        "Prepara el loop de esa sección y reproduce tres vueltas; comprueba que inicio y final coinciden con sus límites."
+        "Prepara Intro 1–2 y Verso 3–6. Desde la partitura o el control de posición pasa del compás 2 al 3 y comprueba el nombre de Sección actual.",
+        "Abre Herramientas → Práctica, define un loop 3–6 y comprueba tres repeticiones. La pantalla no debe recuperar el módulo Estructura del tema."
       ],
       "kind": "app",
       "note": ""
@@ -683,7 +687,9 @@ const items=[
       ],
       "kind": "app",
       "note": ""
-    }
+    },
+    "retired": true,
+    "retiredReason": "Sustituido por la pantalla de Estudio limpio aprobada por Oss el 1 de diciembre de 2026. Las respuestas previas permanecen en el historial."
   },
   {
     "id": "F-S07",
@@ -692,13 +698,13 @@ const items=[
     "priority": "P1",
     "source": "https://chatgpt.com/space/page_c1b79e094d208191a272233d60fd01ab",
     "title": "Herramientas en lateral izquierdo",
-    "criteria": "Expandir opciones sobre navegación y revertir al cerrar.",
+    "criteria": "El menú comienza cerrado en cada inicio y solo aparece por acción del usuario.",
     "review": {
       "where": "Barra superior → Herramientas e instrucciones",
       "preparation": "Usa la URL de la aplicación de pruebas y una canción ficticia; el formulario no sustituye el acceso a la aplicación.",
       "steps": [
-        "Abre y cierra las herramientas desde Inicio, Edición y Estudio.",
-        "Comprueba que aparecen a la izquierda y que los controles de navegación siguen accesibles al expandirlas y cerrarlas."
+        "Abre la aplicación, despliega Herramientas y vuelve a cargarla: debe empezar cerrada. Repite al salir y entrar en Estudio.",
+        "Abre el menú con su botón y ciérralo. Gira el iPad y repite en móvil; comprueba que la partitura siga accesible."
       ],
       "kind": "app",
       "note": ""
@@ -2402,24 +2408,139 @@ const items=[
     "priority": "P0",
     "source": "https://github.com/osdrumm-sudo/kernnel-estudio-musical",
     "title": "Resumen de administración",
-    "criteria": "Consultar progreso sin entrar en bibliotecas privadas.",
+    "criteria": "Consultar evaluadores, progreso, fechas y respuestas sin mezclar identidades ni acceder a bibliotecas musicales.",
     "review": {
-      "where": "Administración de evaluaciones → Evaluaciones recibidas",
+      "where": "En sesión OSS → Administración OSS → Usuarios, Avances y Evaluaciones (cuenta Google administradora)",
       "preparation": "Requiere al administrador o a una persona técnica con acceso al entorno de pruebas.",
       "steps": [
-        "El administrador abre los resultados después de que dos personas hayan guardado respuestas diferentes.",
-        "Comprueba versiones, iniciales, notas, comentarios y fechas; dos personas con iguales iniciales deben aparecer como evaluaciones separadas y sin mostrar sus bibliotecas musicales."
+        "Abre Administración OSS con la cuenta Google administradora. Busca dos evaluadores, incluso con iguales iniciales, y una persona sin respuestas. Comprueba que se muestran por separado.",
+        "Revisa sus puntos pendientes, incidencias, calificaciones y fechas. Abre Avances: distingue incorporación a pruebas, publicación y aceptación física pendiente. Un enlace o las iniciales OSS por sí solos no deben permitir leer el panel."
       ],
       "kind": "technical",
       "note": ""
+    }
+  },
+  {
+    "id": "F-S11",
+    "version": "full",
+    "group": "Estudio limpio · revisión actual",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Partitura completa al entrar",
+    "criteria": "La partitura aparece abierta al entrar o volver a Estudio y ocupa el espacio principal.",
+    "review": {
+      "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
+      "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
+      "steps": [
+        "Entra a Estudio desde una canción de varios compases. Comprueba que ves la partitura completa antes de los recursos secundarios.",
+        "Ocúltala, sal de Estudio y vuelve a entrar: debe estar abierta otra vez. Comprueba el giro del iPad."
+      ],
+      "kind": "app",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
+    }
+  },
+  {
+    "id": "F-S12",
+    "version": "full",
+    "group": "Estudio limpio · revisión actual",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Minieditor solo bajo botón",
+    "criteria": "El minieditor comienza cerrado y solo se despliega al pulsar Abrir minieditor.",
+    "review": {
+      "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
+      "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
+      "steps": [
+        "Entra a Edición y a Estudio: el cuerpo del minieditor debe estar oculto. Pulsa Abrir minieditor para mostrarlo.",
+        "Ciérralo y cambia de canción o de vista. Debe volver a comenzar cerrado. En Estudio no debe permitir modificar figuras."
+      ],
+      "kind": "app",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
+    }
+  },
+  {
+    "id": "F-S13",
+    "version": "full",
+    "group": "Estudio limpio · revisión actual",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Herramientas de práctica sin distracciones",
+    "criteria": "En Estudio solo se muestran Metrónomo y audio y Práctica; las demás opciones requieren salir.",
+    "review": {
+      "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
+      "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
+      "steps": [
+        "Abre Herramientas en Estudio. Revisa que no se muestran edición, repertorios, respaldos, nube, administración ni sesiones guardadas.",
+        "Sal de Estudio y abre Herramientas para comprobar las otras opciones. Al volver a Estudio el menú debe estar cerrado."
+      ],
+      "kind": "app",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
+    }
+  },
+  {
+    "id": "F-S14",
+    "version": "full",
+    "group": "Estudio limpio · revisión actual",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Pantalla de Estudio despejada",
+    "criteria": "No aparecen Estructura del tema, Compás actual ni Pulso y acento; Sección actual permanece.",
+    "review": {
+      "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
+      "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
+      "steps": [
+        "Abre Estudio con una canción de una sección y luego otra con varias. Busca los tres módulos retirados: no deben aparecer.",
+        "Avanza a otra sección desde la partitura o posición y comprueba el nombre actual. Revisa que los controles de reproducción y loop siguen utilizables."
+      ],
+      "kind": "app",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
+    }
+  },
+  {
+    "id": "F-S15",
+    "version": "full",
+    "group": "Estudio limpio · revisión actual",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Identificador de color de los pulsos",
+    "criteria": "El color elegido queda visible, se guarda y reaparece al recargar en clásica y ámbar.",
+    "review": {
+      "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
+      "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
+      "steps": [
+        "En Edición abre la anotación de un pulso, elige rojo, naranja, amarillo, verde y azul en pulsos distintos y guarda la canción ficticia.",
+        "Entra a Estudio y reproduce: el identificador debe seguir visible. Recarga, cambia entre clásica y ámbar y comprueba los mismos cinco colores."
+      ],
+      "kind": "app",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
+    }
+  },
+  {
+    "id": "Q-07",
+    "version": "both",
+    "group": "Portal de evaluación",
+    "priority": "P0",
+    "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
+    "title": "Usuarios y avance por evaluador",
+    "criteria": "Se muestran también las sesiones sin respuestas; las iniciales iguales no unen personas.",
+    "review": {
+      "where": "Administración OSS → Usuarios y Evaluaciones",
+      "preparation": "Requiere iniciar sesión con la cuenta Google administradora. Usa identidades y respuestas ficticias.",
+      "steps": [
+        "Con un enlace desechable inicia dos sesiones con las mismas iniciales y otra sin guardar respuestas. Guarda resultados diferentes en las dos primeras.",
+        "En Administración OSS → Usuarios busca el grupo: compara el identificador de sesión, fecha de inicio, última evaluación y progreso. Abre cada evaluación y comprueba que corresponde a la persona elegida."
+      ],
+      "kind": "technical",
+      "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
     }
   }
 ];
 items.forEach((item,i)=>{items[i]=Object.freeze({...item,review:Object.freeze({...item.review,steps:Object.freeze(item.review.steps)})});});
 // Las iniciales solo seleccionan las pruebas visibles; no conceden permisos de administración.
 const seesAdministrativeReviews=initials=>typeof initials==='string'&&initials.trim().toLocaleUpperCase('es').replace(/[.\s-]/g,'')==='OSS';
-const forVersion=v=>items.filter(x=>x.version===v||x.version==='both');
-const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,
+const allForVersion=v=>items.filter(x=>x.version===v||x.version==='both');
+const forVersion=v=>allForVersion(v).filter(x=>!x.retired);
+const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,allForVersion,revision:'2026-12-01-oss',
  forEvaluator(v,initials){return forVersion(v).filter(x=>x.review.kind!=='technical'||seesAdministrativeReviews(initials));},
  get(id){return items.find(x=>x.id===id)||null;}});
 root.KernnelEvalCatalog=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

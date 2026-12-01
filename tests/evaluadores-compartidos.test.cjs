@@ -134,7 +134,7 @@ test('interfaz: Nuevo evaluador conserva respuestas guardadas y crea identidad d
 test('cada tarjeta Full e Inicial muestra una guía visible sin perder controles de evaluación',async t=>{
  const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
  const h=guest(f);h.nodes.initials.value='oss';await h.nodes.enter.click();
- for(const [version,total] of [['full',87],['initial',46]]){
+ for(const [version,total] of [['full',90],['initial',47]]){
   await h.nodes['guest-versions'].children.find(e=>e.dataset.version===version).click();
   const cards=h.nodes['guest-tasks'].querySelectorAll('.task');assert.equal(cards.length,total);
   for(const card of cards){
@@ -151,7 +151,7 @@ test('la búsqueda encuentra instrucciones y ubicación aunque no estén en el t
  for(const fn of h.nodes['guest-search'].listeners.input)fn({target:h.nodes['guest-search']});
  const visible=h.nodes['guest-tasks'].querySelectorAll('.task').filter(e=>!e.hidden);
  assert.ok(visible.some(e=>e.textContent.includes('F-D05')));
- assert.ok(visible.length<87);
+ assert.ok(visible.length<90);
 });
 
 test('la selección de revisiones administrativas coincide en cliente y servidor para ambas versiones',async()=>{
@@ -173,7 +173,7 @@ test('la selección de revisiones administrativas coincide en cliente y servidor
 test('otras iniciales ocultan revisiones administrativas en listas, búsqueda, progreso y recarga',async t=>{
  const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
  const h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();
- for(const [version,total] of [['full',67],['initial',32]]){
+ for(const [version,total] of [['full',69],['initial',32]]){
   await h.nodes['guest-versions'].children.find(e=>e.dataset.version===version).click();
   const cards=h.nodes['guest-tasks'].querySelectorAll('.task');assert.equal(cards.length,total);
   assert.match(h.nodes['guest-progress'].textContent,new RegExp('0 de '+total+' puntos'));
@@ -189,15 +189,15 @@ test('otras iniciales ocultan revisiones administrativas en listas, búsqueda, p
 });
 test('Nuevo evaluador cambia OSS por otras iniciales sin heredar tarjetas ni borrar respuestas',async t=>{
  const f=await fixture(t),h=guest(f);h.nodes.initials.value='oss';await h.nodes.enter.click();
- assert.equal(h.nodes['guest-tasks'].querySelectorAll('.task').length,87);
- assert.match(h.nodes['guest-progress'].textContent,/0 de 87 puntos/);
+ assert.equal(h.nodes['guest-tasks'].querySelectorAll('.task').length,90);
+ assert.match(h.nodes['guest-progress'].textContent,/0 de 90 puntos/);
  const first=h.nodes['guest-tasks'].querySelectorAll('.task')[0];assert.match(first.textContent,/F-M01/);
  first.children[2].children[0].children[0].value='passed';await first.children[3].click();
- assert.match(h.nodes['guest-progress'].textContent,/1 de 87 puntos/);
+ assert.match(h.nodes['guest-progress'].textContent,/1 de 90 puntos/);
  const savedStorage=new Map(h.storage);
  await h.nodes['new-evaluator'].click();h.nodes.initials.value='OD';await h.nodes.enter.click();
- assert.equal(h.nodes['guest-tasks'].querySelectorAll('.task').length,67);
- assert.match(h.nodes['guest-progress'].textContent,/0 de 67 puntos/);
+ assert.equal(h.nodes['guest-tasks'].querySelectorAll('.task').length,69);
+ assert.match(h.nodes['guest-progress'].textContent,/0 de 69 puntos/);
  const restored=guest(f,{storage:savedStorage,hash:''});await restored.nodes.enter.click();
  assert.equal(restored.nodes['guest-tasks'].querySelectorAll('.task')[0].children[2].children[0].children[0].value,'passed');
  assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_session_reviews').get().n,1);
@@ -305,7 +305,7 @@ test('un borrador de otra sesión o un ítem administrativo inyectado no aparece
  h.storage.set('metriqa-qa-drafts-v1',JSON.stringify({sessionId:'otra-persona',version:'full',drafts:[{version:'full',itemId,result:'issue',rating:3,comment:'Ajeno'}]}));
  const restored=guest(f,{storage:h.storage,hash:''});await restored.nodes.enter.click();assert.equal(firstCard(restored).children[2].children[2].children[0].value,'');
  h.storage.set('metriqa-qa-drafts-v1',JSON.stringify({sessionId,version:'full',drafts:[{version:'full',itemId:'F-M01',result:'issue',rating:3,comment:'Oculto'},{version:'full',itemId,result:'invalid',rating:3,comment:'Inválido'}]}));
- const another=guest(f,{storage:h.storage,hash:''});await another.nodes.enter.click();assert.equal(another.nodes['guest-tasks'].querySelectorAll('.task').length,67);assert.equal(firstCard(another).children[2].children[2].children[0].value,'');
+ const another=guest(f,{storage:h.storage,hash:''});await another.nodes.enter.click();assert.equal(another.nodes['guest-tasks'].querySelectorAll('.task').length,69);assert.equal(firstCard(another).children[2].children[2].children[0].value,'');
 });
 test('si el navegador rechaza almacenar borradores se avisa y el cambio de versión los conserva en memoria',async t=>{
  const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);

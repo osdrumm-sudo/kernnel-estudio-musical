@@ -11,10 +11,10 @@ const core=require('../evaluacion/core.js');
 
 test('catálogo de evaluación cubre Full, Inicial y controles comunes con IDs estables',()=>{
  const items=catalog.items,ids=items.map(x=>x.id);
- assert.equal(items.length,127);
+ assert.equal(items.length,133);
  assert.equal(new Set(ids).size,items.length);
- assert.equal(catalog.forVersion('full').length,87);
- assert.equal(catalog.forVersion('initial').length,46);
+ assert.equal(catalog.forVersion('full').length,90);
+ assert.equal(catalog.forVersion('initial').length,47);
  for(const x of items){
   assert.ok(x.title&&x.criteria&&x.group&&x.source);
   assert.match(x.priority,/^P[0-2]$/);
@@ -24,7 +24,7 @@ test('catálogo de evaluación cubre Full, Inicial y controles comunes con IDs e
 
 test('decisiones BAT-01, BAT-02 y BAT-03 permanecen dentro del formulario Full',()=>{
  const full=catalog.forVersion('full').map(x=>x.id);
- for(const id of ['F-E02','F-E03','F-E05','F-E06','F-E15','F-E16','F-E17','F-S01','F-S03','F-S05'])assert.ok(full.includes(id),id);
+ for(const id of ['F-E02','F-E03','F-E05','F-E06','F-E15','F-E16','F-E17','F-S01','F-S11','F-S05'])assert.ok(full.includes(id),id);
  const initial=catalog.forVersion('initial').map(x=>x.id);
  assert.ok(initial.includes('I-C01')&&initial.includes('I-O02'));
  assert.ok(!initial.includes('F-E15'));
@@ -67,9 +67,9 @@ test('checklist distingue aprobado, incidencia y bloqueado',()=>{
  core.setAnswer(report,'F-E15','issue','No aparece confirmación',catalog);
  core.setAnswer(report,'F-S01','blocked','Aún no disponible',catalog);
  const p=core.progress(report,catalog);
- assert.equal(p.total,87);assert.equal(p.reviewed,3);
+ assert.equal(p.total,90);assert.equal(p.reviewed,3);
  assert.equal(p.passed,1);assert.equal(p.issue,1);assert.equal(p.blocked,1);
- assert.equal(p.pending,84);
+ assert.equal(p.pending,87);
  assert.equal(report.answers['F-E15'].done,false);
 });
 

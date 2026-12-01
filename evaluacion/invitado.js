@@ -102,6 +102,7 @@
    state.reviews=new Map((data.reviews||[]).map(x=>[key(x.version,x.itemId),x]));
    const restoredVersion=restoreDrafts();
    status('guest-identity','Evaluador '+data.initials);
+   $('oss-admin-link').hidden=data.initials!=='OSS';
    status('guest-description','Grupo: '+data.label+' · Iniciales: '+data.initials+
     ' · Vencimiento: '+new Date(data.expiresAt).toLocaleDateString('es-CL'));
    $('invite-gate').hidden=true;$('guest-portal').hidden=false;
@@ -225,7 +226,7 @@
   state.sessionToken=null;state.sessionId=null;state.initials=null;state.version=null;state.reviews=new Map();state.drafts=new Map();state.cards=new Map();state.errors=new Map();state.changes=[];
   $('guest-tasks').replaceChildren();$('guest-search').value='';status('guest-search-status','');status('guest-status','');
   $('guest-portal').hidden=true;$('invite-gate').hidden=false;$('initials').value='';
-  status('guest-identity','');status('invite-status','Ingresa las iniciales de la persona que evaluará ahora.');$('initials').focus();
+  $('oss-admin-link').hidden=true;status('guest-identity','');status('invite-status','Ingresa las iniciales de la persona que evaluará ahora.');$('initials').focus();
  }
  state.token=identify();
  try{

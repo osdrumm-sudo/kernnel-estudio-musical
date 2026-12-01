@@ -17,7 +17,7 @@ function normalise(raw,uid,version,catalog){
  if(!raw||typeof raw!=='object'||raw.ownerUid!==uid||raw.version!==version)return x;
  x.revision=Number.isInteger(raw.revision)&&raw.revision>=0?raw.revision:0;
  x.generalNotes=String(raw.generalNotes||'').slice(0,3000);
- const allowed=new Set(catalog.forVersion(version).map(row=>row.id));
+ const allowed=new Set((catalog.allForVersion||catalog.forVersion)(version).map(row=>row.id));
  for(const [id,v] of Object.entries(raw.answers||{})){
   if(!allowed.has(id)||!v||typeof v!=='object')continue;
   const result=RESULTS.includes(v.result)?v.result:'pending';
