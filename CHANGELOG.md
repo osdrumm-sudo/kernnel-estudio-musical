@@ -1,5 +1,26 @@
 # Historial de actualizaciones · Kernnel / Metriqa
 
+## 2026-12-01 · Estudio limpio y colores de pulsos
+
+- Partitura completa abierta por defecto y situada antes de los recursos secundarios de Estudio.
+- Eliminados Estructura del tema, Compás actual y Pulso/acento; se conserva la sección actual.
+- Minieditor bajo un botón, cerrado al entrar/cambiar de vista y sin modificar notas al desplegarlo.
+- Colores de pulso con señal visible permanente y selector accesible de 44 px; guardado por pulso conservado en todas las vistas activas.
+- Herramientas cerradas al iniciar y al volver desde caché de navegación; en Estudio solo metrónomo/acentos, intervalo/loop y visualización de práctica.
+- [Pruebas y alcance](docs/estudio-limpio-2026-12-01.md): 107 pruebas públicas, 166 QA y Chrome con datos ficticios; Safari/iPad físico y Firebase real pendientes.
+
+
+## 2026-12-01 · Integración musical, adaptación táctil y panel lateral
+
+- Panel de herramientas cerrado al iniciar y al cambiar entre Inicio, Edición y Estudio; apertura mediante acción del usuario.
+- Los títulos de canciones ocupan una fila completa sobre sus acciones. Con el panel abierto en tablets, los repertorios usan una columna para evitar títulos comprimidos o recortados.
+- Tamaños táctiles y de lectura ampliados en celulares y tablets; caché de aplicación aislada de otras rutas y renovada.
+- Integración P0 y P1A: consulta del reloj sin mutaciones, validación de referencias, fragmentos multicompás y protección al reducir rangos con notas.
+- Batería BAT 01–03: pentagrama continuo de dos compases, avance de uno en uno, nombres de instrumentos y limpieza del fragmento con confirmación y Deshacer.
+- Validación: 101 pruebas automáticas; navegador Chrome con datos ficticios, seis anchos CSS entre 320 y 1024, panel abierto/cerrado, creación y edición, navegación de compases y limpieza reversible. No equivale a una prueba física de Safari/iPad, Android o sincronización Firebase.
+- [Alcance y pendientes](docs/publicacion-2026-12-01.md). El portal D1 de evaluadores permanece en Cloudflare; la versión Inicial independiente y las salas no se incorporan a esta entrega.
+
+
 El contenido de esta página describe **funcionalidades publicadas en la rama `main`**. Las propuestas y prototipos experimentales se enumeran por separado y **no están activados** en la aplicación principal.
 
 ## 23 de noviembre de 2026 · Vista Full, propuesta 4 (grafito y ámbar)

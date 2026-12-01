@@ -13,7 +13,7 @@
 .mqm-panel button{cursor:pointer}
 .mqm-panel button:focus-visible,.mqm-field input:focus-visible,.mqm-field select:focus-visible{outline:3px solid var(--accent,#76bad2);outline-offset:2px}
 .mqm-panel button:disabled{opacity:.55;cursor:not-allowed}
-.mqm-panel .mqm-primary{background:#b98748;color:#19140c;border:1px solid #b98748;font-weight:700;border-radius:9px;padding:10px 13px;min-height:42px}
+.mqm-panel .mqm-primary{background:#D5AD73;color:#19140c;border:1px solid #D5AD73;font-weight:700;border-radius:9px;padding:10px 13px;min-height:42px}
 .mqm-panel .mqm-primary:hover{filter:brightness(1.07)}
 .mqm-new-form{padding:12px;border:1px solid var(--border,#ddd);background:var(--panel2,#fafafa);border-radius:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .mqm-new-form[hidden]{display:none!important}
@@ -21,21 +21,52 @@
 .mqm-staff{height:136px;position:relative;overflow:hidden;border:1px solid var(--border,#ddd);border-radius:10px;background:var(--panel2,#fafafa);margin:6px 0 14px}
 .mqm-staff-lines{position:absolute;inset:27px 6px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 17px,var(--muted,#777) 18px,transparent 19px);opacity:.37;pointer-events:none}
 .mqm-note{position:absolute;border:0;background:transparent;color:var(--ink,#222);font-size:25px;line-height:1;padding:0;min-width:25px;min-height:25px;transform:translate(-50%,-50%);z-index:2}
-.mqm-note:hover{color:#b98748}
+.mqm-note:hover{color:#D5AD73}
 .mqm-grid{display:grid;grid-template-columns:repeat(var(--mqm-cols,16),minmax(25px,1fr));overflow-x:auto;gap:3px;padding:6px 2px;scrollbar-width:thin}
 .mqm-cell{height:44px;min-width:25px!important;padding:3px!important;border:1px solid var(--border,#ddd);border-radius:6px;background:var(--panel2,#fafafa);color:var(--ink,#222);font-size:16px}
-.mqm-cell:hover{border-color:#b98748;background:var(--soft,#eee)}
+.mqm-cell:hover{border-color:#D5AD73;background:var(--soft,#eee)}
 .mqm-cell.mqm-occupied{background:var(--soft,#eee);font-weight:800}
 .mqm-events{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .mqm-event{border:1px solid var(--border,#ddd);border-radius:18px;padding:5px 10px;background:var(--panel2,#fafafa);color:var(--ink,#222);font-size:.75rem}
-.mqm-event:hover{border-color:#b98748}
+.mqm-event:hover{border-color:#D5AD73}
 .mqm-status{font-size:.84rem;color:var(--muted,#666);min-height:1em}
 .mqm-error{color:var(--danger,#b00);font-weight:650}
 @media(max-width:680px){.mqm-panel{padding:11px;border-radius:12px;margin:12px 0}.mqm-field{flex:1 1 42%}.mqm-grid{grid-template-columns:repeat(var(--mqm-cols,16),minmax(28px,1fr))}.mqm-staff{height:126px}.mqm-head h3{font-size:1rem}}
 
 /* El cursor y las notas activas siguen el mismo reloj que Web Audio. */
-.mqm-playhead{position:absolute;z-index:3;top:4%;bottom:4%;width:2px;pointer-events:none;background:#bf883e;box-shadow:0 0 0 1px rgba(0,0,0,.15);transform:translateX(-50%);transition:none}
+.mqm-playhead{position:absolute;z-index:3;top:4%;bottom:4%;width:2px;pointer-events:none;background:#D5AD73;box-shadow:none;transform:translateX(-50%);transition:none}
 .mqm-playhead[hidden]{display:none!important}
-.mqm-note.mqm-sounding{color:#e0a442;filter:drop-shadow(0 0 3px rgba(191,136,62,.5))}
-.mqm-event.mqm-sounding{border-color:#bd8b43;outline:1px solid #bd8b43;background:var(--soft,#eee)}
-.mqm-panel .mqm-practice{border-color:#bf883e;font-weight:700}
+.mqm-note.mqm-sounding{color:#D5AD73;font-weight:800}
+.mqm-event.mqm-sounding{border-color:#78A7A3;outline:1px solid #78A7A3;background:var(--soft,#eee)}
+.mqm-panel .mqm-practice{border-color:#D5AD73;font-weight:700}
+
+/* P1: acentos discretos, navegación por compás y escritura táctil. */
+.mqm-panel .mqm-toolbar>button,.mqm-panel .mqm-range>button{min-height:44px;padding:8px 12px;border-radius:8px}
+.mqm-measure-nav{border-block:1px solid var(--border,#777);padding:10px 0}
+.mqm-range{background:var(--panel2,#fafafa);padding:10px;border-radius:10px}
+.mqm-staff-scroll{overflow-x:auto;scrollbar-width:thin;padding:2px}
+.mqm-staff-slot{position:absolute;top:6%;height:88%;min-width:0!important;border:0;border-left:1px dashed transparent;background:transparent;color:transparent;z-index:1;cursor:crosshair!important;padding:0!important}
+.mqm-staff-slot:not(:disabled):hover,.mqm-staff-slot:not(:disabled):focus-visible{background:rgba(213,173,115,.14);border-left-color:#D5AD73;color:var(--ink,#222)}
+.mqm-staff-slot:disabled{background:rgba(127,127,127,.07);cursor:not-allowed!important}
+.mqm-grid{grid-template-columns:repeat(var(--mqm-cols,16),minmax(32px,1fr))}
+.mqm-note{min-width:30px;min-height:32px}
+.mqm-cell:disabled{opacity:.38}
+.mqm-panel .mqm-practice{border-color:#78A7A3}
+@media(max-width:680px){.mqm-measure-nav .mqm-field{flex-basis:100%;order:-1}.mqm-range>button{width:100%}.mqm-grid{grid-template-columns:repeat(var(--mqm-cols,16),minmax(36px,1fr))}}
+
+/* BAT 01–03: pentagrama continuo, mapa fijo y dos compases solapados. */
+.mqm-drum-staff{display:flex;position:relative;min-width:0;isolation:isolate;border:1px solid var(--border,#777);border-radius:10px;background:var(--panel2,#fafafa);margin:6px 0 14px}
+.mqm-drum-labels{position:sticky;left:0;flex:0 0 140px;height:230px;background:var(--panel2,#fafafa);z-index:4;border-radius:10px 0 0 10px}
+.mqm-drum-label{position:absolute;left:8px;right:8px;transform:translateY(-50%);font-size:10px;line-height:10px;text-align:right;white-space:nowrap}
+.mqm-drum-measures{display:flex;position:relative;flex:1;min-width:0;padding-right:8px}
+.mqm-drum-lines{position:absolute;inset:0;pointer-events:none;color:var(--muted,#777);opacity:.6}
+.mqm-drum-measure{height:230px;flex:1 0 320px;position:relative}
+.mqm-drum-measure::before,.mqm-drum-measure:last-child::after{content:'';position:absolute;top:80px;height:80px;width:1px;background:var(--ink,#222);pointer-events:none}
+.mqm-drum-measure::before{left:0}.mqm-drum-measure:last-child::after{right:0}
+.mqm-drum-title{position:absolute;top:10px;left:12px;font-size:.8rem;font-weight:600}
+.mqm-drum-slot{position:absolute;top:52px;height:150px;min-width:0!important;padding:0!important;border:0;border-left:1px dashed transparent;border-radius:0;background:transparent;color:transparent;z-index:1;touch-action:manipulation}
+.mqm-drum-slot:not(:disabled):hover,.mqm-drum-slot:focus-visible{background:rgba(213,173,115,.14);border-left-color:#D5AD73}
+.mqm-panel .mqm-drum-note{position:absolute;width:36px;min-width:36px;min-height:22px;height:22px;padding:0;border:0;border-radius:0;background:transparent;line-height:1;overflow:visible;z-index:2;touch-action:manipulation}
+.mqm-drum-note>svg{position:absolute;left:0;top:-27px;width:36px;height:76px;overflow:visible;pointer-events:none}
+.mqm-drum-measure .mqm-playhead{top:50px;bottom:28px}
+@media(max-width:680px){.mqm-drum-labels{flex-basis:120px}.mqm-drum-label{font-size:10px}}

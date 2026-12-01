@@ -38,6 +38,14 @@
 - La PWA y el almacenamiento local dependen de las restricciones del navegador y del dispositivo; conservar respaldos externos.
 - El dominio principal usa GitHub Pages, y la configuración DNS/HTTPS debe verificarse de manera independiente.
 
+## Estudio centrado en la partitura
+
+Partitura completa abierta al entrar, minieditor desplegable y herramientas de práctica cerradas por defecto. Se corrigió la señal de color de los pulsos en clásica y ámbar. [Detalle y comprobaciones](docs/estudio-limpio-2026-12-01.md).
+
+## Integración del 1 de diciembre de 2026
+
+El minieditor incorpora fragmentos multicompás y pentagrama de batería de dos compases. Las herramientas se abren únicamente a petición; los nombres de canciones disponen de una fila completa. Consulta [el alcance probado y los pendientes](docs/publicacion-2026-12-01.md). La Fase 1 del minieditor continúa incompleta.
+
 ## Pruebas y mantenimiento
 
 El workflow [`validacion-kernnel.yml`](.github/workflows/validacion-kernnel.yml) comprueba sintaxis y ejecuta `node --test tests/*.test.cjs` con datos ficticios. No despliega, no usa cuentas reales y no modifica Firebase.

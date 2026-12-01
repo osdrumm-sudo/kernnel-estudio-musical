@@ -146,3 +146,9 @@ body.app{margin:20px 22px 0 102px}
 @media(max-width:380px){
  .app:not(.home) .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* El título ocupa su propia fila, también con panel abierto y texto ampliado. */
+body.app .home-song{min-width:0}
+body.app .home-song-name{flex:1 1 100%;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;padding:8px 0}
+
+@media(min-width:761px) and (max-width:1150px){.app.home:not(.sidebar-collapsed) .home-repertories{grid-template-columns:1fr}}
