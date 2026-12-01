@@ -1,0 +1,17 @@
+{
+  "name": "metriqa-evaluadores-test",
+  "pages_build_output_dir": ".",
+  "compatibility_date": "2026-11-29",
+  "d1_databases": [],
+  "env": {
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "QA_DB",
+          "database_name": "metriqa-qa-test",
+          "database_id": "885a4f47-5c49-4576-86eb-f2598a0eee2e"
+        }
+      ]
+    }
+  }
+}
