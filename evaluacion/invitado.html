@@ -9,8 +9,9 @@
 <title>Invitación para evaluar · Metriqa</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./invitado.css">
+<link rel="stylesheet" href="../mobile-usability.css">
 </head>
-<body>
+<body class="evaluation-portal">
 <header class="header">
  <div class="brand"><span aria-hidden="true">≋</span><div><strong>Metriqa</strong><small>Formulario de evaluación por invitación</small></div></div>
  <div class="header-actions"><span id="guest-identity" aria-live="polite"></span><button id="new-evaluator" type="button">Nuevo evaluador</button></div>
@@ -41,8 +42,10 @@
     <p>Para cada punto puedes marcar resultado, asignar nota de 1 a 5 y escribir observaciones. Guarda el ítem para registrar tu evaluación con las iniciales indicadas.</p>
    </div></div>
    <p class="review-general">Cada punto incluye dónde encontrar la función y cómo probarla. Para pruebas de la aplicación, usa la URL y la cuenta de pruebas que entregue el administrador; entrar a este formulario no concede acceso a bibliotecas musicales. Si falta una función, su URL o un permiso necesario, marca Bloqueado / aún no disponible y explica qué falta. Utiliza datos ficticios.</p>
+   <p class="hint">Los borradores se conservan automáticamente en esta pestaña al cambiar de versión o recargar. Para enviarlos, pulsa Guardar este punto. Conserva esta pestaña para continuar tu evaluación.</p>
    <p id="guest-progress" role="status" aria-live="polite"></p>
    <div class="filters"><label>Buscar pendiente<input id="guest-search" type="search" placeholder="Busca por función, prioridad, grupo…"></label></div>
+   <p id="guest-search-status" class="hint" role="status" aria-live="polite"></p>
    <div id="guest-tasks" class="checklist"></div>
    <p id="guest-status" role="status" aria-live="polite"></p>
   </section>

@@ -53,3 +53,18 @@ Las 32 validaciones clasificadas como revisión técnica o administrativa solo a
 La API aplica la selección con las iniciales almacenadas de la sesión: filtra respuestas y cambios, y rechaza guardar validaciones administrativas desde otra evaluación. No basta enviar OSS en el cuerpo de una respuesta. El portal anterior con Google, que no recoge iniciales, oculta estas validaciones en su checklist; la administración autenticada conserva los informes completos.
 
 OSS es una identidad declarada para organizar la revisión, no una contraseña ni un rol. Escribir OSS no permite administrar invitaciones, consultar a otras personas, cambiar Firebase ni publicar. Las operaciones administrativas conservan su comprobación de Google en servidor.
+
+## Mejoras móviles y de continuidad del 1 de diciembre
+
+Autorizadas por el usuario: borradores automáticos en la misma pestaña, lectura y tacto cómodos por defecto, separación de caché, búsqueda y mensajes de guardado. Solo entorno de pruebas.
+
+- Resultado, nota y comentario pendientes se conservan en `sessionStorage`, separados por identificador del evaluador, versión e ítem. Cambiar Full/Inicial y recargar conserva los borradores; el envío a D1 sigue siendo explícito con Guardar este punto. Nuevo evaluador pide confirmación y elimina los borradores de la persona anterior. Cerrar la pestaña no garantiza recuperación.
+- Escribir durante una petición conserva la edición nueva aunque llegue la confirmación de una respuesta anterior. Los borradores no incrementan el progreso confirmado. Si el navegador rechaza almacenarlos, se avisa del límite de recuperación y se conservan en memoria mientras la página siga abierta.
+- Las peticiones se cancelan en el cliente al superar 20 segundos y permiten reintentar. El mensaje dice que no se pudo confirmar el guardado: una pérdida de respuesta no demuestra que el servidor no recibiera el envío. Cada tarjeta anuncia su estado y error con una región accesible.
+- La búsqueda abre los grupos con coincidencias, informa el número de resultados y los casos vacíos, y recupera el estado de los grupos al limpiar la consulta.
+- `mobile-usability.css`, compartido con la aplicación y los portales, amplía campos a 16 px, controles frecuentes a 44–46 px y contraste de contornos en pantallas pequeñas o táctiles. La cuadrícula musical usa celdas de 44 × 44 px con desplazamiento localizado. Las figuras del pentagrama mantienen su posición y tamaño para evitar superposiciones; la lista de eventos ofrece la misma acción con controles ampliados.
+- La caché versionada de la aplicación solo recupera su documento principal. No intercepta evaluaciones, administración ni API y no usa páginas de otras rutas como sustituto offline. La activación retira únicamente las cachés anteriores de la propia aplicación.
+
+Validación: 138 pruebas automáticas aprobadas, incluidas regresiones de borradores, aislamiento, edición durante guardado, tiempo límite, almacenamiento rechazado, búsqueda y cinco casos de caché. En Chrome, con datos ficticios y API local simulada, se comprobó el formulario, la creación de canción, Estudio y la cuadrícula a 320, 375, 430, 768 y 1024 px CSS: sin desplazamiento horizontal de la página en esos recorridos. Campos a 16 px, botones del formulario de 46 px y reproducción y cuadrícula de 44 px. La cuadrícula conserva desplazamiento horizontal dentro de su panel.
+
+Pendientes de aceptación: Safari/iPhone/iPad y Android físicos, teclado virtual, VoiceOver/TalkBack, interrupciones reales de red y precisión audiovisual. La vista previa visual usa datos ficticios y no sustituye la comprobación de Firebase y D1 reales. El rendimiento y la optimización del metrónomo siguen sujetos a medición; no se modificó el motor musical.

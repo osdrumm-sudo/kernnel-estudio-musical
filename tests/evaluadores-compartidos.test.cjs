@@ -101,14 +101,16 @@ class El{
  set textContent(s){this._text=String(s);this.children=[]}get textContent(){return this._text+this.children.map(e=>e.textContent).join('')}
  setAttribute(k,v){this[k]=String(v)}addEventListener(k,fn){(this.listeners[k]??=[]).push(fn)}focus(){}
  async click(){if(this.disabled)return;for(const fn of this.listeners.click||[])await fn({target:this});await this.onclick?.()}
+ async emit(type){for(const fn of this.listeners[type]||[])await fn({target:this})}
  querySelectorAll(selector){return this.children.flatMap(e=>[...(selector==='.'+e.className?[e]:[]),...e.querySelectorAll(selector)])}
 }
-function guest(f,{storage=new Map(),hash='#invite='+f.token}={}){
+function guest(f,{storage=new Map(),hash='#invite='+f.token,fetcher,timers,failDraftStorage=false}={}){
  const ids=[...read('evaluacion/invitado.html').matchAll(/id="([^"]+)"/g)].map(m=>m[1]),nodes=Object.fromEntries(ids.map(id=>[id,new El()]));nodes['guest-portal'].hidden=true;
  const location={hash,pathname:'/evaluacion/invitado',search:''};
- const context={window:{KernnelEvalCatalog:Catalog,KernnelEvalReviewUI:require('../evaluacion/review-ui.js')},document:{getElementById:id=>nodes[id],createElement:tag=>new El(tag)},location,history:{replaceState(){location.hash=''}},URLSearchParams,confirm:()=>true,
-  sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
-  fetch:(url,options)=>f.api.onRequest({request:new Request('https://qa.test'+url,options),params:{action:url.split('/').at(-1)},env:{QA_DB:f.db}})};
+ const network=(url,options)=>f.api.onRequest({request:new Request('https://qa.test'+url,options),params:{action:url.split('/').at(-1)},env:{QA_DB:f.db}});
+ const context={window:{KernnelEvalCatalog:Catalog,KernnelEvalReviewUI:require('../evaluacion/review-ui.js')},document:{getElementById:id=>nodes[id],createElement:tag=>new El(tag)},location,history:{replaceState(){location.hash=''}},URLSearchParams,AbortController,setTimeout:timers?.setTimeout||setTimeout,clearTimeout:timers?.clearTimeout||clearTimeout,confirm:()=>true,
+  sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>{if(failDraftStorage&&k==='metriqa-qa-drafts-v1')throw Error('Quota');storage.set(k,v)},removeItem:k=>storage.delete(k)},
+  fetch:(url,options)=>fetcher?fetcher(url,options,()=>network(url,options)):network(url,options)};
  vm.runInNewContext(read('evaluacion/invitado.js'),context,{filename:'invitado.js'});return {nodes,storage};
 }
 test('interfaz: dos personas usan mismo enlace, guardan distinto y cada recarga recupera lo propio',async t=>{
@@ -182,7 +184,8 @@ test('otras iniciales ocultan revisiones administrativas en listas, búsqueda, p
   h.nodes['guest-search'].value='';
  }
  const restored=guest(f,{storage:h.storage,hash:''});await restored.nodes.enter.click();
- assert.equal(restored.nodes['guest-tasks'].querySelectorAll('.task').length,67);
+ assert.equal(restored.nodes['guest-tasks'].querySelectorAll('.task').length,32);
+ assert.equal(restored.nodes['guest-review-title'].textContent,'Metriqa Inicial / Free');
 });
 test('Nuevo evaluador cambia OSS por otras iniciales sin heredar tarjetas ni borrar respuestas',async t=>{
  const f=await fixture(t),h=guest(f);h.nodes.initials.value='oss';await h.nodes.enter.click();
@@ -239,4 +242,82 @@ test('invitaciones anteriores también filtran y bloquean validaciones administr
  f.sql.prepare('UPDATE qa_invites SET initials=? WHERE id=?').run('OSS',f.id);
  assert.equal((await f.call('review','PUT',{...payload,initials:'oss'})).status,200);
  assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_reviews').get().n,2);
+});
+
+const firstCard=h=>h.nodes['guest-tasks'].querySelectorAll('.task')[0];
+const switchVersion=async(h,version)=>h.nodes['guest-versions'].children.find(e=>e.dataset.version===version).click();
+const editCard=async(card,comment,result='issue',rating='3')=>{
+ const fields=card.children[2];fields.children[0].children[0].value=result;fields.children[1].children[0].value=rating;
+ fields.children[2].children[0].value=comment;await fields.children[2].children[0].emit('input');
+};
+test('borradores sobreviven a Full/Inicial y recarga sin enviar respuestas hasta confirmar',async t=>{
+ const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
+ const h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();
+ await editCard(firstCard(h),'Borrador Full', 'issue','2');await switchVersion(h,'initial');await editCard(firstCard(h),'Borrador Inicial','blocked','');
+ await switchVersion(h,'full');assert.equal(firstCard(h).children[2].children[2].children[0].value,'Borrador Full');
+ const resumed=guest(f,{storage:h.storage,hash:''});await resumed.nodes.enter.click();
+ assert.equal(firstCard(resumed).children[2].children[2].children[0].value,'Borrador Full');
+ assert.equal(firstCard(resumed).children[2].children[1].children[0].value,'2');assert.match(firstCard(resumed).children[4].textContent,/Borrador/);
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_session_reviews').get().n,0);
+ await firstCard(resumed).children[3].click();assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_session_reviews').get().n,1);
+ assert.equal(JSON.parse(h.storage.get('metriqa-qa-drafts-v1')).drafts.length,1);
+ await switchVersion(resumed,'initial');assert.equal(firstCard(resumed).children[2].children[2].children[0].value,'Borrador Inicial');
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_evaluator_sessions').get().n,1);
+});
+test('confirmar un envío anterior conserva una edición nueva incluso al volver de otra versión',async t=>{
+ const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
+ let defer=false,release;
+ const h=guest(f,{fetcher:(url,options,next)=>defer&&url.endsWith('shared-review')?new Promise(resolve=>{release=()=>resolve(next())}):next()});
+ h.nodes.initials.value='OD';await h.nodes.enter.click();await editCard(firstCard(h),'A');await firstCard(h).children[3].click();
+ await editCard(firstCard(h),'B');defer=true;const saving=firstCard(h).children[3].click();
+ await switchVersion(h,'initial');await switchVersion(h,'full');assert.equal(firstCard(h).children[3].disabled,true);
+ await editCard(firstCard(h),'A');release();await saving;
+ assert.equal(f.sql.prepare('SELECT comment FROM qa_session_reviews').get().comment,'B');
+ assert.equal(firstCard(h).children[2].children[2].children[0].value,'A');assert.match(firstCard(h).children[4].textContent,/Borrador/);
+ const resumed=guest(f,{storage:h.storage,hash:''});await resumed.nodes.enter.click();assert.equal(firstCard(resumed).children[2].children[2].children[0].value,'A');
+ assert.equal(firstCard(h).children[3].disabled,false);
+});
+test('una petición que excede 20 segundos permite reintentar y conserva el borrador',async t=>{
+ const f=await fixture(t),callbacks=new Map();let timerId=0,block=false;
+ const timers={setTimeout(fn,ms){assert.equal(ms,20000);const id=++timerId;callbacks.set(id,fn);return id},clearTimeout(id){callbacks.delete(id)}};
+ const h=guest(f,{timers,fetcher:(url,options,next)=>block&&url.endsWith('shared-review')?new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(Error('Abortado')))):next()});
+ h.nodes.initials.value='OD';await h.nodes.enter.click();assert.equal(callbacks.size,0);
+ const card=firstCard(h);await editCard(card,'Recuperable después del corte');block=true;const saving=card.children[3].click();
+ assert.equal(h.nodes['new-evaluator'].disabled,true);assert.equal(callbacks.size,1);
+ [...callbacks.values()][0]();await saving;
+ assert.equal(card.children[3].disabled,false);assert.equal(h.nodes['new-evaluator'].disabled,false);assert.equal(callbacks.size,0);
+ assert.match(card.children[4].textContent,/No se pudo confirmar.*20 segundos/);assert.equal(card.children[4].role,'status');assert.equal(card.children[4]['aria-live'],'polite');
+ assert.equal(card.children[2].children[2].children[0].value,'Recuperable después del corte');
+ block=false;await card.children[3].click();assert.match(card.children[4].textContent,/✓ Guardado/);
+ assert.equal(f.sql.prepare('SELECT count(*) AS n FROM qa_session_reviews').get().n,1);assert.deepEqual(JSON.parse(h.storage.get('metriqa-qa-drafts-v1')).drafts,[]);
+});
+test('Nuevo evaluador limpia borradores y búsqueda aunque se repitan las iniciales',async t=>{
+ const f=await fixture(t),h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();await editCard(firstCard(h),'Solo de la primera persona');
+ h.nodes['guest-search'].value='metrónomo';await h.nodes['guest-search'].emit('input');await h.nodes['new-evaluator'].click();
+ assert.equal(h.nodes['guest-search'].value,'');assert.equal(h.nodes['guest-tasks'].children.length,0);
+ h.nodes.initials.value='OD';await h.nodes.enter.click();assert.equal(firstCard(h).children[2].children[2].children[0].value,'');
+ assert.deepEqual(JSON.parse(h.storage.get('metriqa-qa-drafts-v1')).drafts,[]);
+});
+test('un borrador de otra sesión o un ítem administrativo inyectado no aparece a OD',async t=>{
+ const f=await fixture(t),h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();
+ const sessionId=JSON.parse(h.storage.get('metriqa-qa-drafts-v1')).sessionId;
+ const itemId=Catalog.forEvaluator('full','OD')[0].id;
+ h.storage.set('metriqa-qa-drafts-v1',JSON.stringify({sessionId:'otra-persona',version:'full',drafts:[{version:'full',itemId,result:'issue',rating:3,comment:'Ajeno'}]}));
+ const restored=guest(f,{storage:h.storage,hash:''});await restored.nodes.enter.click();assert.equal(firstCard(restored).children[2].children[2].children[0].value,'');
+ h.storage.set('metriqa-qa-drafts-v1',JSON.stringify({sessionId,version:'full',drafts:[{version:'full',itemId:'F-M01',result:'issue',rating:3,comment:'Oculto'},{version:'full',itemId,result:'invalid',rating:3,comment:'Inválido'}]}));
+ const another=guest(f,{storage:h.storage,hash:''});await another.nodes.enter.click();assert.equal(another.nodes['guest-tasks'].querySelectorAll('.task').length,67);assert.equal(firstCard(another).children[2].children[2].children[0].value,'');
+});
+test('si el navegador rechaza almacenar borradores se avisa y el cambio de versión los conserva en memoria',async t=>{
+ const f=await fixture(t);f.sql.prepare('UPDATE qa_invites SET versions=? WHERE id=?').run('["full","initial"]',f.id);
+ const h=guest(f,{failDraftStorage:true});h.nodes.initials.value='OD';await h.nodes.enter.click();await editCard(firstCard(h),'Borrador en memoria');
+ assert.match(h.nodes['guest-status'].textContent,/no permite conservar los borradores al recargar/);
+ await switchVersion(h,'initial');await switchVersion(h,'full');assert.equal(firstCard(h).children[2].children[2].children[0].value,'Borrador en memoria');
+ assert.match(firstCard(h).children[4].textContent,/mientras esta página siga abierta/);
+});
+test('buscar abre coincidencias, anuncia vacíos y restaura los grupos al limpiar sin perder campos',async t=>{
+ const f=await fixture(t),h=guest(f);h.nodes.initials.value='OD';await h.nodes.enter.click();await editCard(firstCard(h),'No debe perderse al buscar');
+ const group=h.nodes['guest-tasks'].children.find(g=>g.textContent.includes('F-D04'));assert.equal(group.open,false);
+ h.nodes['guest-search'].value='F-D04';await h.nodes['guest-search'].emit('input');assert.equal(group.open,true);assert.equal(group.hidden,false);assert.match(h.nodes['guest-search-status'].textContent,/1 punto encontrado/);
+ h.nodes['guest-search'].value='zzzz-inexistente';await h.nodes['guest-search'].emit('input');assert.match(h.nodes['guest-search-status'].textContent,/No se encontraron/);
+ h.nodes['guest-search'].value='';await h.nodes['guest-search'].emit('input');assert.equal(group.open,false);assert.equal(firstCard(h).children[2].children[2].children[0].value,'No debe perderse al buscar');
 });

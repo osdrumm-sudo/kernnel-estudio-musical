@@ -1,6 +1,10 @@
 /* Kernnel Estudio musical · recursos para uso sin conexión · OSS/26 */
-const CACHE_NAME = 'kernnel-shell-2026-11-27-portal-evaluacion';
-const SHELL = ['./', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js', './music-core.js', './music-clock.js', './music-editor.js', './music-editor.css', './metriqa-amber.css', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './manifest.webmanifest', './cloud.js', './evaluation-entry.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE_NAME = 'kernnel-shell-2026-12-01-mobile-review-v1';
+const SHELL = ['./', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js', './music-core.js', './music-clock.js', './music-editor.js', './music-editor.css', './metriqa-amber.css', './mobile-usability.css', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './manifest.webmanifest', './cloud.js', './evaluation-entry.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SCOPE = new URL(self.registration.scope);
+const APP_DOCUMENT = new URL('./index.html', SCOPE).href;
+const APP_ENTRIES = new Set([SCOPE.pathname, new URL(APP_DOCUMENT).pathname]);
+const SHELL_PATHS = new Set(SHELL.map(path => new URL(path, SCOPE).pathname));
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())
@@ -15,18 +19,24 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
+  // Evaluaciones, administración y API siempre conservan su propia ruta y política de red.
+  const relativePath = url.pathname.slice(SCOPE.pathname.length);
+  if (relativePath === 'evaluacion' || relativePath.startsWith('evaluacion/') || relativePath === 'api' || relativePath.startsWith('api/')) return;
   if (request.mode === 'navigate') {
-    // Online: fresh page. Offline: the version safely stored in the device.
+    if (!APP_ENTRIES.has(url.pathname)) return;
+    // Solo el documento de la aplicación puede reemplazar su copia sin conexión.
     event.respondWith(fetch(request).then(response => {
-      if (response.ok) {
+      const destination = new URL(response.url || request.url);
+      if (response.ok && destination.origin === SCOPE.origin && APP_ENTRIES.has(destination.pathname)) {
         const copy = response.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy)));
+        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(APP_DOCUMENT, copy)));
       }
       return response;
-    }).catch(async () => await caches.match('./index.html') || Response.error()));
+    }).catch(async () => (await (await caches.open(CACHE_NAME)).match(APP_DOCUMENT)) || Response.error()));
     return;
   }
+  if (!SHELL_PATHS.has(url.pathname)) return;
   if (url.pathname.endsWith('/firebase-config.js') || url.pathname.endsWith('/cloud.js')) {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) {
@@ -34,9 +44,10 @@ self.addEventListener('fetch', event => {
         event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
       }
       return response;
-    }).catch(() => caches.match(request)));
+    }).catch(async () => (await (await caches.open(CACHE_NAME)).match(request)) || Response.error()));
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(request)).then(cached => cached || fetch(request)));
 });
+
 
