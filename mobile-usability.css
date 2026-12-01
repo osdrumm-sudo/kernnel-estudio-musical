@@ -1,0 +1,39 @@
+/* Lectura y tacto cómodos por defecto en celulares, tablets y pantallas táctiles. */
+@media(max-width:1024px),(pointer:coarse){
+ body.app{font-size:16px;--button-h:44px}
+ body.app button,body.app :is(input,select,textarea){min-height:44px}
+ body.app :is(input,select,textarea){font-size:16px}
+ body.app .transport button,body.app.study.mq-amber #play-button{font-size:14px;min-height:44px}
+ body.app .view-nav button,body.app.mq-amber .mq-theme-toggle{font-size:14px}
+ body.app .mq-song-change select{font-size:16px;min-height:44px}
+ body.app :is(.field,.panelbody p,.hint,.status,.footnote,.mqm-field,.mqm-helper,.mqm-status,.mq-position,.mq-note-card p){font-size:14px;line-height:1.55}
+ body.app :is(.check,.colors){min-height:44px}
+ body.app input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:0 0 24px}
+ body.app :is(.sidebar-toggle,.menu-help-toggle,.tiny-control,.measure-header .mark,.measure-header .measure-comment){min-width:44px;min-height:44px}
+ body.app .measure-header{flex-wrap:wrap;overflow:visible;height:auto}
+ body.app .mqm-grid{grid-template-columns:repeat(var(--mqm-cols,16),minmax(44px,1fr));gap:5px;max-width:100%;overscroll-behavior-x:contain}
+ body.app .mqm-cell{min-width:44px!important;min-height:44px}
+ body.app .mqm-event{min-height:44px;font-size:14px;padding:10px 12px}
+ /* No expandir las figuras superpuestas: la cuadrícula y la lista ofrecen la misma acción. */
+ body.app .mqm-note{min-width:25px;min-height:25px}
+ body.evaluation-portal{font-size:16px}
+ .evaluation-portal :is(button,input:not([type=checkbox]),select,textarea){min-height:46px;font-size:16px}
+ .evaluation-portal :is(.guest-fields label,.filters label,.task-controls label,.change-fields label){font-size:14px}
+ .evaluation-portal :is(.review-guide p,.review-steps,.review-general){font-size:16px;line-height:1.6}
+ .evaluation-portal :is(.review-guide .review-label,.hint,.review-guide .review-kind,.version-card small,.header-actions span){font-size:14px}
+ .evaluation-portal input[type=checkbox]{min-width:24px;min-height:24px}
+ .evaluation-portal input,.evaluation-portal select,.evaluation-portal textarea{border-color:#8a8d90}
+ .evaluation-portal :is(.header,.header-actions){flex-wrap:wrap}
+ .evaluation-portal .brand{min-width:0}
+ .evaluation-portal .brand small{font-size:12px}
+ .evaluation-portal .container{overflow-wrap:anywhere}
+ .evaluation-portal :is(.card,.task,.guest-fields,.filters label){min-width:0}
+ .evaluation-portal #guest-tasks .task>button{min-width:min(180px,100%);max-width:100%}
+ .evaluation-portal #invite-gate>input{font-size:21px}
+}
+@media(max-width:760px){
+ body.app.study.mq-amber .shell,body.app.study .shell{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
+ body.app .transport{scroll-padding:12px;overscroll-behavior:contain}
+ .evaluation-portal .header{gap:12px}
+ .evaluation-portal .header-actions{width:100%;justify-content:space-between}
+}

@@ -20,10 +20,10 @@ function setViewV2(view){
   ui.study=view==='study';
   ui.studyMenu=false;
   ui.sidebarCollapsed=true;
-  ui.homeSidebarOpen=view==='home';
-  ui.mobileMenu=view==='home';
-  $('sidebar').classList.toggle('show-mobile',view==='home');
-  $('mobile-menu').setAttribute('aria-expanded',String(view==='home'));
+  ui.homeSidebarOpen=false;
+  ui.mobileMenu=false;
+  $('sidebar').classList.remove('show-mobile');
+  $('mobile-menu').setAttribute('aria-expanded','false');
   applyPrefs();
   renderAll();
   if(view==='study')manageWake();
@@ -384,11 +384,11 @@ function initV2(){
   ui.creatingSong=false;
   ui.createExpanded=false;
   ui.homeFocusSong=null;
-  ui.homeSidebarOpen=true;
+  ui.homeSidebarOpen=false;
   ui.sidebarCollapsed=true;
-  ui.mobileMenu=true;
-  $('sidebar').classList.add('show-mobile');
-  $('mobile-menu').setAttribute('aria-expanded','true');
+  ui.mobileMenu=false;
+  $('sidebar').classList.remove('show-mobile');
+  $('mobile-menu').setAttribute('aria-expanded','false');
   const create=$('home-create');
   create.addEventListener('toggle',()=>{
     ui.createExpanded=create.open;

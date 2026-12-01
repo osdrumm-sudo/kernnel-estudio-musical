@@ -131,8 +131,9 @@
 <link rel="stylesheet" href="./design-layout.css">
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
+<link rel="stylesheet" href="./mobile-usability.css">
 </head>
-<body class="app home auth-locked" id="app">
+<body class="app home auth-locked sidebar-collapsed" id="app">
 <section id="access-gate" role="region" aria-labelledby="access-title">
  <div class="access-card"><h1 id="access-title">Kernnel Estudio musical</h1><p>Tu espacio para practicar y organizar repertorios.</p>
  <p id="access-status" role="status" aria-live="polite">Comprobando sesión…</p>
@@ -148,7 +149,7 @@
  <span role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></span>
  <span role="img" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3.5 21l1.4-4.5A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9 8c-.8-.5-1.6.4-1.5 1.5.2 2.5 3.5 5.7 6 6 .9.1 1.8-.6 1.8-1.4l-2.2-1.2-.8 1a7.7 7.7 0 0 1-2.7-2.7l.8-.8Z" fill="currentColor" stroke="none"/></svg></span>
 </div></nav>
-<header class="top"><div class="brand"><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Ocultar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="true" title="Ocultar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>Herramientas e instrucciones</span><span class="sidebar-chevron" aria-hidden="true">⌄</span></button><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Kernnel Estudio musical</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page">⌂ Inicio</button><button id="nav-edit" type="button">✎ Edición</button><button id="nav-study" type="button">▶ Estudio</button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="mq-style-toggle" class="mq-theme-toggle" type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
+<header class="top"><div class="brand"><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>Herramientas e instrucciones</span><span class="sidebar-chevron" aria-hidden="true">⌄</span></button><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Kernnel Estudio musical</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page">⌂ Inicio</button><button id="nav-edit" type="button">✎ Edición</button><button id="nav-study" type="button">▶ Estudio</button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="mq-style-toggle" class="mq-theme-toggle" type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
 <main class="shell">
 <aside class="sidebar" id="sidebar" aria-label="Menús de la aplicación">
  <div class="sidebar-head"><strong>Herramientas y ajustes</strong><small>Abre solo lo que necesites</small></div>
@@ -396,6 +397,10 @@ function persistRange(){const t=current();if(!t)return;const x=setting(t);x.last
 function chooseSong(id){chooseSongV2(id,'edit',ui.rep==='all'?undefined:ui.rep)}
 function syncSidebarToggle(){
  const visible=ui.view==='home'?!!ui.homeSidebarOpen:ui.study?ui.studyMenu:!ui.sidebarCollapsed;
+ ui.mobileMenu=visible;
+ document.body.classList.toggle('mobile-menu',visible);
+ $('sidebar').classList.toggle('show-mobile',visible);
+ $('mobile-menu').setAttribute('aria-expanded',String(visible));
  const btn=$('sidebar-toggle');
  const message=visible?'Ocultar herramientas e instrucciones':'Mostrar herramientas e instrucciones';
  btn.setAttribute('aria-expanded',String(visible));
