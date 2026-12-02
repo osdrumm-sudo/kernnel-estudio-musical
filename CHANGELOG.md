@@ -1,3 +1,10 @@
+## Sin publicar · Propuesta de interfaz y avance por canción
+
+- Inicio más simple, creación plegada, novedades al final y cabecera compacta en celulares y tablets.
+- Avance por pasajes completados: cada sección cuenta como un pasaje; marcado reversible y porcentaje por cantidad. Guardado local y sincronización existentes.
+- Sin cambios en reglas Firebase, cuentas, integraciones externas ni datos musicales.
+- [Uso y criterios de revisión](docs/interfaz-minimalista-revision-2026-12-02.md). La bienvenida privada se conserva por separado.
+
 ## 2026-12-02 · Estudio móvil compacto y clic
 
 - Partitura y ajustes compactos; cabecera móvil/tablet reducida y controles de al menos 44 px.

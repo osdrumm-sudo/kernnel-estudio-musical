@@ -133,6 +133,7 @@
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
 <link rel="stylesheet" href="./study-mode.css?v=20261202">
+<link rel="stylesheet" href="./minimal-ui.css?v=20261202">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <section id="access-gate" role="region" aria-labelledby="access-title">
@@ -214,7 +215,8 @@
 </aside>
 <section class="work" aria-label="Área principal de Kernnel">
  <section id="kernnel-home" class="home-screen" aria-label="Inicio, repertorios y creación de canciones">
-  <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div><span class="pill">Kernnel · Inicio</span></div>
+  <div class="home-intro"><div><h2>Mis repertorios</h2><p>Tu próxima práctica, un pasaje a la vez.</p></div></div>
+  <p id="home-song-progress" class="home-progress-summary" hidden></p>
   <details class="home-whats-new" id="home-whats-new">
     <summary><span class="update-icon" aria-hidden="true">✦</span><span class="update-title"><strong>Novedades de la plataforma</strong><small>Nuevos controles de repertorios y práctica</small></span><time class="update-date" datetime="2026-11-23">23 nov 2026</time></summary>
     <div class="update-body">
@@ -231,7 +233,7 @@
       <a href="https://github.com/osdrumm-sudo/kernnel-estudio-musical/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Historial de actualizaciones</a>
     </div>
   </details>
-  <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
+  <details class="home-create-repertoire-panel" id="home-create-repertoire-panel"><summary>Crear repertorio</summary><form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form></details>
    <div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
   <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
  </section>
@@ -275,6 +277,7 @@
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
+ <div id="study-song-progress" class="study-song-progress" hidden><button id="study-progress-open" type="button">Avance de la canción</button></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
 </section>
@@ -283,7 +286,9 @@
 <dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
 <dialog id="import-dialog"><h2>Revisar importación</h2><p id="import-description"></p><label class="field">Cómo importar<select id="import-mode"><option value="merge">Agregar sin sobrescribir (copias si hay coincidencias)</option><option value="replace">Reemplazar todos los datos actuales</option></select></label><div class="dialog-actions"><button id="import-cancel" type="button">Cancelar</button><button id="import-confirm" class="primary" type="button">Importar archivo</button></div></dialog>
 <input id="import-file" type="file" accept="application/json,.json" hidden>
+<dialog id="song-progress-dialog" aria-labelledby="song-progress-title"><form id="song-progress-form"><h2 id="song-progress-title">Avance por pasajes</h2><p id="song-progress-name"></p><p class="muted" id="song-progress-help">Marca los pasajes que ya completaste. Cada sección definida en Edición cuenta como un pasaje; puedes desmarcarla para volver a practicar.</p><p id="song-progress-draft" role="status"></p><fieldset id="song-progress-list" aria-label="Pasajes completados" aria-describedby="song-progress-help"></fieldset><p id="song-progress-empty" hidden>Define secciones en Edición para medir tu avance.</p><button id="song-progress-edit" type="button">Gestionar pasajes en Edición</button><p id="song-progress-status" role="status"></p><div class="dialog-actions"><button id="song-progress-cancel" type="button">Cancelar</button><button id="song-progress-save" type="submit" class="primary">Guardar avance</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./song-progress.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -328,7 +333,7 @@ function normalize(data){if(!data||typeof data!=='object'||!Array.isArray(data.t
  for(const t of o.temas){if(!t||typeof t.id!=='string'||typeof t.nombre!=='string'||!Array.isArray(t.notas)||t.notas.length<1||t.notas.length>256||!t.notas.every(n=>typeof n==='string'))throw Error('Datos de una canción incorrectos.');
   if(t.nombres&&!Array.isArray(t.nombres))throw Error('Nombres de compases incorrectos.');if(t.tiempos&&!Array.isArray(t.tiempos))throw Error('Pulsos incorrectos.');if(t.secciones&&!Array.isArray(t.secciones))throw Error('Secciones incorrectas.');
   for(const s of t.secciones||[])if(!s||typeof s.nombre!=='string'||!Number.isInteger(s.desde)||!Number.isInteger(s.hasta)||s.desde<1||s.hasta>t.notas.length||s.desde>s.hasta||!/^#[0-9a-f]{6}$/i.test(s.color))throw Error('Sección incorrecta.');
-  setting(t);
+  setting(t);window.MetriqaSongProgress?.normalize(t);
  }
  if(!Array.isArray(o.repertorios))o.repertorios=[];o.repertorios=o.repertorios.filter(r=>r&&typeof r.id==='string'&&typeof r.nombre==='string'&&Array.isArray(r.songs)).map(r=>({...r,songs:r.songs.filter(id=>o.temas.some(t=>t.id===id))}));
  if(!Array.isArray(o.papelera))o.papelera=[];if(o.papelera.length>120)o.papelera=o.papelera.slice(-120);
@@ -1202,7 +1207,7 @@ window.KernnelBridge = Object.freeze({
 </dialog>
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
-<script src="./ui-v2.js"></script>
+<script src="./ui-v2.js?v=20261202-pasajes"></script>
 <script src="./metriqa-amber.js?v=20261202"></script>
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>

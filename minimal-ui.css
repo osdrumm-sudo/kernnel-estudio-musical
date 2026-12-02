@@ -1,0 +1,54 @@
+/* Inicio y Estudio ligeros. Se conservan los colores y controles musicales. */
+body.app.home .home-screen{gap:16px}
+.home-intro .pill{display:none}
+.home-intro p{font-size:1rem;line-height:1.5}
+.home-progress-summary{margin:0;font-size:.875rem;line-height:1.6;color:var(--muted)}
+.home-progress-summary[hidden],.study-song-progress[hidden]{display:none!important}
+.home-create-repertoire-panel{border-top:1px solid var(--border);padding-top:12px}
+.home-create-repertoire-panel>summary{cursor:pointer;min-height:44px;padding:10px 2px;color:var(--ink);font-weight:600}
+.home-create-repertoire-panel .home-repertoire-create{margin-top:9px}
+body.app.home .home-repertories{grid-template-columns:minmax(0,1fr);gap:12px}
+body.app.home .home-rep-card{border-radius:8px;box-shadow:none}
+body.app.home .home-rep-heading{padding:12px 14px;min-height:58px}
+body.app.home .home-rep-label strong{font-size:1.05rem;overflow-wrap:break-word;word-break:normal}
+body.app.home .home-rep-label small{font-size:.875rem}
+body.app.home .home-rep-songs{padding:10px;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+body.app.home .home-rep-create-song{grid-column:1/-1;min-height:44px}
+body.app.home .home-song{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;background:var(--panel2);border-radius:7px;align-content:start}
+body.app.home .home-song-name{grid-column:1/-1;width:auto;min-width:0;font-size:1rem;line-height:1.5;word-break:normal;overflow-wrap:break-word}
+.home-song-state{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.875rem;line-height:1.4}
+.home-song-state button{font-size:.875rem;min-height:44px;padding:6px 10px}
+body.app.home .home-song>button{min-height:44px;padding:7px 8px;font-size:.875rem}
+body.app.home .home-song .modification-date,body.app.home .home-song .conflict-notice{grid-column:1/-1;min-width:0}
+body.app.home .home-whats-new{order:5;font-size:.875rem;box-shadow:none}
+body.app.home .home-create{order:4;box-shadow:none;border-radius:8px}
+.study-song-progress{order:6;font-size:.875rem;display:flex;justify-content:flex-end}
+body.app:not(.study) .study-song-progress{display:none}
+.study-song-progress button{min-height:44px;padding:7px 10px;font-size:.875rem;background:transparent;border-color:var(--border)}
+body.app.study .mq-stage{box-shadow:none;border-color:transparent;background:transparent;padding:2px}
+body.app.study .scorebox{box-shadow:none;border-radius:8px}
+body.app.study .transport{border-radius:8px;box-shadow:none}
+body.app.study .mq-position{font-size:.875rem}
+body.app.study .mq-columns .mq-panel{box-shadow:none}
+#song-progress-dialog p{line-height:1.6;font-size:1rem}
+#song-progress-list{padding:0;border:0;display:grid;gap:8px;margin:12px 0}
+.progress-passage{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:1rem}
+.progress-passage input{width:22px;height:22px;flex:none;accent-color:var(--active)}
+#song-progress-edit{min-height:44px;font-size:.875rem}
+#song-progress-dialog .dialog-actions button{min-height:44px}
+@media(max-width:680px){
+ body.app.home .home-intro h2{font-size:1.35rem}
+ body.app.home .home-screen{gap:13px}
+ body.app.home .home-rep-songs{grid-template-columns:minmax(0,1fr)}
+ body.app.home .home-whats-new .update-date{display:none}
+ .study-song-progress{justify-content:flex-start}
+}
+@media print{.study-song-progress,.home-song-state{display:none!important}}
+@media(max-width:1024px){
+ body.app.home .top{padding:6px 8px;gap:8px;flex-wrap:nowrap}
+ body.app.home .brand{flex:0 0 auto;gap:0}
+ body.app.home .brand>:not(.sidebar-toggle),body.app.home .sidebar-toggle span,body.app.home .topright{display:none}
+ body.app.home .sidebar-toggle{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+ body.app.home .view-nav{display:flex;flex:1;order:0;justify-content:flex-end;gap:4px;margin:0;width:auto}
+ body.app.home .view-nav button{flex:none;min-height:44px;font-size:.875rem;padding:6px 9px}
+}

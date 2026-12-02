@@ -9,6 +9,10 @@
 - **Novedades verificables en GitHub:** [CHANGELOG.md](CHANGELOG.md)
 - **Protocolo de validación:** [docs/validacion-prepublicacion.md](docs/validacion-prepublicacion.md)
 
+## Propuesta de interfaz en revisión
+
+Esta rama prepara Inicio y Estudio simplificados y avance por pasajes completados en cada canción. No está publicada en kernnel.app. [Uso, alcance y pruebas de aceptación](docs/interfaz-minimalista-revision-2026-12-02.md).
+
 ## Funciones presentes en la rama oficial `main`
 
 - Inicio con panel lateral cerrado hasta que el usuario lo abre, formulario independiente **Crear repertorio**, repertorios desplegables y opciones **Estudiar, Editar y Eliminar** por canción; la eliminación mueve la canción a papelera.
