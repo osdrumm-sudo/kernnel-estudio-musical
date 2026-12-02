@@ -286,7 +286,7 @@
 <dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
 <dialog id="import-dialog"><h2>Revisar importación</h2><p id="import-description"></p><label class="field">Cómo importar<select id="import-mode"><option value="merge">Agregar sin sobrescribir (copias si hay coincidencias)</option><option value="replace">Reemplazar todos los datos actuales</option></select></label><div class="dialog-actions"><button id="import-cancel" type="button">Cancelar</button><button id="import-confirm" class="primary" type="button">Importar archivo</button></div></dialog>
 <input id="import-file" type="file" accept="application/json,.json" hidden>
-<dialog id="song-progress-dialog" aria-labelledby="song-progress-title"><form id="song-progress-form"><h2 id="song-progress-title">Avance de la canción</h2><p id="song-progress-name"></p><label for="song-progress-value">¿Cómo vas con esta canción?</label><select id="song-progress-value"><option value="pending">Pendiente</option><option value="practicing">En práctica</option><option value="ready">Lista para ensayo</option></select><p class="muted">Este estado lo eliges tú. Puedes cambiarlo cuando quieras.</p><p id="song-progress-status" role="status"></p><div class="dialog-actions"><button id="song-progress-cancel" type="button">Cancelar</button><button id="song-progress-save" type="submit" class="primary">Guardar avance</button></div></form></dialog>
+<dialog id="song-progress-dialog" aria-labelledby="song-progress-title"><form id="song-progress-form"><h2 id="song-progress-title">Avance por pasajes</h2><p id="song-progress-name"></p><p class="muted" id="song-progress-help">Marca los pasajes que ya completaste. Cada sección definida en Edición cuenta como un pasaje; puedes desmarcarla para volver a practicar.</p><p id="song-progress-draft" role="status"></p><fieldset id="song-progress-list" aria-label="Pasajes completados" aria-describedby="song-progress-help"></fieldset><p id="song-progress-empty" hidden>Define secciones en Edición para medir tu avance.</p><button id="song-progress-edit" type="button">Gestionar pasajes en Edición</button><p id="song-progress-status" role="status"></p><div class="dialog-actions"><button id="song-progress-cancel" type="button">Cancelar</button><button id="song-progress-save" type="submit" class="primary">Guardar avance</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./song-progress.js"></script>
 <script>
@@ -1207,7 +1207,7 @@ window.KernnelBridge = Object.freeze({
 </dialog>
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
-<script src="./ui-v2.js?v=20261202-minimal"></script>
+<script src="./ui-v2.js?v=20261202-pasajes"></script>
 <script src="./metriqa-amber.js?v=20261202"></script>
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>

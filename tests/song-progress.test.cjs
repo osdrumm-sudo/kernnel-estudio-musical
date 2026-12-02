@@ -1,47 +1,50 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const progress=require('../song-progress.js');
-const sync=require('../sync-core.js');
-test('una canción previa empieza pendiente sin modificar sus datos',()=>{
- const song={id:'demo',nombre:'Ejercicio ficticio',notas:['Entrada'],estudio:{bpm:100}};
- const before=JSON.stringify(song);assert.equal(progress.read(song).status,'pending');
- assert.equal(progress.read(song).updatedAt,null);assert.equal(progress.label(song),'Pendiente');
- assert.equal(JSON.stringify(song),before);
+const progress=require('../song-progress.js'),sync=require('../sync-core.js');
+const fixture=()=>({id:'demo',nombre:'Ejercicio ficticio',notas:['Entrada','','','Final'],secciones:[{id:'a',nombre:'Entrada',desde:1,hasta:2},{id:'b',nombre:'Final',desde:3,hasta:4}],estudio:{bpm:96,last:{start:1,end:4,loop:true}}});
+const first=s=>progress.passages(s)[0].key;
+test('una canción previa empieza con cero pasajes completados sin modificar sus datos',()=>{
+ const song=fixture(),before=JSON.stringify(song);assert.equal(progress.read(song).completed,0);assert.equal(progress.read(song).total,2);assert.equal(progress.read(song).percent,0);assert.equal(JSON.stringify(song),before);
 });
-test('el avance se conserva en la misma canción y respeta sus datos musicales',()=>{
- const song={id:'demo',notas:['Entrada','Final'],estudio:{bpm:110,last:{start:1,end:2,loop:true},sesiones:[]}};
- progress.set(song,'practicing',1000);progress.set(song,'ready',2000);
- const restored=JSON.parse(JSON.stringify(song));progress.normalize(restored);
- assert.deepEqual(progress.read(restored),{status:'ready',updatedAt:2000});
- assert.equal(restored.estudio.bpm,110);assert.equal(restored.notas.length,2);
- assert.equal(restored.estudio.last.loop,true);assert.equal(progress.label(restored),'Lista para ensayo');
+test('cuenta pasajes y calcula el porcentaje por cantidad, no por tiempo de reproducción',()=>{
+ const song=fixture();progress.setCompleted(song,[first(song)],1000);
+ assert.equal(progress.read(song).completed,1);assert.equal(progress.read(song).percent,50);assert.equal(progress.label(song),'1/2 pasajes · 50%');
+ progress.setCompleted(song,progress.passages(song).map(p=>p.key),2000);assert.equal(progress.read(song).percent,100);
 });
-test('el estado no cambia por leerlo y se puede volver a pendiente',()=>{
- const song={estudio:{}};progress.set(song,'ready',1000);progress.read(song);
- assert.equal(progress.read(song).status,'ready');progress.set(song,'pending',1100);
- assert.equal(progress.read(song).status,'pending');
+test('el avance persiste en JSON sin alterar los datos musicales y puede desmarcarse',()=>{
+ const song=fixture();progress.setCompleted(song,[first(song)],1000);const restored=JSON.parse(JSON.stringify(song));progress.normalize(restored);
+ assert.equal(progress.read(restored).completed,1);assert.equal(restored.estudio.bpm,96);assert.equal(restored.estudio.last.loop,true);assert.equal(restored.notas[3],'Final');
+ progress.setCompleted(restored,[],2000);assert.equal(progress.read(restored).completed,0);
 });
-test('rechaza valores imposibles sin modificar una canción válida',()=>{
- const song={estudio:{bpm:95}};const before=JSON.stringify(song);
- for(const state of ['approved',null,{},'__proto__'])assert.throws(()=>progress.set(song,state,1000));
- assert.throws(()=>progress.set(song,'ready',NaN));assert.throws(()=>progress.set(song,'ready',0));
- assert.equal(JSON.stringify(song),before);
+test('no inventa porcentajes ni una práctica completa si no hay secciones definidas',()=>{
+ const song=fixture();song.secciones=[];assert.equal(progress.read(song).total,0);assert.equal(progress.read(song).percent,null);assert.equal(progress.label(song),'Sin pasajes definidos');
 });
-test('datos importados inválidos se descartan sin borrar datos musicales',()=>{
- const song={id:'a',estudio:{bpm:120,avance:{status:'invalido',updatedAt:1000}}};
- progress.normalize(song);assert.equal(song.estudio.bpm,120);assert.equal(song.estudio.avance,undefined);
- const old={id:'b',estudio:{bpm:80}};progress.normalize(old);assert.ok(!('avance' in old.estudio));
+test('renombrar un pasaje conserva su avance; cambiar sus compases requiere revisarlo',()=>{
+ const song=fixture();progress.setCompleted(song,[first(song)],1000);song.secciones[0].nombre='Nuevo nombre';assert.equal(progress.read(song).completed,1);
+ song.secciones[0].hasta=3;assert.equal(progress.read(song).completed,0);progress.normalize(song);assert.equal(Object.keys(song.estudio.avance.completados).length,0);
 });
-test('el resumen cuenta canciones únicas de la biblioteca, no referencias de repertorios',()=>{
- const songs=[{id:'a'},{id:'b',estudio:{avance:{status:'ready',updatedAt:1000}}},{id:'c',estudio:{avance:{status:'practicing',updatedAt:1000}}}];
- assert.deepEqual(progress.summary(songs),{pending:1,practicing:1,ready:1,total:3});
+test('eliminar y agregar pasajes actualiza el total sin otorgar avances nuevos',()=>{
+ const song=fixture();progress.setCompleted(song,[first(song)],1000);song.secciones.push({id:'c',nombre:'Otro',desde:2,hasta:3});assert.equal(progress.read(song).percent,33);
+ song.secciones= song.secciones.filter(p=>p.id!=='a');assert.equal(progress.read(song).total,2);assert.equal(progress.read(song).completed,0);
 });
-test('la sincronización detecta el avance como cambio de su canción y conserva otra fuente',async()=>{
- const song={id:'a',nombre:'Ejercicio ficticio',notas:['']};
- const original=await sync.describe({temas:[song],repertorios:[]});progress.set(song,'ready',1000);
- const changed=await sync.describe({temas:[song],repertorios:[]});
- assert.notEqual(original['temas~a'].hash,changed['temas~a'].hash);
- const data={temas:[song,{id:'b',nombre:'Otro ejercicio',notas:['']}],repertorios:[]};
- const applied=sync.apply(data,data,[{key:'temas~a',kind:'temas',id:'a',value:JSON.parse(JSON.stringify(song))}],{});
- assert.equal(progress.read(applied.temas[0]).status,'ready');assert.equal(applied.temas[1].id,'b');
+test('rechaza pasajes inexistentes o fechas inválidas sin modificar datos',()=>{
+ const song=fixture(),before=JSON.stringify(song);assert.throws(()=>progress.setCompleted(song,['no-existe'],1000));assert.throws(()=>progress.setCompleted(song,[first(song)],NaN));assert.throws(()=>progress.setCompleted(song,null,1000));assert.equal(JSON.stringify(song),before);
+});
+test('un estado manual antiguo no se convierte en pasajes aprobados',()=>{
+ const song=fixture();song.estudio.avance={status:'ready',updatedAt:1000};progress.normalize(song);assert.equal(progress.read(song).completed,0);assert.equal(song.estudio.bpm,96);
+});
+test('fechas de pasajes completados permanecen al guardar otro pasaje',()=>{
+ const song=fixture(),keys=progress.passages(song).map(p=>p.key);progress.setCompleted(song,[keys[0]],1000);progress.setCompleted(song,keys,2000);
+ assert.deepEqual(progress.read(song).passages.map(p=>p.completedAt),[1000,2000]);
+});
+test('el resumen cuenta la biblioteca una sola vez aunque se repita en repertorios',()=>{
+ const a=fixture(),b=fixture();b.id='b';progress.setCompleted(a,[first(a)],1000);
+ assert.deepEqual(progress.summary([a,b,a]),{total:4,completed:1,withPassages:2,songs:2});
+});
+test('no muestra 100% mientras queda un pasaje pendiente',()=>{
+ const song=fixture();song.secciones=Array.from({length:256},(_,i)=>({id:'p'+i,nombre:'Pasaje',desde:1,hasta:1}));const keys=progress.passages(song).slice(0,255).map(p=>p.key);progress.setCompleted(song,keys,1000);assert.equal(progress.read(song).percent,99);
+});
+test('la sincronización detecta el avance por pasajes sin cambiar otra canción',async()=>{
+ const song=fixture(),original=await sync.describe({temas:[song],repertorios:[]});progress.setCompleted(song,[first(song)],1000);const changed=await sync.describe({temas:[song],repertorios:[]});assert.notEqual(original['temas~demo'].hash,changed['temas~demo'].hash);
+ const other={id:'b',nombre:'Otro ejercicio',notas:['']},data={temas:[song,other],repertorios:[]};const applied=sync.apply(data,data,[{key:'temas~demo',kind:'temas',id:'demo',value:JSON.parse(JSON.stringify(song))}],{});assert.equal(progress.read(applied.temas[0]).completed,1);assert.equal(applied.temas[1].id,'b');
 });

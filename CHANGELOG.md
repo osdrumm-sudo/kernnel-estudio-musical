@@ -1,7 +1,7 @@
 ## Sin publicar · Propuesta de interfaz y avance por canción
 
 - Inicio más simple, creación plegada, novedades al final y cabecera compacta en celulares y tablets.
-- Avance manual por canción propuesto: Pendiente, En práctica y Lista para ensayo. Guardado local y sincronización existentes.
+- Avance por pasajes completados: cada sección cuenta como un pasaje; marcado reversible y porcentaje por cantidad. Guardado local y sincronización existentes.
 - Sin cambios en reglas Firebase, cuentas, integraciones externas ni datos musicales.
 - [Uso y criterios de revisión](docs/interfaz-minimalista-revision-2026-12-02.md). La bienvenida privada se conserva por separado.
 

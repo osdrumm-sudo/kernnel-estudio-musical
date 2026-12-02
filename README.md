@@ -11,7 +11,7 @@
 
 ## Propuesta de interfaz en revisión
 
-Esta rama prepara Inicio y Estudio simplificados y avance manual por canción. No está publicada en kernnel.app. [Uso, alcance y pruebas de aceptación](docs/interfaz-minimalista-revision-2026-12-02.md).
+Esta rama prepara Inicio y Estudio simplificados y avance por pasajes completados en cada canción. No está publicada en kernnel.app. [Uso, alcance y pruebas de aceptación](docs/interfaz-minimalista-revision-2026-12-02.md).
 
 ## Funciones presentes en la rama oficial `main`
 
