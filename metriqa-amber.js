@@ -17,7 +17,12 @@
     const score=$a('scorebox-amber-anchor')||document.querySelector('.scorebox');
     score?.classList.toggle('mq-score-open',state.enabled&&state.showScore);
     const scoreToggle=$a('mq-show-score');
-    if(scoreToggle){scoreToggle.textContent=state.showScore?'Ocultar partitura completa':'Ver partitura completa';scoreToggle.setAttribute('aria-expanded',String(state.showScore));}
+    if(scoreToggle){
+      scoreToggle.textContent='Partitura';
+      const action=state.showScore?'Ocultar partitura completa':'Ver partitura completa';
+      scoreToggle.setAttribute('aria-label',action);scoreToggle.title=action;
+      scoreToggle.setAttribute('aria-expanded',String(state.showScore));
+    }
   }
   function currentMeasure(){
     const t=current();
@@ -166,8 +171,6 @@
   }
   function toggleScore(){
     state.showScore=!state.showScore;applyPalette();
-    const button=$a('mq-show-score');
-    button.textContent=state.showScore?'Ocultar partitura completa':'Ver partitura completa';
     if(state.showScore)requestAnimationFrame(()=>document.querySelector('.scorebox')?.scrollIntoView({behavior:'smooth',block:'start'}));
   }
   function openPracticeSettings(){

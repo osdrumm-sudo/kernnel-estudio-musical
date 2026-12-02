@@ -1,3 +1,10 @@
+## 2026-12-02 · Estudio móvil compacto y clic
+
+- Partitura y ajustes compactos; cabecera móvil/tablet reducida y controles de al menos 44 px.
+- Reproducción dentro del flujo, antes de la partitura, sin barra flotante superpuesta.
+- Audio musical en iPhone/iPad, activación comprobada y pausa ante interrupciones.
+- [Uso, alcance y pruebas físicas pendientes](docs/estudio-movil-2026-12-02.md).
+
 # Historial de actualizaciones · Kernnel / Metriqa
 
 ## 2026-12-01 · Estudio limpio y colores de pulsos
