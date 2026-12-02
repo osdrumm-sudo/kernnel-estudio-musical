@@ -2,6 +2,58 @@
 'use strict';
 const NO_REPERTOIRE_V2='__sin_repertorio__';
 let pendingEditNavigationV2=null;
+let progressDialogSongV3=null,progressDialogAccountV3=null,progressSavingV3=false;
+
+function renderSongProgressV3(){
+  const progress=window.MetriqaSongProgress;
+  if(!progress)return;
+  const summary=$('home-song-progress');
+  if(summary){
+    const counts=progress.summary(D.temas);
+    summary.hidden=!counts.total;
+    summary.textContent='Pendientes: '+counts.pending+' · En práctica: '+counts.practicing+' · Listas para ensayo: '+counts.ready;
+  }
+  const region=$('study-song-progress'),song=current();
+  if(region)region.hidden=ui.view!=='study'||!song;
+  const open=$('study-progress-open');
+  if(open&&song){open.textContent='Avance: '+progress.label(song);open.disabled=!loadedStorage||progressSavingV3;open.setAttribute('aria-label','Actualizar avance de '+song.nombre+': '+progress.label(song));}
+}
+function openSongProgressV3(id){
+  if(!loadedStorage||progressSavingV3){toast('Espera a que termine el guardado.');return;}
+  const song=D.temas.find(t=>t.id===id),progress=window.MetriqaSongProgress;
+  if(!song||!progress)return;
+  if(clock.playing)pauseMetro();
+  progressDialogSongV3=id;progressDialogAccountV3=KEY;
+  $('song-progress-name').textContent=song.nombre;
+  $('song-progress-value').value=progress.read(song).status;
+  $('song-progress-status').textContent='';
+  $('song-progress-dialog').showModal();
+}
+function saveSongProgressV3(){
+  if(progressSavingV3)return;
+  if(!loadedStorage||KEY!==progressDialogAccountV3){$('song-progress-status').textContent='La sesión cambió. Cierra esta ventana y vuelve a abrirla.';return;}
+  const song=D.temas.find(t=>t.id===progressDialogSongV3),progress=window.MetriqaSongProgress;
+  if(!song||!progress){$('song-progress-status').textContent='La canción ya no está disponible.';return;}
+  const value=$('song-progress-value').value;
+  const previous=song.estudio?.avance?clone(song.estudio.avance):null;
+  try{progress.set(song,value);}catch(_){$('song-progress-status').textContent='Selecciona un avance válido.';return;}
+  const account=KEY;
+  progressSavingV3=true;$('song-progress-save').disabled=true;$('song-progress-cancel').disabled=true;
+  $('song-progress-status').textContent='Guardando avance…';
+  save(false,saved=>{
+    progressSavingV3=false;$('song-progress-save').disabled=false;$('song-progress-cancel').disabled=false;
+    if(KEY!==account||!D.temas.includes(song))return;
+    if(!saved){
+      if(previous)song.estudio.avance=previous;else delete song.estudio.avance;
+      $('song-progress-status').textContent='No se pudo guardar el avance en este equipo. Intenta de nuevo.';
+      renderHomeV2();renderSongProgressV3();return;
+    }
+    window.dispatchEvent(new Event('kernnel-change'));
+    $('song-progress-dialog').close();
+    renderHomeV2();renderSongProgressV3();
+    toast('Avance guardado: '+progress.label(song)+'.');
+  });
+}
 
 function conflictLabelV2(item){const c=item.syncConflict;return c?'Duplicada por conflicto · Última modificación: '+new Date(c.localModifiedAt).toLocaleString('es-CL')+' · Otra versión: '+new Date(c.remoteModifiedAt).toLocaleString('es-CL'):'';}
 function modificationLabelV2(item,kind){const at=D._sync?.times?.[kind+'~'+encodeURIComponent(item.id)]||D._sync?.base?.[kind+'~'+encodeURIComponent(item.id)]?.modifiedAt;return at?'Última modificación: '+new Date(at).toLocaleString('es-CL'):'';}
@@ -135,6 +187,7 @@ function createRepertoireV2(name){
   save();
   renderAll();
   toast('Repertorio creado: '+nombre);
+  const panel=$('home-create-repertoire-panel');if(panel)panel.open=false;
   return true;
 }
 function deleteSongByIdV2(id){
@@ -200,7 +253,13 @@ function renderHomeV2(){
         const study=button('Estudiar',()=>chooseSongV2(t.id,'study',g.id),'home-song-edit',{'aria-label':'Estudiar '+t.nombre});
         const edit=button('Editar',()=>chooseSongV2(t.id,'edit',g.id),'home-song-edit',{title:'Editar '+t.nombre,'aria-label':'Editar '+t.nombre});
         const remove=button('Eliminar',()=>deleteSongByIdV2(t.id),'home-song-delete',{'aria-label':'Eliminar '+t.nombre,title:'Mover a la papelera (se elimina de todos los repertorios)'});
-        row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove);if(t.syncConflict)row.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(t)}));else if(modificationLabelV2(t,'temas'))row.append(mk('small',{class:'modification-date',text:modificationLabelV2(t,'temas')}));
+        row.append(mk('strong',{class:'home-song-name',text:t.nombre}));
+        if(window.MetriqaSongProgress){
+          const progress=mk('div',{class:'home-song-state'});
+          progress.append(mk('span',{text:window.MetriqaSongProgress.label(t)}),button('Avance',()=>openSongProgressV3(t.id),'',{'aria-label':'Actualizar avance de '+t.nombre}));
+          row.append(progress);
+        }
+        row.append(study,edit,remove);if(t.syncConflict)row.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(t)}));else if(modificationLabelV2(t,'temas'))row.append(mk('small',{class:'modification-date',text:modificationLabelV2(t,'temas')}));
         songs.append(row);
       });
       if(g.id!==NO_REPERTOIRE_V2){
@@ -213,6 +272,7 @@ function renderHomeV2(){
     }
     container.append(card);
   });
+  renderSongProgressV3();
 }
 function openCreateSongFromRepertoireV2(repId){
   if(!loadedStorage){toast('Espera a que termine la carga de tus datos.');return}
@@ -354,6 +414,7 @@ function renderV2(){
   renderHomeV2();
   renderCreateChoicesV2();
   window.renderStudioAmber?.();
+  renderSongProgressV3();
 }
 function openModeV2(view){
   if(ui.view!=='home'){
@@ -380,6 +441,10 @@ function closeToolsV2(){
   applyPrefs();window.MetriqaMusic?.collapse?.();
 }
 function initV2(){
+  $('study-progress-open')?.addEventListener('click',()=>openSongProgressV3(current()?.id));
+  $('song-progress-cancel')?.addEventListener('click',()=>{if(!progressSavingV3)$('song-progress-dialog').close();});
+  $('song-progress-dialog')?.addEventListener('cancel',event=>{if(progressSavingV3)event.preventDefault();});
+  $('song-progress-form')?.addEventListener('submit',event=>{event.preventDefault();saveSongProgressV3();});
   window.addEventListener?.('pageshow',event=>{if(event.persisted)closeToolsV2()});
   // La biblioteca inicia en Inicio, y el formulario de repertorios no guarda nada hasta crear canción.
   ui.view='home';
