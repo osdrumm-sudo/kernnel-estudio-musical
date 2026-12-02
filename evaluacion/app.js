@@ -1,6 +1,6 @@
 /* Portal de evaluación Metriqa · Auth/Firestore son la autoridad. */
 'use strict';
-const Catalog=window.KernnelEvalCatalog, Core=window.KernnelEvalCore;
+const Catalog=window.KernnelEvalCatalog, Core=window.KernnelEvalCore, ReviewUI=window.KernnelEvalReviewUI;
 const ADMIN='ols.bds@gmail.com';
 const $=id=>document.getElementById(id);
 const state={sdk:null,auth:null,db:null,user:null,admin:false,role:null,versions:[],
@@ -320,7 +320,8 @@ async function recordPublicDate(change){
 function renderChecklist(){
  const report=state.report;if(!report)return;
  const root=$('checklist');root.replaceChildren();
- const items=Catalog.forVersion(report.version);
+ // Este portal anterior no recoge iniciales: no muestra validaciones administrativas.
+ const items=Catalog.forEvaluator(report.version,'');
  const groups=new Map();
  items.forEach(t=>{if(!groups.has(t.group))groups.set(t.group,[]);groups.get(t.group).push(t);});
  let index=0;
@@ -333,14 +334,14 @@ function renderChecklist(){
    const value=report.answers[item.id]||{result:'pending',note:''};
    const article=node('article','task');
    article.dataset.id=item.id;article.dataset.priority=item.priority;
-   article.dataset.search=(item.id+' '+item.title+' '+item.criteria+' '+item.group).toLocaleLowerCase('es');
+   article.dataset.search=ReviewUI.searchText(item);
    const head=node('div','task-top');
    const cb=node('input');cb.type='checkbox';cb.id='qa-'+item.id;cb.checked=value.result==='passed';
    cb.setAttribute('aria-label','Aprobado: '+item.title);
    const label=node('label','task-title');label.htmlFor=cb.id;
    const prefix=node('span','',item.id+' · '+item.priority+' · ');
    const title=node('strong','',item.title);label.append(prefix,title);
-   head.append(cb,label);article.append(head,node('p','criteria',item.criteria));
+   head.append(cb,label);article.append(head,ReviewUI.render(item,document));
    const controls=node('div','task-controls'),statusLabel=node('label','','Resultado');
    const select=node('select');select.setAttribute('aria-label','Resultado para '+item.title);
    for(const [id,desc] of [['pending','Sin evaluar'],['passed','Aprobado'],['issue','Con incidencia'],['blocked','Bloqueado / aún no disponible'],['na','No aplica']]){
@@ -371,7 +372,7 @@ function updateAnswer(id,result,note){
 }
 function updateProgress(){
  if(!state.report)return;
- const p=Core.progress(state.report,Catalog);
+ const p=Core.progress(state.report,{forVersion:v=>Catalog.forEvaluator(v,'')});
  const percentage=Math.round(p.reviewed*100/p.total)||0;
  $('progress-bar').max=p.total;$('progress-bar').value=p.reviewed;
  message('progress-text',p.reviewed+' de '+p.total+' puntos revisados ('+percentage+' %)');message('progress-breakdown',
@@ -544,3 +545,4 @@ $('admin-search').addEventListener('input',renderUsers);
 $('refresh-admin').addEventListener('click',()=>loadAdmin().catch(e=>message('admin-status',classify(e))));
 window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue='';}});
 boot();
+

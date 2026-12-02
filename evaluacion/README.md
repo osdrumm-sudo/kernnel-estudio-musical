@@ -1,5 +1,7 @@
 # Portal de evaluadores · Metriqa Full e Inicial
 
+> **Modelo vigente (01/12/2026):** enlace compartido para el grupo de confianza. Iniciales obligatorias e identificador independiente por evaluador; respuestas separadas aun con iguales iniciales. Administración mantiene Google. Ver [ENLACES_SIN_LOGIN.md](./ENLACES_SIN_LOGIN.md).
+
 **Estado:** rama de revisión, sin despliegue ni cambios de datos reales. No fusionar con main hasta validar reglas Firebase, autenticación y cuentas reales.
 
 ## Acceso y arquitectura
@@ -75,3 +77,4 @@ Se integró en `firestore.rules` el bloque QA sobre el texto completo proporcion
 - No hay versión Inicial navegable independiente; sus pruebas pueden permanecer bloqueadas hasta que se publique.
 - No se asignó ningún evaluador real ni se consultaron informes personales.
 - La lista de pendientes es un corte a fecha 27 de noviembre de 2026; su contenido se actualiza en evaluacion/pendientes.js, pero las respuestas de cada usuario se conservan mediante IDs de ítem estables.
+

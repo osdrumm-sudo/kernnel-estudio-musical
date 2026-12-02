@@ -1,3 +1,7 @@
+## Administración OSS en QA
+
+En la sesión OSS del formulario abre **Administración OSS** y accede con la cuenta Google administradora. Puedes consultar usuarios evaluadores, progreso, fechas, resultados y avances; gestionar los enlaces de confianza y registrar incorporación a pruebas/publicación. Procedimiento y límites: `docs/administracion-oss-2026-12-01.md`.
+
 # Kernnel Estudio musical · Metriqa
 
 **Realizado por OSS/26.** Aplicación web para estudiar y organizar canciones, repertorios, compases, anotaciones y sesiones con metrónomo.
@@ -5,12 +9,13 @@
 - **Aplicación:** https://kernnel.app/
 - **Manual público:** https://manual.kernnel.app/#manual
 - **Prueba gráfica Full · propuesta 4:** [Instrucciones y funciones](docs/propuesta-4-ambar-prueba.md)
+- **Estudio en celulares y tablets:** [Controles compactos y clic](docs/estudio-movil-2026-12-02.md)
 - **Novedades verificables en GitHub:** [CHANGELOG.md](CHANGELOG.md)
 - **Protocolo de validación:** [docs/validacion-prepublicacion.md](docs/validacion-prepublicacion.md)
 
 ## Funciones presentes en la rama oficial `main`
 
-- Inicio con panel lateral desplegado, formulario independiente **Crear repertorio**, repertorios desplegables y opciones **Estudiar, Editar y Eliminar** por canción; la eliminación mueve la canción a papelera.
+- Inicio con panel lateral cerrado hasta que el usuario lo abre, formulario independiente **Crear repertorio**, repertorios desplegables y opciones **Estudiar, Editar y Eliminar** por canción; la eliminación mueve la canción a papelera.
 - Canciones con estructura por compases, secciones, anotaciones y marcadores; guardado y respaldo JSON.
 - Metrónomo local, BPM original y de práctica, **acentos elegibles por pulso y por canción**, controles de reproducción y repetición de tramos.
 - Acceso obligatorio con Google y usuarios autorizados por invitación (PR #7).
@@ -37,6 +42,14 @@
 - Un respaldo JSON exportado es una copia adicional independiente de la nube.
 - La PWA y el almacenamiento local dependen de las restricciones del navegador y del dispositivo; conservar respaldos externos.
 - El dominio principal usa GitHub Pages, y la configuración DNS/HTTPS debe verificarse de manera independiente.
+
+## Estudio centrado en la partitura
+
+Partitura completa abierta al entrar, minieditor desplegable y herramientas de práctica cerradas por defecto. Se corrigió la señal de color de los pulsos en clásica y ámbar. [Detalle y comprobaciones](docs/estudio-limpio-2026-12-01.md).
+
+## Integración del 1 de diciembre de 2026
+
+El minieditor incorpora fragmentos multicompás y pentagrama de batería de dos compases. Las herramientas se abren únicamente a petición; los nombres de canciones disponen de una fila completa. Consulta [el alcance probado y los pendientes](docs/publicacion-2026-12-01.md). La Fase 1 del minieditor continúa incompleta.
 
 ## Pruebas y mantenimiento
 

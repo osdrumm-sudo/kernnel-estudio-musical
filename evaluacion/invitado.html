@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>Invitación para evaluar · Metriqa</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./invitado.css">
+<link rel="stylesheet" href="../mobile-usability.css">
+</head>
+<body class="evaluation-portal">
+<header class="header">
+ <div class="brand"><span aria-hidden="true">≋</span><div><strong>Metriqa</strong><small>Formulario de evaluación por invitación</small></div></div>
+ <div class="header-actions"><span id="guest-identity" aria-live="polite"></span><a id="oss-admin-link" class="text-link" href="./admin-enlaces.html" hidden>Administración OSS</a><button id="new-evaluator" type="button">Nuevo evaluador</button></div>
+</header>
+<main class="container">
+ <section id="invite-gate" class="card gate" aria-labelledby="invite-title">
+  <span class="eyebrow">Evaluación por enlace compartido</span>
+  <h1 id="invite-title">Ingresa tus iniciales</h1>
+  <p>Este enlace permite evaluar sin cuenta Google ni contraseña. Las iniciales quedarán junto a cada valoración y comentario.</p>
+  <label for="initials">Iniciales del evaluador (2 a 5 letras)</label>
+  <input id="initials" type="text" maxlength="12" autocomplete="off" autocapitalize="characters"
+    placeholder="Ejemplo: ODR" required aria-describedby="init-explanation">
+  <p id="init-explanation" class="hint">El mismo enlace puede usarlo tu grupo de confianza. Tus respuestas se guardan por separado, incluso si otra persona tiene las mismas iniciales. Para continuar, conserva esta pestaña; para cambiar de persona, elige Nuevo evaluador.</p>
+  <div class="actions"><button id="enter" class="primary" type="button">Ingresar a mi evaluación</button></div>
+  <p id="invite-status" role="status" aria-live="polite">Esperando iniciales…</p>
+ </section>
+ <section id="guest-portal" hidden>
+  <div class="page-heading"><div>
+   <span class="eyebrow">Solo para evaluadores invitados</span>
+   <h1>Evaluación de Metriqa</h1>
+   <p id="guest-description"></p>
+  </div></div>
+  <div id="guest-versions" class="version-grid" aria-label="Versiones autorizadas"></div>
+  <section class="card review">
+   <div class="review-heading"><div>
+    <span class="eyebrow">Evaluación por pendiente</span>
+    <h2 id="guest-review-title"></h2>
+    <p>Para cada punto puedes marcar resultado, asignar nota de 1 a 5 y escribir observaciones. Guarda el ítem para registrar tu evaluación con las iniciales indicadas.</p>
+   </div></div>
+   <p class="review-general">Cada punto incluye dónde encontrar la función y cómo probarla. Para pruebas de la aplicación, usa la URL y la cuenta de pruebas que entregue el administrador; entrar a este formulario no concede acceso a bibliotecas musicales. Si falta una función, su URL o un permiso necesario, marca Bloqueado / aún no disponible y explica qué falta. Utiliza datos ficticios.</p>
+   <p class="hint">Los borradores se conservan automáticamente en esta pestaña al cambiar de versión o recargar. Para enviarlos, pulsa Guardar este punto. Conserva esta pestaña para continuar tu evaluación.</p>
+   <p id="guest-progress" role="status" aria-live="polite"></p>
+   <div class="filters"><label>Buscar pendiente<input id="guest-search" type="search" placeholder="Busca por función, prioridad, grupo…"></label></div>
+   <p id="guest-search-status" class="hint" role="status" aria-live="polite"></p>
+   <div id="guest-tasks" class="checklist"></div>
+   <p id="guest-status" role="status" aria-live="polite"></p>
+  </section>
+ </section>
+</main>
+<footer class="footer">Metriqa · Invitación de pruebas · No hay acceso a canciones ni bibliotecas personales.</footer>
+<script src="./pendientes.js?v=20261202-estudio"></script>
+<script src="./review-ui.js"></script>
+<script src="./invitado.js?v=20261201-oss"></script>
+</body>
+</html>
+

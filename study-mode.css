@@ -1,0 +1,91 @@
+/* Estudio centrado en la partitura; los datos musicales conservan su formato. */
+.study-score-label{display:none}
+body.app.study .study-score-label{display:block;font-size:1.05rem;margin-bottom:4px;color:var(--ink)}
+body.app.study .sidebar>.sidebar-group{display:none!important}
+body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice){display:none!important}
+body.app.study :is(.mq-song-change,.mq-theme-toggle,#profile-button,#evaluation-entry,#nav-repertoires,.rail-social,.design-rail a){display:none!important}
+body.app.study .design-rail [data-rail-library]{display:none!important}
+body.app.study .work{display:flex;flex-direction:column}
+body.app.study.mq-amber .mq-studio{display:contents}
+body.app.study .mq-stage{order:0}
+body.app.study .mq-position{order:2}
+body.app.study .scorebox{order:3;min-width:0}
+body.app.study #metriqa-mini-editor{order:4}
+body.app.study .mq-columns{order:5;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+body.app.study .transport{order:1}
+body.app.study .mq-note-list{min-height:0}
+body.app.study .mq-right{grid-column:auto}
+body.app.study .mq-song-meta{max-width:none;flex:1;min-width:0}
+.mq-score-toggle{min-height:44px;padding:7px 10px;font-weight:650}
+.mqm-panel.mqm-collapsed{padding:0;margin:8px 0;border:0;background:transparent;box-shadow:none}
+.mqm-toggle{min-height:44px;padding:10px 14px;border-color:var(--accent);font-weight:700}
+.mqm-content[hidden]{display:none!important}
+.mqm-content{margin-top:12px}
+.beat.has-beat-color{position:relative;padding-bottom:12px}
+.beat-color-marker{position:absolute;left:3px;right:3px;bottom:3px;height:7px;border-radius:3px;background:var(--beat-color);border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);pointer-events:none}
+#beat-colors{gap:10px;flex-wrap:wrap}
+#beat-colors .beat-color-choice{flex:none;min-width:44px;min-height:44px;border:2px solid var(--border)}
+#beat-colors .beat-color-choice[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:900px){body.app.study .mq-columns{grid-template-columns:minmax(0,1fr)}}
+@media print{.mqm-toggle,.beat-color-marker{display:none!important}}
+
+body.app.study.mq-amber #study-settings-button{display:none}
+.transport-compact-label{display:none}
+/* La cabecera ocupa dos líneas; las opciones secundarias conservan 44 px de tacto. */
+body.app.study .mq-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:12px}
+body.app.study .mq-song-icon{display:none}
+body.app.study .mq-song-meta{display:contents}
+body.app.study .mq-song-meta h2{grid-column:1/-1;font-size:1.125rem;line-height:1.25}
+body.app.study .mq-song-meta p{font-size:.875rem;line-height:1.4}
+body.app.study .mq-study-actions{display:flex;gap:5px;align-items:center}
+body.app.study :is(.mq-score-toggle,.mq-open-settings){flex:none;width:auto;min-height:44px;margin:0;border:1px solid var(--border);background:var(--panel);color:var(--ink);font-size:.875rem;white-space:nowrap}
+body.app.study .mq-open-settings{display:grid;place-items:center;width:44px;min-width:44px;padding:0;font-size:1.25rem}
+/* El control deslizante mantiene una zona táctil grande y una pista visual fina. */
+body.app.study .mq-position{min-height:44px;padding:0;gap:10px;font-size:.875rem}
+body.app.study .mq-position input[type=range]{height:44px;min-height:44px;background:transparent;border:0;appearance:none}
+body.app.study .mq-position input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--accent) var(--position,0%),var(--border) var(--position,0%));border-radius:4px}
+body.app.study .mq-position input[type=range]::-webkit-slider-thumb{margin-top:-7px}
+body.app.study .mq-position input[type=range]::-moz-range-track{height:4px;background:var(--border);border-radius:4px}
+/* Los controles se sitúan antes de la partitura, dentro del flujo y sin taparla. */
+body.app.study .transport,body.app.study.mq-amber .transport{position:static;inset:auto;width:100%;max-height:none;overflow:visible;margin:0;padding:8px;box-shadow:none}
+body.app.study .transport-row,body.app.study.mq-amber .transport-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{min-height:44px;padding:7px 9px;font-size:.875rem}
+body.app.study #play-button{flex:1;min-width:105px;font-size:.875rem}
+body.app.study :is(#stop-button,#jump-measure){width:44px;min-width:44px;padding-inline:0}
+body.app.study :is(#stop-button,#jump-measure) .transport-control-label{display:none}
+body.app.study .transport-compact-label{display:inline}
+body.app.study .transport-loop,body.app.study.mq-amber .transport-loop{padding:0;border:0;background:transparent;gap:3px}
+body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{padding:0;border:0;background:transparent;gap:5px}
+body.app.study .tempo-reference{display:none}
+body.app.study .tempo-adjustment{gap:7px}
+body.app.study #toolbar-bpm{font-size:.875rem;white-space:nowrap}
+body.app.study .beatstrip{margin-top:5px;gap:8px;min-height:22px}
+body.app.study #playback-status{font-size:.875rem}
+body.app.study .score-heading{padding-bottom:8px}
+body.app.study.mq-amber .score-heading #score-title{display:none}
+body.app.study .score-heading .study-score-label{margin:0;font-size:.9375rem}
+body.app.study .scorebox{scroll-margin-top:10px}
+@media(max-width:760px){
+ body.app.study .mq-position>span:last-child{display:none}
+ body.app.study .mq-position input[type=range]{min-width:80px}
+ body.app.study .top{padding:6px 8px;gap:8px;flex-wrap:nowrap}
+ body.app.study .brand{flex:0 0 auto;gap:0}
+ body.app.study .brand>:not(.sidebar-toggle),body.app.study .sidebar-toggle span,body.app.study .topright{display:none}
+ body.app.study .sidebar-toggle{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+ body.app.study .view-nav{display:flex;flex:1;order:0;justify-content:flex-end;gap:4px;margin:0;width:auto}
+ body.app.study .view-nav button{flex:none;min-height:44px;font-size:.875rem;padding:6px 9px}
+ body.app.study .shell{padding-top:10px;padding-bottom:16px;gap:10px}
+ body.app.study .work{gap:8px}
+ body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{flex-basis:100%;justify-content:center}
+}
+
+body.app.study #score-subtitle,body.app.study #fullscreen-button .fullscreen-label{display:none}
+body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padding:0;font-size:1.25rem}
+@media(min-width:761px) and (max-width:1024px){
+ body.app.study .top{padding:6px 8px;gap:8px;flex-wrap:nowrap}
+ body.app.study .brand{flex:0 0 auto;gap:0}
+ body.app.study .brand>:not(.sidebar-toggle),body.app.study .sidebar-toggle span,body.app.study .topright{display:none}
+ body.app.study .sidebar-toggle{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+ body.app.study .view-nav{display:flex;flex:1;order:0;justify-content:flex-end;gap:4px;margin:0;width:auto}
+ body.app.study .view-nav button{flex:none;min-height:44px;font-size:.875rem;padding:6px 9px}
+}

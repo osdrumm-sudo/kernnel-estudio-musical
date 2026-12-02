@@ -8,9 +8,10 @@
 <meta name="description" content="Portal privado de evaluación de Metriqa Full e Inicial.">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="../mobile-usability.css">
 <title>Evaluación de versiones · Metriqa</title>
 </head>
-<body>
+<body class="evaluation-portal">
 <header class="header">
   <div class="brand"><span aria-hidden="true">≋</span><div><strong>Metriqa</strong><small>Panel privado de evaluación</small></div></div>
   <div class="header-actions"><a href="../" class="text-link">Volver a Metriqa</a><span id="user-name" aria-live="polite"></span><button id="logout" type="button" hidden>Cerrar sesión</button></div>
@@ -62,7 +63,8 @@
       </div>
     </section>
     <section id="admin" class="card admin" hidden aria-labelledby="admin-title">
-      <div class="review-heading"><div><span class="eyebrow">Acceso exclusivo del administrador</span><h2 id="admin-title">Designar evaluadores</h2><p>Selecciona usuarios que ya hayan iniciado sesión. Puedes permitir Full, Inicial o ambas y revocar el acceso.</p></div><button id="refresh-admin" type="button">Actualizar usuarios y resultados</button></div>
+      <div class="alert"><p><strong>Nuevo modelo recomendado:</strong> el grupo recibe un enlace compartido, escribe sus iniciales y evalúa sin iniciar sesión. Puedes generar y revocar esos enlaces desde el panel exclusivo de administración.</p><a href="./admin-enlaces.html">Administración OSS: usuarios, avances y evaluaciones</a></div>
+      <div class="review-heading"><div><span class="eyebrow">Acceso exclusivo del administrador · sistema anterior</span><h2 id="admin-title">Designar evaluadores mediante Google (legado)</h2><p>Las asignaciones anteriores se conservan por compatibilidad. Utiliza el panel de enlaces compartidos para nuevas invitaciones.</p></div><button id="refresh-admin" type="button">Actualizar usuarios y resultados</button></div>
       <p class="hint">La lista se forma con el registro de sesiones y los perfiles de evaluación. Una cuenta sin actividad registrada podría no aparecer hasta su siguiente ingreso.</p>
       <div class="filters"><label>Buscar usuario<input id="admin-search" type="search" placeholder="Correo o nombre"></label></div>
       <div id="users-list" class="user-list"></div>
@@ -74,8 +76,10 @@
 </main>
 <footer class="footer">Metriqa · Evaluación privada · Los datos de QA se guardan separados de las canciones. <a href="https://github.com/osdrumm-sudo/kernnel-estudio-musical" target="_blank" rel="noopener noreferrer">Repositorio</a></footer>
 <script src="../firebase-config.js"></script>
-<script src="./pendientes.js"></script>
-<script src="./core.js"></script>
+<script src="./pendientes.js?v=20261202-estudio"></script>
+<script src="./review-ui.js"></script>
+<script src="./core.js?v=20261201-oss"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
+
