@@ -132,7 +132,7 @@
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css">
+<link rel="stylesheet" href="./study-mode.css?v=20261202">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <section id="access-gate" role="region" aria-labelledby="access-title">
@@ -241,8 +241,10 @@
  <div class="mq-stage mq-panel">
   <div class="mq-song-icon" aria-hidden="true">♫</div>
   <div class="mq-song-meta"><h2 id="mq-song-name">Canción</h2><p id="mq-song-details">Compases · BPM</p><label class="mq-song-change">Cambiar canción<select id="mq-song-select" aria-label="Elegir canción para estudiar"></select></label></div>
-  <button id="mq-show-score" class="mq-score-toggle primary" type="button" aria-controls="score" aria-expanded="true">Ocultar partitura completa</button>
-  <button id="mq-open-settings" class="mq-open-settings" type="button">⚙ Ajustes y acentos</button>
+  <div class="mq-study-actions" role="group" aria-label="Opciones de estudio">
+   <button id="mq-show-score" class="mq-score-toggle" type="button" aria-label="Ocultar partitura completa" title="Ocultar partitura completa" aria-controls="score" aria-expanded="true">Partitura</button>
+   <button id="mq-open-settings" class="mq-open-settings" type="button" aria-label="Ajustes de metrónomo y acentos" title="Ajustes de metrónomo y acentos" aria-controls="sidebar"><span aria-hidden="true">⚙</span></button>
+  </div>
  </div>
  <div class="mq-position"><span id="mq-position-label">Compás 1</span><input id="mq-seek" type="range" min="1" max="1" value="1" aria-label="Navegar a un compás"><span>Posición en compases</span></div>
  <div class="mq-columns">
@@ -263,7 +265,7 @@
  </div>
 </section>
 <div class="hero edit-only"><div><h2 id="current-title">Selecciona una canción</h2><small id="current-meta">Tu biblioteca musical</small></div><div class="hero-side"><div class="song-edit-actions" role="group" aria-label="Cambios de la canción"><button id="save-song-edits" class="primary" type="button" disabled>Guardar</button><button id="cancel-song-edits" type="button" title="Deshacer cambios desde el último guardado manual" disabled>Cancelar</button></div><button id="rename-song" type="button" disabled>Renombrar</button><button id="exit-edit" type="button" title="Volver al repertorio">Salir</button><button class="danger" id="delete-song" type="button" disabled>Eliminar canción</button></div></div>
- <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button">■ Detener</button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button><button id="jump-measure" type="button">Ir a compás</button>
+ <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button" aria-label="Detener" title="Detener"><span aria-hidden="true">■</span><span class="transport-control-label"> Detener</span></button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button><button id="jump-measure" type="button" aria-label="Ir a compás" title="Ir a compás"><span class="transport-compact-label" aria-hidden="true">Ir</span><span class="transport-control-label">Ir a compás</span></button>
  <div class="transport-loop study-only" role="group" aria-label="Repetición">
   <button id="loop-button" type="button" aria-haspopup="dialog" aria-controls="loop-dialog">Loop</button>
   <button id="clear-loop" type="button" aria-label="Desactivar loop" title="Desactivar loop y volver a la canción completa" hidden>×</button>
@@ -272,7 +274,7 @@
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
- <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button">⛶ Pantalla completa</button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
+ <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
 </section>
@@ -726,7 +728,8 @@ function markMeasureStudied(measure,number){
 function renderTransport(){
  const t=current(),x=t?setting(t):null,enabled=!!t;
  ['prev-measure','jump-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
- $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM actual`;
+ $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
+ $('toolbar-bpm').setAttribute('aria-label',`Tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
  $('original-bpm').textContent=`${x?.bpm??'—'} BPM original`;
  const meter=clock.position?.meter||x?.meter;
  $('toolbar-meter').textContent=meter||'—';
@@ -764,7 +767,18 @@ function stopMetro(){
  visualUpdate();renderTransport();setPlaybackStatus('Listo para practicar');
 }
 function ensureAudio(){
- if(!clock.ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(Audio)clock.ctx=new Audio()}
+ window.MetriqaMetronomeAudio.configureSession(navigator);
+ if(!clock.ctx||clock.ctx.state==='closed'){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(Audio){
+   const audio=clock.ctx=new Audio();
+   audio.addEventListener('statechange',()=>{
+    if(clock.ctx===audio&&clock.playing&&audio.state!=='running'){
+     pauseMetro();setPlaybackStatus('Audio interrumpido · pulsa Reanudar para continuar');
+    }
+   });
+  }
+ }
  return clock.ctx;
 }
 function clickAudio(at,accent,x){
@@ -842,9 +856,8 @@ async function startMetro(){
  }
  try{
   const audio=ensureAudio();
-  if(audio&&audio.state!=='running'){
-   clock.starting=true;renderTransport();await audio.resume();
-  }
+  if(audio){clock.starting=true;renderTransport();await window.MetriqaMetronomeAudio.activate(audio)}
+  else if(x.sound!=='mute'&&x.volume>0)throw Error('Este navegador no ofrece audio.');
  }catch(e){
   if(token!==clock.token)return;
   clock.starting=false;renderTransport();
@@ -1190,7 +1203,8 @@ window.KernnelBridge = Object.freeze({
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
 <script src="./ui-v2.js"></script>
-<script src="./metriqa-amber.js"></script>
+<script src="./metriqa-amber.js?v=20261202"></script>
+<script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>
 <script src="./music-clock.js"></script>
 <script src="./music-editor.js"></script>

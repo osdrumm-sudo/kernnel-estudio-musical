@@ -9,7 +9,7 @@ function harness(scopePath='/'){
   if(!stores.has(name))stores.set(name,new Map());const data=stores.get(name);
   return {async match(request){return data.get(key(request))?.clone()},async put(request,response){data.set(key(request),response.clone());writes.push(key(request))},async addAll(paths){
    for(const p of paths){
-    const relative=p==='./'?'index.html':p.replace(/^\.\//,'');assert.ok(fs.existsSync(path.join(root,relative)),relative);
+    const relative=p==='./'?'index.html':new URL(p,scope).pathname.slice(new URL(scope).pathname.length);assert.ok(fs.existsSync(path.join(root,relative)),relative);
     data.set(key(p),new Response(relative==='index.html'?'APP':relative));
    }
   }};
@@ -39,6 +39,9 @@ test('la instalación incluye recursos vigentes y la activación retira solo cac
  const h=harness();h.stores.set('kernnel-shell-anterior',new Map());h.stores.set('otra-aplicacion',new Map());await h.emit('install');await h.emit('activate');
  assert.equal(h.stores.has('kernnel-shell-anterior'),false);assert.equal(h.stores.has('otra-aplicacion'),true);
  h.setOffline(true);const css=await h.emit('fetch',h.request('/mobile-usability.css','cors'));assert.equal(await css.response.text(),'mobile-usability.css');
+ for(const asset of ['/study-mode.css?v=20261202','/metriqa-amber.js?v=20261202','/metronome-audio.js']){
+  const result=await h.emit('fetch',h.request(asset,'cors'));assert.equal(result.response.status,200,asset);
+ }
  assert.equal(await (await h.emit('fetch',h.request('/index.html'))).response.text(),'APP');
 });
 test('una redirección a login o a otra página no contamina el documento sin conexión',async()=>{

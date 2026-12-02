@@ -46,13 +46,14 @@ const items=[
     "priority": "P0",
     "source": "https://github.com/osdrumm-sudo/kernnel-estudio-musical/pull/21",
     "title": "Reloj musical único",
-    "criteria": "Comprobar metrónomo, cursor visual y transporte sincronizados.",
+    "criteria": "Metrónomo, cursor y transporte sincronizados; clic audible en celular con sonido y volumen activados.",
     "review": {
-      "where": "Aplicación Full de pruebas → Estudio → Reproducir, indicador de pulso y cursor",
+      "where": "Full → Estudio → engranaje → Metrónomo y audio; Reproducir, Pausar y Detener",
       "preparation": "Usa la URL de la aplicación de pruebas y una canción ficticia; el formulario no sustituye el acceso a la aplicación.",
       "steps": [
-        "Reproduce una canción de ocho compases a 80 BPM; compara cada clic con el pulso y el cursor visibles.",
-        "Mantén la reproducción varios minutos y repite a 120 BPM; anota si el audio y la imagen se separan."
+        "En un celular o iPad real elige Clic clásico y volumen mayor que cero; sube el volumen multimedia. Pulsa Reproducir en una canción ficticia a 80 y 120 BPM. Compara clic, acento y pulso visual.",
+        "En iPhone repite con silencio lateral activo y desactivado; prueba altavoz y audífonos. Pausa, reanuda y detén: no deben quedar clics ni duplicarse. Si falla el arranque, debe aparecer un aviso y el reloj no debe avanzar.",
+        "Cambia de aplicación o bloquea y vuelve. Si el audio fue interrumpido, pulsa Reanudar: debe conservar posición. Registra dispositivo, navegador, sistema y salida de audio."
       ],
       "kind": "app",
       "note": ""
@@ -2427,13 +2428,13 @@ const items=[
     "priority": "P0",
     "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
     "title": "Partitura completa al entrar",
-    "criteria": "La partitura aparece abierta al entrar o volver a Estudio y ocupa el espacio principal.",
+    "criteria": "La partitura aparece abierta al entrar o volver a Estudio y ocupa el espacio principal. En ámbar, Partitura es un control compacto con nombre accesible.",
     "review": {
       "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
       "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
       "steps": [
         "Entra a Estudio desde una canción de varios compases. Comprueba que ves la partitura completa antes de los recursos secundarios.",
-        "Ocúltala, sal de Estudio y vuelve a entrar: debe estar abierta otra vez. Comprueba el giro del iPad."
+        "En ámbar pulsa el botón pequeño Partitura para ocultarla y mostrarla. Sal y vuelve a Estudio: debe abrir otra vez. Revisa vertical/horizontal y que el nombre de la canción siga visible en clásica y ámbar."
       ],
       "kind": "app",
       "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
@@ -2470,7 +2471,7 @@ const items=[
       "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
       "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
       "steps": [
-        "Abre Herramientas en Estudio. Revisa que no se muestran edición, repertorios, respaldos, nube, administración ni sesiones guardadas.",
+        "Entra con las herramientas cerradas. En ámbar abre el engranaje pequeño: solo aparecen Metrónomo y audio y Práctica, sin edición, repertorios, respaldos, nube ni administración.",
         "Sal de Estudio y abre Herramientas para comprobar las otras opciones. Al volver a Estudio el menú debe estar cerrado."
       ],
       "kind": "app",
@@ -2484,13 +2485,13 @@ const items=[
     "priority": "P0",
     "source": "https://chatgpt.com/space/page_48ae07d1233081918534589e13f4f22c",
     "title": "Pantalla de Estudio despejada",
-    "criteria": "No aparecen Estructura del tema, Compás actual ni Pulso y acento; Sección actual permanece.",
+    "criteria": "No aparecen Estructura del tema, Compás actual ni Pulso y acento; Sección actual permanece. La cabecera y las opciones son compactas; la reproducción está antes de la partitura y no se superpone a sus compases.",
     "review": {
       "where": "Aplicación Full QA → Estudio (repetir en clásica y ámbar)",
       "preparation": "Usa una canción ficticia. En iPad comprueba vertical y horizontal; repite en móvil y computador.",
       "steps": [
         "Abre Estudio con una canción de una sección y luego otra con varias. Busca los tres módulos retirados: no deben aparecer.",
-        "Avanza a otra sección desde la partitura o posición y comprueba el nombre actual. Revisa que los controles de reproducción y loop siguen utilizables."
+        "Revisa los controles compactos de Reproducir, Detener, Ir, Loop y BPM; deben medir al menos 44 px de alto y quedar antes de la partitura, sin una barra flotante encima. Cambia de sección y comprueba el nombre actual."
       ],
       "kind": "app",
       "note": "Cambios entregados para revisión. Registra tu resultado después de comprobarlo; las pruebas automáticas no aprueban tu evaluación."
@@ -2540,7 +2541,7 @@ items.forEach((item,i)=>{items[i]=Object.freeze({...item,review:Object.freeze({.
 const seesAdministrativeReviews=initials=>typeof initials==='string'&&initials.trim().toLocaleUpperCase('es').replace(/[.\s-]/g,'')==='OSS';
 const allForVersion=v=>items.filter(x=>x.version===v||x.version==='both');
 const forVersion=v=>allForVersion(v).filter(x=>!x.retired);
-const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,allForVersion,revision:'2026-12-01-oss',
+const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,allForVersion,revision:'2026-12-02-estudio-movil',
  forEvaluator(v,initials){return forVersion(v).filter(x=>x.review.kind!=='technical'||seesAdministrativeReviews(initials));},
  get(id){return items.find(x=>x.id===id)||null;}});
 root.KernnelEvalCatalog=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

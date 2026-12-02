@@ -1,3 +1,10 @@
+## 2026-12-02 · Estudio móvil compacto y clic
+
+- Partitura y ajustes compactos; cabecera móvil/tablet reducida y controles de al menos 44 px.
+- Reproducción dentro del flujo, antes de la partitura, sin barra flotante superpuesta.
+- Audio musical en iPhone/iPad, activación comprobada y pausa ante interrupciones.
+- [Uso, alcance y pruebas físicas pendientes](docs/estudio-movil-2026-12-02.md).
+
 # Administración OSS y pendientes · 1 de diciembre de 2026
 
 Portal QA actualizado con Usuarios, Avances y fechas, Evaluaciones, Enlaces y registro de avances. Conserva evaluaciones históricas y añade las pruebas de Estudio limpio; administración protegida por la cuenta Google existente. Sin cambios de esquema D1. Ver `docs/administracion-oss-2026-12-01.md`.
