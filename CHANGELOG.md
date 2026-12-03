@@ -1,3 +1,10 @@
+## 2026-12-03 · Primeros pasos en prueba privada
+
+- Bienvenida opcional y recorrido con creación real de repertorio/canción, revisión de compases y tempo y entrada a Estudio.
+- Ahora no, salida libre y Herramientas → Ayuda → Primeros pasos; recuperación del progreso y repetición sin borrar contenido.
+- Preferencia por cuenta separada de la biblioteca, preparada para sincronización; pendiente de prueba con dos sesiones autorizadas.
+- [Manual de esta primera versión y lista de pruebas](docs/primeros-pasos-2026-12-03.md). No publicada en la aplicación principal.
+
 ## 2026-12-02 · Estudio móvil compacto y clic
 
 - Partitura y ajustes compactos; cabecera móvil/tablet reducida y controles de al menos 44 px.

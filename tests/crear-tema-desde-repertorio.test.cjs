@@ -46,7 +46,7 @@ function harness({saved=true,loaded=true}={}){
     if(!elements.has(id)){const x=node('div');x.id=id;elements.set(id,x)}
     return elements.get(id);
   };
-  const context={D,ui:state,loadedStorage:loaded,clock:{tickRange:null},
+  const context={D,ui:state,KEY:'compases-v1:test-account',loadedStorage:loaded,clock:{tickRange:null},
     window:{scrollTo(){}},METERS:['4/4','3/4','6/8'],requestAnimationFrame:fn=>fn(),
     document:{body:{classList:{toggle(){}}},querySelectorAll(selector){
       if(selector==='.home-rep-card')return $('home-repertories').children;
@@ -182,4 +182,16 @@ test('El formulario de Inicio es único y el estilo del botón admite dispositiv
   assert.equal((html.match(/id="create-song"/g)||[]).length,1);
   assert.equal((html.match(/id="new-song-submit"/g)||[]).length,1);
   assert.match(css,/\.home-rep-create-song\{[^}]*min-height:44px/);
+});
+
+test('la guía no recibe una canción cuya creación contextual no se guardó',()=>{
+ for(const saved of [true,false]){
+  const h=harness({saved}),actions=[];
+  h.context.window.KernnelOnboarding={action:(...args)=>actions.push(args)};
+  h.context.openCreateSongFromRepertoireV2('r1');
+  h.context.$('song-new-title').value='Ejemplo ficticio';h.context.$('song-new-count').value='8';h.context.$('song-new-meter').value='4/4';
+  h.context.onCreateSongV2({preventDefault(){}});
+  assert.equal(actions.length,saved?1:0);
+  if(saved){assert.equal(actions[0][0],'song-created');assert.ok(actions[0][1].repIds.includes('r1'));}
+ }
 });
