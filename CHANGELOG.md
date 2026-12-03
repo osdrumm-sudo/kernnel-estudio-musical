@@ -1,3 +1,10 @@
+## 2026-12-03 · Tutoriales del menú en revisión privada
+
+- Botón Tutorial paso a paso en las seis secciones del menú y catálogo general.
+- Flecha de primera entrada, Ahora no, salida y repetición; avisos y avance locales por cuenta.
+- Solo guías de Estudio en ese modo; operaciones sensibles explicadas con controles protegidos.
+- [Uso, alcance y pruebas](docs/tutoriales-menu-2026-12-03.md); 144 pruebas automáticas aprobadas.
+
 ## 2026-12-03 · Guía visual campo por campo en revisión
 
 - Fondo atenuado, borde y flecha hacia el control real; una acción por instrucción.

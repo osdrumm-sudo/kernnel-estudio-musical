@@ -32,3 +32,11 @@
 .onboarding-panel.onboarding-compact .onboarding-eyebrow{display:none}
 .onboarding-panel.onboarding-compact h2{font-size:1rem}
 .onboarding-panel.onboarding-compact .onboarding-body p{font-size:.9375rem;line-height:1.35}
+
+.menu-tutorial-launch{padding:10px 14px 0}
+.menu-tutorial-button{min-height:44px;padding:8px 12px;font-size:.9375rem;line-height:1.35;border:1px solid var(--accent);background:var(--soft);color:var(--ink)}
+.menu-tutorial-launch .menu-tutorial-button{width:100%;text-align:left}
+#menu-tutorial-hub{align-self:flex-start;margin:0 4px 6px;max-width:100%}
+.menu-tutorial-list{display:grid;gap:10px}
+.menu-tutorial-list button{text-align:left;display:grid;gap:3px;min-height:54px;font-weight:650}
+.menu-tutorial-list button span{display:block;font-size:.875rem;font-weight:400;color:var(--muted)}

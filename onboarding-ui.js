@@ -56,6 +56,7 @@
   if(songId&&!rep?.songs.includes(songId))songId=rep?.songs.find(id=>data.temas.some(s=>s.id===id))||null;
  }
  function begin(replay=false){
+  window.KernnelMenuTutorials?.stop();
   if(!uid)return;dialog.close();help.close();pick();active=true;account.update({seen:true});
   const stage=replay?1:core.firstStep(account.state,library());
   confirmLeaveEditV2(()=>go(({1:'rep-name',2:'song-open',3:'tempo',4:'play'})[stage],true));
@@ -114,6 +115,7 @@
   requestAnimationFrame(()=>show(true));
  }
  function action(kind,data){
+  window.KernnelMenuTutorials?.action(kind,data);
   if(!active||data.accountKey!=='compases-v1:'+uid)return;
   if(definitions[phase].stage===1&&kind==='repertoire-created'){repId=data.repId;account.update({seen:true,step:1});go('song-open',true);}
   else if(definitions[phase].stage===2&&kind==='song-created'&&data.repIds.includes(repId)){songId=data.songId;account.update({seen:true,step:2});go('tempo',true);}
@@ -148,9 +150,9 @@
  el('onboarding-resume').onclick=()=>begin();el('onboarding-replay').onclick=()=>begin(true);el('onboarding-help-close').onclick=()=>help.close();
  window.addEventListener('online',()=>account.flush());window.addEventListener('focus',()=>{if(account.dirty)account.flush();});
  window.KernnelOnboarding=Object.freeze({
-  connect:(id,store)=>{close();uid=id;repId=songId=null;helpButton.disabled=false;account.connect(id,store);},
-  disconnect:()=>{close();uid=null;repId=songId=null;helpButton.disabled=true;account.disconnect();last=null;},
-  dataReady:()=>account.ready(),action,start:begin,
-  refresh:()=>{if(active&&!navigating)requestAnimationFrame(()=>show());else if(!active&&last)changed(last);}
+  connect:(id,store)=>{close();uid=id;repId=songId=null;helpButton.disabled=false;account.connect(id,store);window.KernnelMenuTutorials?.connect(id);},
+  disconnect:()=>{close();uid=null;repId=songId=null;helpButton.disabled=true;account.disconnect();last=null;window.KernnelMenuTutorials?.disconnect();},
+  dataReady:()=>account.ready(),action,start:begin,stop:close,
+  refresh:()=>{window.KernnelMenuTutorials?.refresh();if(active&&!navigating)requestAnimationFrame(()=>show());else if(!active&&last)changed(last);}
  });
 })();

@@ -536,7 +536,7 @@ function renderSongEditor(){
  const sectionName=mk('input',{placeholder:'Nombre de sección',maxLength:80,required:true});const secStart=number(1,1,t.notas.length,()=>{}),secEnd=number(t.notas.length,1,t.notas.length,()=>{});const color=mk('input',{type:'color',value:'#138c87'});
  const sectionForm=mk('form',{class:'stack'});
  sectionForm.append(label('Nombre',sectionName),mk('div',{class:'grid2'},[label('Compás inicial',secStart),label('Compás final',secEnd)]),label('Color',color),mk('button',{type:'submit',text:'+ Agregar sección'}));
- sectionForm.addEventListener('submit',e=>{e.preventDefault();const a=Number(secStart.value),b=Number(secEnd.value),name=sectionName.value.trim();if(!name||a>b||a<1||b>t.notas.length)return toast('Revisa el nombre y el intervalo de compases.');if(!Array.isArray(t.secciones))t.secciones=[];t.secciones.push({id:uniqueId('s'),nombre:name,desde:a,hasta:b,color:color.value});save();renderAll();toast('Sección agregada.')});box.append(sectionForm);
+ sectionForm.addEventListener('submit',e=>{e.preventDefault();const a=Number(secStart.value),b=Number(secEnd.value),name=sectionName.value.trim(),accountKey=KEY;if(!name||a>b||a<1||b>t.notas.length)return toast('Revisa el nombre y el intervalo de compases.');if(!Array.isArray(t.secciones))t.secciones=[];t.secciones.push({id:uniqueId('s'),nombre:name,desde:a,hasta:b,color:color.value});save(true,saved=>{if(saved)window.KernnelOnboarding?.action('section-created',{songId:t.id,accountKey});});renderAll();toast('Sección agregada.')});box.append(sectionForm);
 }
 function renderMetronome(){
  const box=$('metro-settings'),t=current();box.replaceChildren();if(!t){box.append(info('Selecciona una canción.'));return}const x=setting(t);
@@ -579,7 +579,7 @@ function renderPractice(){
  box.append(marks,x.marcadores.length?info('Selecciona una estrella para localizar el compás.'):info('Pulsa ☆ junto a un compás para marcarlo.'));
  box.append(hr(),title('Sesiones guardadas'));
  const sessionName=mk('input',{placeholder:'Ej. Ensayo lento',maxLength:90});const sessionForm=mk('form',{class:'flex'});sessionForm.append(sessionName,mk('button',{type:'submit',text:'Guardar sesión'}));
- sessionForm.addEventListener('submit',e=>{e.preventDefault();const name=sessionName.value.trim();if(!name)return;x.sesiones.push({id:uniqueId('ss'),name,at:Date.now(),practiceBpm:x.practiceBpm,start:clock.playStart,end:clock.playEnd,loop:clock.loop,zoom:x.zoom});save();renderPractice();toast('Sesión guardada.')});box.append(sessionForm);
+ sessionForm.addEventListener('submit',e=>{e.preventDefault();const name=sessionName.value.trim(),accountKey=KEY;if(!name)return;x.sesiones.push({id:uniqueId('ss'),name,at:Date.now(),practiceBpm:x.practiceBpm,start:clock.playStart,end:clock.playEnd,loop:clock.loop,zoom:x.zoom});save(true,saved=>{if(saved)window.KernnelOnboarding?.action('session-created',{songId:t.id,accountKey});});renderPractice();toast('Sesión guardada.')});box.append(sessionForm);
  x.sesiones.forEach(s=>{const row=mk('div',{class:'rowitem'});row.append(mk('span',{text:`${s.name} · ${s.practiceBpm} BPM`}));row.append(button('Cargar',()=>{stopMetro();x.practiceBpm=s.practiceBpm;clock.playStart=bounded(s.start,1,t.notas.length,1);clock.playEnd=bounded(s.end,clock.playStart,t.notas.length,t.notas.length);clock.loop=!!s.loop;x.zoom=s.zoom;x.last={start:clock.playStart,end:clock.playEnd,loop:clock.loop};save();renderAll()}));row.append(button('✕',()=>{x.sesiones=x.sesiones.filter(z=>z.id!==s.id);save();renderPractice()},'danger compact'));box.append(row)});
 }
 function renderAppearance(){
@@ -1246,6 +1246,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./onboarding-store.js"></script>
 <script src="./onboarding-spotlight.js"></script>
 <script src="./onboarding-ui.js"></script>
+<script src="./menu-tutorials-core.js"></script>
+<script src="./menu-tutorials.js"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>
