@@ -15,7 +15,7 @@ function harness(){
   let count=0;
   const elements=new Map();
   const context={
-    D,ui:state,loadedStorage:true,editCheckpoint:null,window:{scrollTo(){}},
+    D,ui:state,KEY:'compases-v1:test-account',loadedStorage:true,editCheckpoint:null,window:{scrollTo(){}},
     document:{body:{classList:{toggle(){}}},querySelectorAll(){return []}},
     requestAnimationFrame:f=>f(),
     $:id=>{
@@ -126,4 +126,13 @@ test('restaurar una canción de papelera recupera sus repertorios originales',()
   assert.equal(data.temas.length,1);
   assert.equal(runtime.getData().papelera.length,0);
   assert.deepEqual(data.repertorios.map(r=>r.songs),[['s1'],['s1']]);
+});
+
+test('el recorrido avanza al crear repertorio solo si el guardado se confirma',()=>{
+ for(const saved of [true,false]){
+  const {context}=harness(),actions=[];context.window.KernnelOnboarding={action:(...args)=>actions.push(args)};
+  context.save=(_notify,cb)=>cb(saved);context.createRepertoireV2('Ensayo ficticio');
+  assert.equal(actions.length,saved?1:0);
+  if(saved){assert.equal(actions[0][0],'repertoire-created');assert.equal(actions[0][1].accountKey,'compases-v1:test-account');}
+ }
 });

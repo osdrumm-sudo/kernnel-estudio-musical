@@ -8,7 +8,7 @@ function report(e){console.warn('[Kernnel]',e.code||e.message);info(errors[e.cod
 function lock(busy){state.busy=busy;['access-google','cloud-upload','cloud-download','cloud-logout'].forEach(id=>byId(id).disabled=busy);}
 function receipt(){try{return JSON.parse(localStorage.getItem(RECEIPT)||'null')}catch{return null}}
 function forget(){try{localStorage.removeItem(RECEIPT)}catch{}}
-function gate(message){window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
+function gate(message){window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
 function startProfile(user){
  const profile=window.KernnelProfile;
  if(!profile)return;
@@ -64,6 +64,13 @@ function startProfile(user){
   }
  });
 }
+function startOnboarding(user){
+ if(!window.KernnelOnboarding||!window.KernnelOnboardingStore||!state.sdk?.runTransaction)return;
+ const uid=user.uid,epoch=state.epoch;
+ const valid=()=>state.allowed&&state.user?.uid===uid&&state.epoch===epoch;
+ const store=new window.KernnelOnboardingStore(state.sdk,state.db,uid,valid);
+ window.KernnelOnboarding.connect(uid,store);
+}
 async function grant(user,offline=false){
  const epoch=state.epoch;
  if(state.account!==user.uid){await window.KernnelBridge.selectAccount(user.uid);if(epoch!==state.epoch)return;state.account=user.uid;}
@@ -74,6 +81,7 @@ async function grant(user,offline=false){
  info(offline?'Sin conexión. Los cambios se guardan localmente y se enviarán al reconectar.':'Acceso autorizado. Cargando canciones y repertorios…');
  if(!offline){try{localStorage.setItem(RECEIPT,JSON.stringify({uid:user.uid,email:user.email}))}catch{}}
  startProfile(user);
+ startOnboarding(user);
  startSync();
  if(!offline)window.KernnelUsage?.start(state.sdk,state.db,user);
 }
@@ -155,6 +163,7 @@ window.KernnelAdminRefresh=()=>loadAdmin();
 let syncEngine=null,syncWatch=null;
 function stopSync(){syncEngine?.stop();syncEngine=null;syncWatch?.();syncWatch=null;}
 function syncStatus(status,error){
+ if(status==='saved'&&state.allowed)window.KernnelOnboarding?.dataReady();
  const messages={pending:'Cambios pendientes de guardar en la nube',saving:'Guardando y comprobando cambios…',saved:'✓ Guardado en la nube','offline-clean':'Sin conexión · sin cambios pendientes',offline:'Sin conexión · cambios pendientes en este equipo',error:'No se pudo sincronizar. Los cambios siguen en este equipo.'};
  const message=error?.code==='permission-denied'?'Falta habilitar las reglas de sincronización en Firebase. Tus cambios siguen en este equipo.':messages[status];
  byId('sync-indicator').textContent=message;byId('cloud-remote').textContent=message;

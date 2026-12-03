@@ -125,14 +125,14 @@ function createRepertoireV2(name){
   if(!nombre||nombre.length>120){toast('Escribe un nombre de repertorio válido (máximo 120 caracteres).');return false}
   const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-CL');
   if(D.repertorios.some(r=>norm(r.nombre)===norm(nombre))){toast('Ya existe un repertorio con ese nombre.');return false}
-  const r={id:uniqueId('r'),nombre,songs:[]};
+  const r={id:uniqueId('r'),nombre,songs:[]},accountKey=KEY;
   if($('home-create').open){$('home-create').open=false;ui.createExpanded=false}
   D.repertorios.push(r);
   ui.homeOpenReps=[r.id];
   ui.originRep=r.id;
   ui.homeFocusSong=null;
   ui.rep='all';
-  save();
+  save(true,saved=>{if(saved)window.KernnelOnboarding?.action('repertoire-created',{repId:r.id,accountKey});});
   renderAll();
   toast('Repertorio creado: '+nombre);
   return true;
@@ -281,7 +281,7 @@ function onCreateSongV2(e){
   if(!name){toast('Escribe un título para la canción.');input.focus();return}
   if(!Number.isInteger(count)||count<1||count>256){toast('Elige entre 1 y 256 compases.');return}
   if(!METERS.includes(meter)){toast('La métrica indicada no está disponible.');return}
-  const originId=ui.createFromRep||null;
+  const originId=ui.createFromRep||null,accountKey=KEY;
   const origin=originId&&D.repertorios.find(r=>r.id===originId);
   if(originId&&!origin){toast('El repertorio de destino ya no existe. Cierra el formulario y vuelve a seleccionarlo.');return}
   const ids=new Set(ui.createReps);
@@ -347,6 +347,7 @@ function onCreateSongV2(e){
       return;
     }
     finish();
+    window.KernnelOnboarding?.action('song-created',{songId:t.id,repIds:[...ids],accountKey});
   });
 }
 function renderV2(){
@@ -354,6 +355,7 @@ function renderV2(){
   renderHomeV2();
   renderCreateChoicesV2();
   window.renderStudioAmber?.();
+  window.KernnelOnboarding?.refresh();
 }
 function openModeV2(view){
   if(ui.view!=='home'){

@@ -1,3 +1,24 @@
+## 2026-12-03 · Tutoriales del menú en revisión privada
+
+- Botón Tutorial paso a paso en las seis secciones del menú y catálogo general.
+- Flecha de primera entrada, Ahora no, salida y repetición; avisos y avance locales por cuenta.
+- Solo guías de Estudio en ese modo; operaciones sensibles explicadas con controles protegidos.
+- [Uso, alcance y pruebas](docs/tutoriales-menu-2026-12-03.md); 144 pruebas automáticas aprobadas.
+
+## 2026-12-03 · Guía visual campo por campo en revisión
+
+- Fondo atenuado, borde y flecha hacia el control real; una acción por instrucción.
+- Continuar valida cada casilla; los botones avanzan tras su acción correcta. Incluye los campos del diálogo Loop.
+- Explicación adaptable al espacio visible y salida libre. Prueba privada con ejemplos ficticios; 134 pruebas automáticas aprobadas.
+- [Manual y verificaciones](docs/primeros-pasos-2026-12-03.md). Pendientes Safari físico, sincronización real y aceptación del SHA.
+
+## 2026-12-03 · Primeros pasos en prueba privada
+
+- Bienvenida opcional y recorrido con creación real de repertorio/canción, revisión de compases y tempo y entrada a Estudio.
+- Ahora no, salida libre y Herramientas → Ayuda → Primeros pasos; recuperación del progreso y repetición sin borrar contenido.
+- Preferencia por cuenta separada de la biblioteca, preparada para sincronización; pendiente de prueba con dos sesiones autorizadas.
+- [Manual de esta primera versión y lista de pruebas](docs/primeros-pasos-2026-12-03.md). No publicada en la aplicación principal.
+
 ## 2026-12-02 · Estudio móvil compacto y clic
 
 - Partitura y ajustes compactos; cabecera móvil/tablet reducida y controles de al menos 44 px.
