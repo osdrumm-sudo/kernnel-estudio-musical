@@ -72,3 +72,23 @@ test('revocation during a Firebase transaction prevents its write',async()=>{
  let valid=true,writes=0;const sdk={doc:()=>'',runTransaction:async(db,fn)=>fn({get:async()=>{valid=false;return {exists:()=>false};},set:()=>writes++})};
  await assert.rejects(new Store(sdk,{},'a',()=>valid).save(value(1)));assert.equal(writes,0);
 });
+
+test('casillas vacías, límites y rangos de Loop se validan antes de continuar',()=>{
+ for(const [kind,v,opts] of [['name','  '],['name','x'.repeat(121)],['title',''],['count','0'],['count','2.5'],['count','257'],['tempo','abc'],['tempo','29'],['tempo','301'],['meter','5/7',{meters:['4/4']}],['loop-start','13',{count:12}],['loop-end','2',{start:3,count:12}]])assert.ok(core.inputError(kind,v,opts),kind+' '+v);
+ for(const [kind,v,opts] of [['name','Ensayo'],['title','Ejercicio ficticio'],['count','12'],['tempo','80'],['meter','4/4',{meters:['4/4']}],['loop-start','2',{count:12}],['loop-end','4',{start:2,count:12}]])assert.equal(core.inputError(kind,v,opts),'');
+});
+test('la explicación y la punta de flecha quedan dentro de la pantalla sin cubrir la casilla',()=>{
+ for(const view of [{width:360,height:820},{width:753,height:820},{width:1009,height:820},{width:360,height:400},{left:0,top:120,width:360,height:400}]){
+  for(const relativeTop of [80,180,view.height-100]){
+   const top=(view.top||0)+relativeTop;const target={left:28,right:110,top,bottom:top+44};const {card,to}=core.coachLayout(view,target,215);
+   assert.ok(card.left>=(view.left||0));assert.ok(card.left+card.width<=view.width+(view.left||0));
+   assert.ok(card.top>=(view.top||0));assert.ok(card.top+card.height<=view.height+(view.top||0));
+   const overlap=card.left<target.right&&card.left+card.width>target.left&&card.top<target.bottom&&card.top+card.height>target.top;
+   assert.equal(overlap,false,JSON.stringify({view,target,card}));assert.ok(to.every(Number.isFinite));
+  }
+ }
+});
+test('un control ancho también conserva una explicación separada del área interactiva',()=>{
+ const result=core.coachLayout({width:1360,height:930},{left:100,right:1160,top:420,bottom:475},250);
+ assert.ok(result.card.top>=475+30||result.card.top+result.card.height<=420-30);
+});

@@ -59,6 +59,46 @@
    if(live()&&this.dirty&&!same(value,this.state))this.flush();
   }
  }
- const api={clean,merge,same,firstStep,shouldWelcome,Account};
+ function inputError(kind,value,{count=256,start=1,meters=[]}={}){
+  const text=String(value??'').trim(),n=Number(text);
+  if(kind==='name')return text&&text.length<=120?'':'Escribe un nombre de entre 1 y 120 caracteres.';
+  if(kind==='title')return text&&text.length<=150?'':'Escribe un título de entre 1 y 150 caracteres.';
+  if(kind==='meter')return meters.includes(text)?'':'Selecciona una métrica de la lista.';
+  if(kind==='count')return text&&Number.isInteger(n)&&n>=1&&n<=256?'':'Elige una cantidad entera de 1 a 256 compases.';
+  if(kind==='tempo')return text&&Number.isFinite(n)&&n>=30&&n<=300?'':'Elige un tempo de 30 a 300 BPM.';
+  if(kind==='loop-start'||kind==='loop-end')return text&&Number.isInteger(n)&&n>=1&&n<=count&&(kind!=='loop-end'||n>=start)?'':'Elige un compás válido; el final debe ser igual o posterior al inicio.';
+  return '';
+ }
+ // Coordinates use the visual viewport, including a mobile keyboard's reduced height.
+ function coachLayout(view,target,desiredHeight=220){
+  const margin=12,gap=34,left=view.left||0,top=view.top||0;
+  const right=left+view.width,bottom=top+view.height,width=Math.min(360,view.width-2*margin);
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const sides=[
+   {side:'bottom',space:bottom-margin-target.bottom-gap},
+   {side:'top',space:target.top-top-margin-gap}
+  ];
+  if(view.width>=760){
+   if(target.left-left-margin-gap>=width)sides.push({side:'left',space:view.height-2*margin});
+   if(right-margin-target.right-gap>=width)sides.push({side:'right',space:view.height-2*margin});
+  }
+  const chosen=sides.find(s=>s.space>=desiredHeight)||sides.reduce((a,b)=>a.space>b.space?a:b);
+  const height=Math.min(desiredHeight,Math.max(80,chosen.space));
+  let x=clamp((target.left+target.right-width)/2,left+margin,right-margin-width);
+  let y=chosen.side==='bottom'?target.bottom+gap:target.top-gap-height;
+  if(chosen.side==='left'||chosen.side==='right'){
+   x=chosen.side==='left'?target.left-gap-width:target.right+gap;
+   y=clamp((target.top+target.bottom-height)/2,top+margin,bottom-margin-height);
+  }
+  y=clamp(y,top+margin,bottom-margin-height);
+  const card={left:x,top:y,width,height,maxHeight:Math.max(80,chosen.space)};
+  let from,to;
+  if(chosen.side==='top'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y+height+3];to=[(target.left+target.right)/2,target.top-8];}
+  else if(chosen.side==='bottom'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y-3];to=[(target.left+target.right)/2,target.bottom+8];}
+  else if(chosen.side==='left'){from=[x+width+3,y+height/2];to=[target.left-8,(target.top+target.bottom)/2];}
+  else {from=[x-3,y+height/2];to=[target.right+8,(target.top+target.bottom)/2];}
+  return {card,from,to,side:chosen.side};
+ }
+ const api={clean,merge,same,firstStep,shouldWelcome,Account,inputError,coachLayout};
  if(typeof module!=='undefined')module.exports=api;else root.KernnelOnboardingCore=api;
 })(typeof window!=='undefined'?window:globalThis);

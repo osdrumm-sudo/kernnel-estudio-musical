@@ -1,3 +1,10 @@
+## 2026-12-03 · Guía visual campo por campo en revisión
+
+- Fondo atenuado, borde y flecha hacia el control real; una acción por instrucción.
+- Continuar valida cada casilla; los botones avanzan tras su acción correcta. Incluye los campos del diálogo Loop.
+- Explicación adaptable al espacio visible y salida libre. Prueba privada con ejemplos ficticios; 134 pruebas automáticas aprobadas.
+- [Manual y verificaciones](docs/primeros-pasos-2026-12-03.md). Pendientes Safari físico, sincronización real y aceptación del SHA.
+
 ## 2026-12-03 · Primeros pasos en prueba privada
 
 - Bienvenida opcional y recorrido con creación real de repertorio/canción, revisión de compases y tempo y entrada a Estudio.

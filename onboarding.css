@@ -3,17 +3,32 @@
 .onboarding-dialog ol{padding-left:24px;display:grid;gap:12px;line-height:1.5}
 .onboarding-dialog .dialog-actions{justify-content:flex-start}
 .onboarding-dialog button,.onboarding-panel button,#onboarding-help{min-height:44px}
-.onboarding-dialog .onboarding-eyebrow,.onboarding-panel .onboarding-eyebrow{font-size:.875rem;color:var(--muted);margin:0 0 8px}
-.onboarding-panel{order:-10;border:1px solid var(--accent);border-radius:14px;padding:16px;background:var(--panel);font-size:1rem;min-width:0}
-.onboarding-panel[hidden]{display:none!important}
-.onboarding-panel header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
-.onboarding-panel h2{font-size:1.1rem;margin:0}
-.onboarding-panel p{margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
-.onboarding-panel .onboarding-actions{display:flex;gap:8px;flex-wrap:wrap}
-.onboarding-panel .onboarding-status{color:var(--muted);font-size:.875rem;margin:10px 0 0}
-.onboarding-target{outline:3px solid var(--accent)!important;outline-offset:4px;scroll-margin:24px}
-#onboarding-help{font-size:.875rem;padding:6px 10px}
-#onboarding-help{align-self:flex-start;margin:0 4px 4px}
-.app.study .onboarding-panel{padding:12px 16px}
-@media(max-width:600px){.onboarding-panel{padding:14px}.onboarding-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr}.onboarding-panel .onboarding-actions button{flex:1 1 130px}.onboarding-dialog{max-height:85dvh;overflow-y:auto}}
-@media(prefers-reduced-motion:reduce){.onboarding-target{scroll-behavior:auto}}
+.onboarding-layer{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+.onboarding-layer[hidden],.onboarding-panel[hidden]{display:none!important}
+.onboarding-canvas{position:fixed;left:0;top:0;overflow:visible;pointer-events:none}
+.onboarding-shade{fill:#070b13;fill-opacity:.62}
+.onboarding-ring{fill:none;stroke:#ffd28a;stroke-width:4;filter:drop-shadow(0 0 3px #000)}
+.onboarding-arrow{fill:none;stroke:#ffd28a;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 2px 2px #000)}
+.onboarding-panel{position:fixed;display:flex;flex-direction:column;gap:12px;background:var(--panel,#fff);color:var(--ink,#172027);border:2px solid #ffd28a;border-radius:16px;padding:18px;box-shadow:0 10px 50px #0009;pointer-events:auto;max-width:calc(100vw - 24px);min-height:0;font-size:1rem}
+.onboarding-panel header{display:flex;flex:none;align-items:flex-start;gap:12px;justify-content:space-between}
+.onboarding-panel h2{font-size:1.125rem;line-height:1.3;margin:0}
+.onboarding-panel #onboarding-exit{flex:none;min-width:44px;font-size:1.25rem;margin:-5px -6px -5px 0}
+.onboarding-dialog .onboarding-eyebrow,.onboarding-panel .onboarding-eyebrow{font-size:.875rem;color:var(--muted);margin:0 0 6px}
+.onboarding-panel .onboarding-body{overflow-y:auto;min-height:0}
+.onboarding-panel .onboarding-body p{margin:0;line-height:1.5}
+.onboarding-panel #onboarding-error{color:var(--danger,#b42318);font-size:.875rem;margin-top:8px}
+.onboarding-panel .onboarding-actions{display:flex;flex:none;gap:8px;flex-wrap:wrap}
+.onboarding-panel .onboarding-actions:empty{display:none}
+.onboarding-panel .onboarding-actions button{font-size:.9375rem;line-height:1.35}
+.onboarding-panel .onboarding-actions .primary{flex:1 1 100%}
+.onboarding-target{outline:3px solid #ffd28a!important;outline-offset:5px;scroll-margin:160px 16px}
+.onboarding-host{overflow:visible!important}
+#onboarding-help{font-size:.875rem;padding:6px 10px;align-self:flex-start;margin:0 4px 4px}
+@media(max-width:600px){.onboarding-panel{padding:14px;gap:10px}.onboarding-panel h2{font-size:1.0625rem}.onboarding-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr}.onboarding-dialog{max-height:85dvh;overflow-y:auto}}
+@media(forced-colors:active){.onboarding-ring,.onboarding-arrow{stroke:Highlight}.onboarding-panel{border-color:Highlight}.onboarding-target{outline-color:Highlight!important}}
+
+.onboarding-host.onboarding-low-space{position:fixed;top:var(--onboarding-top,12px);bottom:auto;margin-top:0}
+.onboarding-panel.onboarding-compact{padding:10px;gap:6px}
+.onboarding-panel.onboarding-compact .onboarding-eyebrow{display:none}
+.onboarding-panel.onboarding-compact h2{font-size:1rem}
+.onboarding-panel.onboarding-compact .onboarding-body p{font-size:.9375rem;line-height:1.35}

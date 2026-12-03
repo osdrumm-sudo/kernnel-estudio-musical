@@ -11,7 +11,7 @@
 
 ## Primeros pasos en revisión
 
-Esta rama prepara un recorrido opcional de cuatro pasos para el primer uso. [Uso, pruebas y validaciones pendientes](docs/primeros-pasos-2026-12-03.md). La demostración privada funciona con datos ficticios y guardado local; la sincronización por cuenta requiere la comprobación indicada antes de integrarse a `main`.
+Esta rama prepara un recorrido opcional para el primer uso, con cuatro etapas y una instrucción por casilla o botón. Incluye fondo atenuado, borde destacado y flecha. [Uso, pruebas y validaciones pendientes](docs/primeros-pasos-2026-12-03.md). La demostración privada funciona con datos ficticios y guardado local; la sincronización por cuenta requiere la comprobación indicada antes de integrarse a `main`.
 
 ## Funciones presentes en la rama oficial `main`
 

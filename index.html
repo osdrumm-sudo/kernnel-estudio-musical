@@ -540,7 +540,8 @@ function renderSongEditor(){
 }
 function renderMetronome(){
  const box=$('metro-settings'),t=current();box.replaceChildren();if(!t){box.append(info('Selecciona una canción.'));return}const x=setting(t);
- box.append(title('Velocidad y sonido'),label('BPM de práctica',number(x.practiceBpm,30,300,v=>setPracticeBpm(v))));
+ const practiceBpmInput=number(x.practiceBpm,30,300,v=>setPracticeBpm(v));practiceBpmInput.id='onboarding-practice-bpm';
+ box.append(title('Velocidad y sonido'),label('BPM de práctica',practiceBpmInput));
  const speed=mk('div',{class:'flex'});
  speed.append(button('− 1 BPM',()=>changeBpm(-1)),button('+ 1 BPM',()=>changeBpm(1)),button('Usar BPM original',()=>setPracticeBpm(x.bpm)));box.append(speed);
  box.append(label('Sonido',sel([['click','Clic clásico'],['perc','Percusión'],['mute','Solo visual (silencio)']],x.sound,v=>{x.sound=v;save();renderAll()})));
@@ -843,7 +844,7 @@ function setPracticeBpm(value){
 async function startMetro(){
  const t=current();if(!t||clock.starting)return;
  if(clock.playing){pauseMetro();return}
- const token=++clock.token,x=setting(t);
+ const token=++clock.token,x=setting(t),accountKey=KEY;
  let plan=clock.musicalPlan;
  if(!clock.paused||!plan){
   try{
@@ -875,6 +876,7 @@ async function startMetro(){
  clock.nextTime=clock.audioAnchor;
  clock.timer=setInterval(scheduleTick,25);
  scheduleTick();displayClockFrame();renderTransport();
+ window.KernnelOnboarding?.action('metro-started',{songId:t.id,accountKey});
 }
 function pauseMetro(){
  if(!clock.playing||clock.paused)return;
@@ -1067,6 +1069,7 @@ function initEvents(){
   }
   loopDialog.close();
   applyPracticeRange(start,end,true);
+  window.KernnelOnboarding?.action('loop-configured',{songId:t.id,accountKey:KEY});
  });
  $('prev-measure').addEventListener('click',()=>stepMeasure(-1));$('next-measure').addEventListener('click',()=>stepMeasure(1));
  $('bpm-minus').addEventListener('click',()=>changeBpm(-1));$('bpm-plus').addEventListener('click',()=>changeBpm(1));
@@ -1241,6 +1244,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./sync-store.js"></script>
 <script src="./onboarding-core.js"></script>
 <script src="./onboarding-store.js"></script>
+<script src="./onboarding-spotlight.js"></script>
 <script src="./onboarding-ui.js"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
