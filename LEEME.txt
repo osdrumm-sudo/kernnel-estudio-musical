@@ -1,4 +1,4 @@
-Kernnel Estudio musical · Realizado por OSS/26
+Metriqa Estudio musical · Realizado por OSS/26
 
 Consulta README.md para publicar en GitHub Pages y conectar Firebase Spark (gratis).
 La sincronización es MANUAL: subir copia y recuperar copia con confirmaciones.

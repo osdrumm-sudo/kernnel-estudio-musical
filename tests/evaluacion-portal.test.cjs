@@ -11,9 +11,9 @@ const core=require('../evaluacion/core.js');
 
 test('catálogo de evaluación cubre Full, Inicial y controles comunes con IDs estables',()=>{
  const items=catalog.items,ids=items.map(x=>x.id);
- assert.equal(items.length,133);
+ assert.equal(items.length,139);
  assert.equal(new Set(ids).size,items.length);
- assert.equal(catalog.forVersion('full').length,90);
+ assert.equal(catalog.forVersion('full').length,96);
  assert.equal(catalog.forVersion('initial').length,47);
  for(const x of items){
   assert.ok(x.title&&x.criteria&&x.group&&x.source);
@@ -67,9 +67,9 @@ test('checklist distingue aprobado, incidencia y bloqueado',()=>{
  core.setAnswer(report,'F-E15','issue','No aparece confirmación',catalog);
  core.setAnswer(report,'F-S01','blocked','Aún no disponible',catalog);
  const p=core.progress(report,catalog);
- assert.equal(p.total,90);assert.equal(p.reviewed,3);
+ assert.equal(p.total,96);assert.equal(p.reviewed,3);
  assert.equal(p.passed,1);assert.equal(p.issue,1);assert.equal(p.blocked,1);
- assert.equal(p.pending,87);
+ assert.equal(p.pending,93);
  assert.equal(report.answers['F-E15'].done,false);
 });
 

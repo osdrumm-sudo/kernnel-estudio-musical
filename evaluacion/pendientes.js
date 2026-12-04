@@ -2536,12 +2536,128 @@ const items=[
     }
   }
 ];
+items.push(...[
+  {
+    "id": "F-U01",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P1",
+    "source": "https://kernnel.app/",
+    "title": "Tutorial en cada sesión",
+    "criteria": "El botón sigue disponible al regresar y la guía señala el control indicado.",
+    "review": {
+      "where": "Metriqa pública → Inicio",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Pulsa Tutorial paso a paso y abre Primeros pasos",
+        "Cierra la guía, sal y vuelve a entrar."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  },
+  {
+    "id": "F-U02",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P0",
+    "source": "https://kernnel.app/",
+    "title": "Crear secciones",
+    "criteria": "Se conservan los tres nombres, colores e intervalos.",
+    "review": {
+      "where": "Metriqa pública → Edición → Estructura de la canción",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Crea Intro, Verso y Coro con colores y rangos distintos",
+        "Recarga y vuelve a Edición."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  },
+  {
+    "id": "F-U03",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P0",
+    "source": "https://kernnel.app/",
+    "title": "Cambiar cantidad de compases",
+    "criteria": "La ampliación persiste. Cancelar conserva el total y confirmar deja una copia completa en la papelera.",
+    "review": {
+      "where": "Metriqa pública → Edición → Cantidad de compases",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Amplía un tema ficticio y vuelve a abrirlo",
+        "Reduce el total, cancela y después repite confirmando."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  },
+  {
+    "id": "F-U04",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P0",
+    "source": "https://kernnel.app/",
+    "title": "Controles en iPad",
+    "criteria": "El transporte permanece visible y la última línea se puede leer en ambas orientaciones.",
+    "review": {
+      "where": "Metriqa pública → Estudio → Partitura completa",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Pulsa Reproducir y desplázate hasta la última línea",
+        "Gira el iPad y repite."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  },
+  {
+    "id": "F-U05",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P1",
+    "source": "https://kernnel.app/",
+    "title": "Volver al primer compás",
+    "criteria": "La primera pulsación detiene. La segunda sale del loop y la reproducción vuelve a comenzar desde el compás 1.",
+    "review": {
+      "where": "Metriqa pública → Estudio → Metrónomo",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Prepara un loop posterior al primer compás, reproduce y pulsa Detener dos veces",
+        "Vuelve a reproducir."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  },
+  {
+    "id": "F-U06",
+    "version": "full",
+    "group": "Inicio, edición y estudio",
+    "priority": "P1",
+    "source": "https://kernnel.app/",
+    "title": "Manual e identidad visual",
+    "criteria": "El nombre Metriqa, los colores, las tarjetas y los botones son coherentes con la aplicación. La búsqueda y el contraste funcionan.",
+    "review": {
+      "where": "Metriqa pública → Inicio → Manual",
+      "preparation": "Usa una canción ficticia de prueba.",
+      "steps": [
+        "Abre el manual, cambia el tema y activa alto contraste",
+        "Prueba el buscador y regresa a la aplicación."
+      ],
+      "kind": "functional",
+      "note": ""
+    }
+  }
+]);
 items.forEach((item,i)=>{items[i]=Object.freeze({...item,review:Object.freeze({...item.review,steps:Object.freeze(item.review.steps)})});});
 // Las iniciales solo seleccionan las pruebas visibles; no conceden permisos de administración.
 const seesAdministrativeReviews=initials=>typeof initials==='string'&&initials.trim().toLocaleUpperCase('es').replace(/[.\s-]/g,'')==='OSS';
 const allForVersion=v=>items.filter(x=>x.version===v||x.version==='both');
 const forVersion=v=>allForVersion(v).filter(x=>!x.retired);
-const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,allForVersion,revision:'2026-12-02-estudio-movil',
+const api=Object.freeze({versionNames:Object.freeze({full:'Metriqa Full',initial:'Metriqa Inicial / Free'}),versions:Object.freeze(['full','initial']),items:Object.freeze(items),forVersion,allForVersion,revision:'2026-12-04-inicio',
  forEvaluator(v,initials){return forVersion(v).filter(x=>x.review.kind!=='technical'||seesAdministrativeReviews(initials));},
  get(id){return items.find(x=>x.id===id)||null;}});
 root.KernnelEvalCatalog=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

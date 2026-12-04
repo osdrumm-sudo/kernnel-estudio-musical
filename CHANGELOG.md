@@ -9,7 +9,7 @@
 
 Portal QA actualizado con Usuarios, Avances y fechas, Evaluaciones, Enlaces y registro de avances. Conserva evaluaciones históricas y añade las pruebas de Estudio limpio; administración protegida por la cuenta Google existente. Sin cambios de esquema D1. Ver `docs/administracion-oss-2026-12-01.md`.
 
-# Historial de actualizaciones · Kernnel / Metriqa
+# Historial de actualizaciones · Metriqa
 
 ## 2026-12-01 · Estudio limpio y colores de pulsos
 

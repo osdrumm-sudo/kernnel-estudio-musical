@@ -1,5 +1,5 @@
-/* Kernnel Estudio musical · recursos para uso sin conexión · OSS/26 */
-const CACHE_NAME = 'kernnel-shell-2026-12-02-estudio-movil-v1';
+/* Metriqa Estudio musical · recursos para uso sin conexión · OSS/26 */
+const CACHE_NAME = 'kernnel-shell-2026-12-02-estudio-movil-v1-marca4';
 const SHELL = ['./', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js?v=20261202', './metronome-audio.js', './music-core.js', './music-clock.js', './music-editor.js', './music-editor.css', './metriqa-amber.css', './mobile-usability.css', './study-mode.css?v=20261202', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './manifest.webmanifest', './cloud.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 SHELL.push('./evaluation-entry.js');
 const SCOPE = new URL(self.registration.scope);

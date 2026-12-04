@@ -1,4 +1,4 @@
-# Kernnel 2.0 — Plan de dominios PREPARADO (NO ACTIVADO)
+# Metriqa 2.0 — Plan de dominios PREPARADO (NO ACTIVADO)
 Fecha: 10 de noviembre de 2026
 
 > **Prohibido fusionar o activar por separado.** Este archivo contiene la configuración de destino, no describe DNS vigente. No se ha tenido acceso de administración a Cloudflare ni a la configuración de Pages del usuario.
@@ -8,7 +8,7 @@ Fecha: 10 de noviembre de 2026
 
 | Nombre | Función | Repositorio / acción |
 |---|---|---|
-| `https://kernnel.app/` | Aplicación Kernnel Estudio musical | `osdrumm-sudo/kernnel-estudio-musical`, archivo `CNAME`: `kernnel.app` |
+| `https://kernnel.app/` | Aplicación Metriqa Estudio musical | `osdrumm-sudo/kernnel-estudio-musical`, archivo `CNAME`: `kernnel.app` |
 | `https://www.kernnel.app/` | Acceso secundario: redirección a `https://kernnel.app/` | Configurar `www` en DNS hacia GitHub Pages y retirar interceptaciones antiguas. Redirección automática de GitHub Pages cuando el dominio principal es el apex. |
 | `https://manual.kernnel.app/` | Manual oficial | `osdrumm-sudo/kernnel-guia-oficial`, archivo `CNAME`: `manual.kernnel.app` |
 
@@ -50,7 +50,7 @@ La dirección `www.kernnel.app` está informada como redireccionada a una págin
 ## Preparación GitHub (sin fusionar)
 
 - App: `CNAME` nuevo con `kernnel.app`, enlace del menú Manual dirigido a `https://manual.kernnel.app/#manual`.
-- Manual: cambio de `CNAME` de `kernnel.app` a `manual.kernnel.app`, enlaces «Abrir Kernnel» dirigidos a `https://kernnel.app/`.
+- Manual: cambio de `CNAME` de `kernnel.app` a `manual.kernnel.app`, enlaces «Abrir Metriqa» dirigidos a `https://kernnel.app/`.
 - La URL actual de GitHub Pages de la app debe conservarse operativa hasta haber exportado el respaldo. Al asignar un dominio personalizado GitHub Pages puede redirigir las visitas a la URL anterior, y **NO transporta el localStorage**.
 - En la configuración GitHub Pages de cada repositorio deberá verse el dominio correcto y «Enforce HTTPS», **después** de que GitHub emita certificado y el DNS esté correcto.
 - Verificar la propiedad de `kernnel.app` en **GitHub, Settings personales → Pages → Verified domains**. El valor real del TXT de verificación lo genera GitHub: **no inventarlo**. Conservar dicho TXT luego de verificar.
@@ -71,7 +71,7 @@ La dirección `www.kernnel.app` está informada como redireccionada a una págin
 
 ## Validación prevista al activar
 
-- `https://kernnel.app/` → aplicación Kernnel, con logo/menú/estudio.
+- `https://kernnel.app/` → aplicación Metriqa, con logo/menú/estudio.
 - `https://www.kernnel.app/` → HTTP 301/308 u otra redirección permanente a `https://kernnel.app/` (no web antigua).
 - `https://manual.kernnel.app/` → manual correcto, buscador y navegación.
 - Certificado TLS válido y candado HTTPS en las tres direcciones.

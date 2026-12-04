@@ -1,4 +1,4 @@
-/* Configuración pública de Firebase para Kernnel Estudio musical.
+/* Configuración pública de Firebase para Metriqa Estudio musical.
    Protege los datos con Authentication + reglas de Firestore.
    No agregues contraseñas ni credenciales de servicio aquí. */
 window.KERNNEL_FIREBASE_CONFIG = {
