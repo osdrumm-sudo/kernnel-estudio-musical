@@ -515,28 +515,100 @@ function renderSongEditor(){
  box.append(label('Métrica',sel(METERS.map(m=>[m,m]),x.meter,v=>{if(t.musica){toast('La edición de métrica de canciones con fragmentos se habilitará en una siguiente entrega.');renderSongEditor();return;}stopMetro();x.meter=v;save();renderAll()})));
  box.append(label('BPM original',number(x.bpm,30,300,v=>{x.bpm=v;save();renderAll()})));
  box.append(mk('div',{class:'notice',text:`Compases actuales: ${t.notas.length}. Las anotaciones se editan directamente debajo de cada compás.`}));
- box.append(button('+ Añadir compás al final',()=>{if(t.musica)return toast('Los compases de canciones con minieditor se editarán desde el futuro editor estructural.');if(t.notas.length>=256)return toast('Máximo 256 compases.');t.notas.push('');if(!Array.isArray(t.nombres))t.nombres=[];t.nombres.push('');x.last.end=t.notas.length;clock.playEnd=t.notas.length;save();renderAll()}));
- box.append(button('− Eliminar último compás',()=>{
-   if(t.musica)return toast('No se pueden eliminar compases con notación v2 hasta implementar la edición estructural segura.');
-   if(t.notas.length<=1)return toast('Cada canción debe contener al menos un compás.');
-   if(window.MetriqaMusic?.hasEventsOnLastMeasure?.(t))return toast('Este compás tiene fragmentos musicales. Elimina primero esos fragmentos.');
-   if(!confirm(`¿Eliminar el compás ${t.notas.length} de «${t.nombre}»? Podrás recuperarlo desde la papelera.`))return;
-   const n=t.notas.length,trashId=uniqueId('trash');
-   D.papelera.push({id:trashId,type:'measure',songId:t.id,songName:t.nombre,index:n-1,value:{note:t.notas[n-1],name:(t.nombres||[])[n-1]||'',beats:(t.tiempos||[])[n-1]||null},at:Date.now()});
-   if(editCheckpoint?.song.id===t.id)editCheckpoint.deletedMeasures.add(trashId);
-   t.notas.pop();if(t.nombres)t.nombres.pop();if(t.tiempos)t.tiempos.pop();x.marcadores=x.marcadores.filter(m=>m<n);
-   t.secciones=(t.secciones||[]).map(s=>({...s,hasta:Math.min(s.hasta,t.notas.length)})).filter(s=>s.desde<=s.hasta);
-   clock.playEnd=Math.min(clock.playEnd,t.notas.length);clock.playStart=Math.min(clock.playStart,t.notas.length);x.last.end=Math.min(x.last.end,t.notas.length);save();renderAll();
- },'danger'));
+ const count=mk('input',{type:'number',min:1,max:256,step:1,value:t.notas.length});
+ const resize=n=>resizeSongMeasures(t,n);
+ box.append(label('Cantidad de compases',count),button('Aplicar cantidad de compases',()=>resize(Number(count.value))));
+ box.append(button('+ Añadir compás al final',()=>resize(t.notas.length+1)));
+ box.append(button('− Eliminar último compás',()=>resize(t.notas.length-1),'danger'));
  box.append(hr(),title('Secciones identificadas por color'));
  const sections=mk('div',{class:'stack'});(t.secciones||[]).forEach(s=>{
    const row=mk('div',{class:'rowitem'});row.append(mk('span',{text:`${s.nombre} · ${s.desde}–${s.hasta}`,style:`border-left:5px solid ${s.color};padding-left:7px;`}));
    row.append(button('✕',()=>{if(!confirm(`¿Eliminar la sección «${s.nombre}»?`))return;t.secciones=t.secciones.filter(x=>x.id!==s.id);save();renderAll()},'danger compact'));sections.append(row)
  });box.append(sections);
- const sectionName=mk('input',{placeholder:'Nombre de sección',maxLength:80,required:true});const secStart=number(1,1,t.notas.length,()=>{}),secEnd=number(t.notas.length,1,t.notas.length,()=>{});const color=mk('input',{type:'color',value:'#138c87'});
+ const accountKey=KEY, songId=t.id;
+ if(ui.sectionDraft?.accountKey!==accountKey || ui.sectionDraft.songId!==songId){
+   ui.sectionDraft={accountKey,songId,name:'',start:'1',end:String(t.notas.length),color:'#138c87',saving:false};
+ }
+ const draft=ui.sectionDraft;
+ function field(key,props){
+   const update=e=>{draft[key]=e.target.value};
+   return mk('input',{...props,value:draft[key],disabled:draft.saving,on:{input:update,change:update}});
+ }
+ const sectionName=field('name',{placeholder:'Nombre de sección',maxlength:80,required:true});
+ const range={type:'number',min:1,max:t.notas.length,step:1,required:true};
+ const secStart=field('start',range),secEnd=field('end',range),color=field('color',{type:'color'});
  const sectionForm=mk('form',{class:'stack'});
- sectionForm.append(label('Nombre',sectionName),mk('div',{class:'grid2'},[label('Compás inicial',secStart),label('Compás final',secEnd)]),label('Color',color),mk('button',{type:'submit',text:'+ Agregar sección'}));
- sectionForm.addEventListener('submit',e=>{e.preventDefault();const a=Number(secStart.value),b=Number(secEnd.value),name=sectionName.value.trim(),accountKey=KEY;if(!name||a>b||a<1||b>t.notas.length)return toast('Revisa el nombre y el intervalo de compases.');if(!Array.isArray(t.secciones))t.secciones=[];t.secciones.push({id:uniqueId('s'),nombre:name,desde:a,hasta:b,color:color.value});save(true,saved=>{if(saved)window.KernnelOnboarding?.action('section-created',{songId:t.id,accountKey});});renderAll();toast('Sección agregada.')});box.append(sectionForm);
+ const submit=mk('button',{type:'submit',disabled:draft.saving,text:draft.saving?'Guardando…':'+ Agregar sección'});
+ sectionForm.append(label('Nombre',sectionName),mk('div',{class:'grid2'},[label('Compás inicial',secStart),label('Compás final',secEnd)]),label('Color',color),submit);
+ sectionForm.addEventListener('submit',e=>{
+   e.preventDefault();
+   const song=current();
+   if(!loadedStorage || KEY!==accountKey || song?.id!==songId || ui.sectionDraft!==draft || draft.saving)return;
+   const name=sectionName.value.trim(),start=Number(secStart.value),end=Number(secEnd.value);
+   if(!name || name.length>80){sectionName.focus();return toast('Escribe un nombre de hasta 80 caracteres.')}
+   if(!Number.isInteger(start)||start<1||!Number.isInteger(end)||end<start||end>song.notas.length){
+     return toast('Revisa el compás inicial y el final. Usa números enteros dentro de la canción.');
+   }
+   if(!/^#[0-9a-f]{6}$/i.test(color.value))return toast('Elige un color para la sección.');
+   const section={id:uniqueId('s'),nombre:name,desde:start,hasta:end,color:color.value};
+   draft.saving=true;
+   submit.disabled=true;
+   song.secciones=[...(song.secciones||[]),section];
+   save(true,saved=>{
+     if(KEY!==accountKey)return;
+     draft.saving=false;
+     const live=D.temas.find(item=>item.id===songId);
+     if(!saved){
+       if(live)live.secciones=(live.secciones||[]).filter(item=>item.id!==section.id);
+       if(ui.sectionDraft===draft){renderAll();toast('No se pudo guardar la sección. Vuelve a intentarlo.')}
+       return;
+     }
+     if(!live?.secciones?.some(item=>item.id===section.id))return;
+     if(editCheckpoint?.song.id===songId && section.hasta<=editCheckpoint.song.notas.length){
+       const previous=editCheckpoint.song.secciones||[];
+       if(!previous.some(item=>item.id===section.id))editCheckpoint.song.secciones=[...previous,{...section}];
+     }
+     if(ui.sectionDraft!==draft)return;
+     ui.sectionDraft=null;
+     renderAll();
+     toast('Sección guardada en este dispositivo.');
+     window.KernnelOnboarding?.action('section-created',{songId,accountKey});
+   });
+ });
+ box.append(sectionForm);
+}
+function resizeSongMeasures(song,total){
+ if(!loadedStorage || current()!==song)return;
+ if(!Number.isInteger(total)||total<1||total>256)return toast('Elige entre 1 y 256 compases.');
+ const before=song.notas.length;
+ if(total===before)return;
+ const next=clone(song), settings=setting(next), removed=[];
+ next.notas=Array.from({length:total},(_,i)=>song.notas[i]??'');
+ for(const key of ['nombres','tiempos'])if(Array.isArray(next[key]))next[key]=next[key].slice(0,total);
+ if(next.musica){
+   try{
+     const deleted=next.musica.measures.slice(total);
+     window.MetriqaMusicCore.ensure(next);
+     for(const measure of deleted)if(next.musica.accentOverrides)delete next.musica.accentOverrides[measure.id];
+     const errors=window.MetriqaMusicCore.validate(next);
+     if(errors.length)throw Error(errors[0]);
+   }catch(error){return toast(error.message)}
+ }
+ if(total<before){
+   if(!confirm('¿Reducir de '+before+' a '+total+' compases? Se conservará una copia del tema completo en la papelera. La versión recortada perderá lo que quede fuera del nuevo final.'))return;
+   removed.push({id:uniqueId('trash'),type:'song',value:clone(song),
+     repertoireIds:D.repertorios.filter(r=>r.songs.includes(song.id)).map(r=>r.id),at:Date.now()});
+   settings.marcadores=settings.marcadores.filter(n=>n<=total);
+   next.secciones=(next.secciones||[]).map(section=>({...section,hasta:Math.min(section.hasta,total)})).filter(section=>section.desde<=section.hasta);
+ }
+ settings.last.start=Math.min(settings.last.start,total);
+ settings.last.end=settings.last.end===before?total:Math.min(settings.last.end,total);
+ stopMetro();clock.tickRange=null;
+ D.temas[D.temas.indexOf(song)]=next;
+ D.papelera.push(...removed);
+ if(editCheckpoint?.song.id===song.id)for(const item of removed)editCheckpoint.deletedMeasures.add(item.id);
+ if(ui.sectionDraft?.songId===song.id && Number(ui.sectionDraft.end)===before)ui.sectionDraft.end=String(total);
+ initSelection();save();renderAll();
 }
 function renderMetronome(){
  const box=$('metro-settings'),t=current();box.replaceChildren();if(!t){box.append(info('Selecciona una canción.'));return}const x=setting(t);
@@ -729,6 +801,7 @@ function markMeasureStudied(measure,number){
  measure.setAttribute('aria-label',`Compás ${number} ejecutado`);
 }
 function renderTransport(){
+ document.body.classList.toggle('transport-floating',ui.study&&(clock.playing||clock.paused||!!clock.stopArmed));
  const t=current(),x=t?setting(t):null,enabled=!!t;
  ['prev-measure','jump-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
@@ -760,7 +833,23 @@ function visualUpdate(){
  window.updateStudioAmber?.();
 }
 function setPlaybackStatus(text){$('playback-status').textContent=text}
+function pressTransportStop(){
+ const song=current();
+ if(!song)return;
+ const lastPosition=clock.visualMeasure;
+ const rewind=clock.stopArmed?.song===song.id && clock.stopArmed.account===KEY;
+ stopMetro();
+ if(rewind){
+   clock.tickRange=null;clock.loop=false;clock.playStart=1;clock.playEnd=song.notas.length;
+   goToMeasure(1);renderTransport();
+ }else{
+   clock.visualMeasure=lastPosition;visualUpdate();
+   clock.stopArmed={song:song.id,account:KEY};renderTransport();
+   setPlaybackStatus('Detenido · pulsa Detener otra vez para volver al compás 1');
+ }
+}
 function stopMetro(){
+ clock.stopArmed=null;
  clock.token++;clearMetronomeTimers();
  clock.starting=false;clock.playing=false;clock.paused=false;clock.phase='idle';
  clock.cursor=null;clock.musicalPlan=null;clock.position=null;
@@ -843,6 +932,7 @@ function setPracticeBpm(value){
 }
 async function startMetro(){
  const t=current();if(!t||clock.starting)return;
+ clock.stopArmed=null;
  if(clock.playing){pauseMetro();return}
  const token=++clock.token,x=setting(t),accountKey=KEY;
  let plan=clock.musicalPlan;
@@ -1014,7 +1104,7 @@ function initEvents(){
  $('rename-song').addEventListener('click',()=>{const t=current();if(!t)return;const name=prompt('Nuevo título de la canción:',t.nombre);if(name===null)return;if(!name.trim())return toast('El título no puede estar vacío.');t.nombre=name.trim().slice(0,150);save();renderAll()});
  $('delete-song').addEventListener('click',deleteSong);
  $('exit-edit').addEventListener('click',()=>confirmLeaveEditV2(returnToRepertoireV2));
- $('play-button').addEventListener('click',startMetro);$('stop-button').addEventListener('click',stopMetro);
+ $('play-button').addEventListener('click',startMetro);$('stop-button').addEventListener('click',pressTransportStop);
  $('jump-measure').addEventListener('click',()=>{
   const t=current();
   if(!t)return;
@@ -1108,7 +1198,7 @@ function initEvents(){
 window.KernnelBridge = Object.freeze({
   selectAccount: async (uid) => {
     if(loadedStorage)save(); stopMetro(); setStudiedSong(null); clearTimeout(delayedSave); loadedStorage=false;
-    KEY='compases-v1:'+uid; D=fresh(); editCheckpoint=null;
+    KEY='compases-v1:'+uid; D=fresh(); editCheckpoint=null; ui.sectionDraft=null;
     ui.rep='all';ui.query='';ui.homeOpenReps=[];
     $('song-search').value='';
     await new Promise(resolve=>safeLoad(resolve));
@@ -1121,6 +1211,7 @@ window.KernnelBridge = Object.freeze({
     if(!loadedStorage)throw Error("Biblioteca aún no disponible");
     const changed=JSON.stringify([D.temas,D.repertorios])!==JSON.stringify([raw.temas,raw.repertorios]);
     const next=normalize(raw);
+    if(!changed){next.temas=D.temas;next.repertorios=D.repertorios;}
     if(changed&&editCheckpoint){
       const incoming=next.temas.find(song=>song.id===editCheckpoint.song.id);
       const canonical=window.KernnelSyncCore.canonical;
