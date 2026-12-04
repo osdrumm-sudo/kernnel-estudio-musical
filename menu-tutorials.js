@@ -11,6 +11,7 @@
  catalog.innerHTML='<h2 id="menu-catalog-title">Tutoriales paso a paso</h2><p>Elige una sección. Una flecha te mostrará sus casillas y botones.</p><div id="menu-tutorial-list" class="menu-tutorial-list"></div><div class="dialog-actions"><button type="button" id="menu-catalog-close">Cerrar</button></div>';
  document.body.append(catalog);
  const hub=document.createElement('button');hub.type='button';hub.id='menu-tutorial-hub';hub.className='menu-tutorial-button';hub.textContent='Tutorial paso a paso';hub.disabled=true;hub.setAttribute('aria-haspopup','dialog');el('onboarding-help').after(hub);
+ const homeTutorial=el('home-tutorial');
  const findCourse=id=>core.courses.find(c=>c.id===id);
  const visible=e=>!!e&&e.getClientRects().length>0;
  function button(text,fn,primary=false){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=primary?'primary':'';b.onclick=fn;return b;}
@@ -45,8 +46,8 @@
   el('menu-tutorial-instruction').textContent=id==='vertical'?'Toca el botón señalado y elige qué parte del menú quieres aprender. Cada sección tiene también su propio tutorial.':'Toca el botón señalado para ver esta sección paso a paso. Podrás volver a usarlo cuando quieras.';
   error('');el('menu-tutorial-actions').replaceChildren(button('Ahora no',close));spot.show(target(),{focus:true});
  }
- function catalogOpen(){
-  stopOthers();returnFocus=hub;const list=el('menu-tutorial-list');list.replaceChildren();
+ function catalogOpen(event){
+  stopOthers();returnFocus=event?.currentTarget||hub;const list=el('menu-tutorial-list');list.replaceChildren();
   const inStudy=ui.view==='study';
   for(const c of core.courses){
    if(inStudy&&!['metronome','practice'].includes(c.id))continue;
@@ -168,11 +169,11 @@
   if((active||intro)&&event.key==='Escape'&&!document.querySelector('dialog[open]')){event.preventDefault();close();}
  });
  for(const c of core.courses)el(c.details)?.addEventListener('toggle',()=>{if(active?.id===c.id&&!el(c.details).open)close();refresh();});
- hub.onclick=catalogOpen;el('menu-catalog-close').onclick=()=>catalog.close();el('menu-tutorial-exit').onclick=close;
+ hub.onclick=catalogOpen;homeTutorial.onclick=catalogOpen;el('menu-catalog-close').onclick=()=>catalog.close();el('menu-tutorial-exit').onclick=close;
  install();
  window.KernnelMenuTutorials=Object.freeze({
-  connect:uid=>{close();profile.connect(uid);hub.disabled=false;refresh();},
-  disconnect:()=>{close();profile.disconnect();hub.disabled=true;},
+  connect:uid=>{close();profile.connect(uid);hub.disabled=homeTutorial.disabled=false;refresh();},
+  disconnect:()=>{close();profile.disconnect();hub.disabled=homeTutorial.disabled=true;},
   action:onAction,refresh,stop:close,start,
   preview:()=>{const uid=profile.uid;confirmLeaveEditV2(()=>{if(profile.uid!==uid)return;stopOthers();setViewV2('home');ui.homeSidebarOpen=true;applyPrefs();install();introduce('vertical',true);});},
   resetHint:()=>{if(profile.uid){profile.data.seen=[];profile.write();}}
