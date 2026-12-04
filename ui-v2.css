@@ -1,4 +1,4 @@
-/* Kernnel 2.0 — vistas, tarjetas y paneles. Se mantiene el tema accesible existente. */
+/* Metriqa 2.0 — vistas, tarjetas y paneles. Se mantiene el tema accesible existente. */
 .view-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-left:auto}
 .view-nav button{min-height:37px;border-radius:10px;background:transparent;border-color:transparent;padding:7px 12px;font-weight:700}
 .view-nav button.is-current{background:var(--soft);border-color:var(--accent);color:var(--accent)}

@@ -4,7 +4,7 @@ const ADMIN='ols.bds@gmail.com', RECEIPT='kernnel-authorized-session-v1';
 const state={auth:null,db:null,sdk:null,user:null,busy:false,allowed:false,bootPromise:null,account:null,epoch:0,unsubscribe:null};
 const info=message=>{byId('cloud-status').textContent=message;byId('access-status').textContent=message;};
 const errors={'auth/popup-blocked':'Permite la ventana de Google e inténtalo de nuevo.','auth/popup-closed-by-user':'Se cerró el ingreso. Puedes intentarlo nuevamente.','auth/unauthorized-domain':'Este dominio aún no está autorizado en Firebase.','auth/operation-not-allowed':'Habilita Google en Firebase Authentication.','permission-denied':'La cuenta no tiene permiso para esta operación.','unavailable':'No se pudo conectar. Revisa tu conexión y vuelve a intentar.'};
-function report(e){console.warn('[Kernnel]',e.code||e.message);info(errors[e.code]||'No se pudo completar la operación. Inténtalo nuevamente.');}
+function report(e){console.warn('[Metriqa]',e.code||e.message);info(errors[e.code]||'No se pudo completar la operación. Inténtalo nuevamente.');}
 function lock(busy){state.busy=busy;['access-google','cloud-upload','cloud-download','cloud-logout'].forEach(id=>byId(id).disabled=busy);}
 function receipt(){try{return JSON.parse(localStorage.getItem(RECEIPT)||'null')}catch{return null}}
 function forget(){try{localStorage.removeItem(RECEIPT)}catch{}}

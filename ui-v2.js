@@ -1,4 +1,4 @@
-/* Kernnel 2.0 — navegación y repertorios. Sin modificaciones del formato de datos. */
+/* Metriqa 2.0 — navegación y repertorios. Sin modificaciones del formato de datos. */
 'use strict';
 const NO_REPERTOIRE_V2='__sin_repertorio__';
 let pendingEditNavigationV2=null;

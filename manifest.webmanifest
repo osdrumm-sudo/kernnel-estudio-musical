@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Kernnel Estudio musical",
-  "short_name": "Kernnel Estudio",
+  "name": "Metriqa Estudio musical",
+  "short_name": "Metriqa Estudio",
   "description": "Partituras, compases, metronomo y repertorios. Realizado por OSS/26.",
   "start_url": "./index.html",
   "scope": "./",

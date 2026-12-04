@@ -1,4 +1,4 @@
-# Kernnel Estudio musical · Metriqa
+# Metriqa
 
 **Realizado por OSS/26.** Aplicación web para estudiar y organizar canciones, repertorios, compases, anotaciones y sesiones con metrónomo.
 
