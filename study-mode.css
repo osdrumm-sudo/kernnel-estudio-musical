@@ -89,3 +89,15 @@ body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padd
  body.app.study .view-nav{display:flex;flex:1;order:0;justify-content:flex-end;gap:4px;margin:0;width:auto}
  body.app.study .view-nav button{flex:none;min-height:44px;font-size:.875rem;padding:6px 9px}
 }
+
+/* La partitura y el transporte ocupan franjas separadas durante la práctica táctil. */
+@media screen and (min-width:600px) and (max-width:1400px) and (any-pointer:coarse){
+ body.app.study.transport-floating{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;margin-block:0;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ body.app.study.transport-floating .shell{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+ body.app.study.transport-floating .top{flex:none}
+ body.app.study.transport-floating .app-credits{display:none}
+ body.app.study.transport-floating .transport{position:fixed;inset:auto auto max(5px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:max-content;max-width:98vw;padding:5px;z-index:65;background:var(--panel);box-shadow:var(--shadow)}
+ body.app.study.transport-floating .transport-row{flex-wrap:nowrap}
+ body.app.study.transport-floating .transport-tempo{flex-basis:auto}
+ body.app.study.transport-floating .beatstrip{display:none}
+}

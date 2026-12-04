@@ -1,3 +1,9 @@
+## 2026-12-03 · Secciones, compases y transporte de estudio
+
+- En Edición → Estructura de la canción, escribe de 1 a 256 compases y pulsa Aplicar. Reducir requiere confirmación y conserva una copia completa en la papelera. Si un fragmento musical ocupa los compases que quieres quitar, mueve o elimina primero ese fragmento.
+- El formulario de secciones conserva el borrador durante las actualizaciones y confirma el guardado local. Incluye pruebas de sincronización con Intro, Verso y Coro.
+- En Estudio para tablet, Reproducir muestra una barra flotante con espacio reservado debajo de la partitura. Detener para el metrónomo y una segunda pulsación vuelve al compás 1 y sale del loop.
+
 ## 2026-12-03 · Tutoriales del menú en revisión privada
 
 - Botón Tutorial paso a paso en las seis secciones del menú y catálogo general.
