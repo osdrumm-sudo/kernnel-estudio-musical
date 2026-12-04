@@ -2,7 +2,7 @@
 
 En la sesión OSS del formulario abre **Administración OSS** y accede con la cuenta Google administradora. Puedes consultar usuarios evaluadores, progreso, fechas, resultados y avances; gestionar los enlaces de confianza y registrar incorporación a pruebas/publicación. Procedimiento y límites: `docs/administracion-oss-2026-12-01.md`.
 
-# Kernnel Estudio musical · Metriqa
+# Metriqa
 
 **Realizado por OSS/26.** Aplicación web para estudiar y organizar canciones, repertorios, compases, anotaciones y sesiones con metrónomo.
 

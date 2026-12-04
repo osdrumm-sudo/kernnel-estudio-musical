@@ -1,5 +1,5 @@
 /**
- * Kernnel 2.0 / Etapa 1. Ejecutar: node --test tests/backup-contract.test.cjs
+ * Metriqa 2.0 / Etapa 1. Ejecutar: node --test tests/backup-contract.test.cjs
  * Usa datos ficticios. No accede a Firebase, navegador, cuentas ni datos reales.
  */
 'use strict';
@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const inline = html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/);
-if (!inline) throw Error('No se encontró el código principal de Kernnel');
+if (!inline) throw Error('No se encontró el código principal de Metriqa');
 const code = inline[1];
 
 function sandbox() {
