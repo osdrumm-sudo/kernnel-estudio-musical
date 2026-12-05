@@ -7,7 +7,7 @@ const vm=require('node:vm');
 const C=require('../sync-core.js');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const helpers=html.slice(html.indexOf('function mk('),html.indexOf('function demoData('));
-const editor=html.slice(html.indexOf('function renderSongEditor('),html.indexOf('function renderMetronome('));
+const editor=html.slice(html.indexOf('function setOriginalBpm('),html.indexOf('function renderMetronome('));
 const bridge=html.slice(html.indexOf('window.KernnelBridge = Object.freeze('),html.indexOf('\n</script>',html.indexOf('window.KernnelBridge = Object.freeze(')));
 const cancel=html.slice(html.indexOf('function cancelSongEdits('),html.indexOf('function renderTitle('));
 const copy=v=>JSON.parse(JSON.stringify(v));
@@ -137,4 +137,10 @@ test('Detener dos veces vuelve al primer compás y prepara la reproducción desd
  vm.runInNewContext(stop,c);c.pressTransportStop();assert.equal(c.clock.visualMeasure,17);
  c.pressTransportStop();assert.equal(c.clock.visualMeasure,1);assert.equal(c.clock.playStart,1);
  assert.equal(c.clock.playEnd,24);assert.equal(c.clock.loop,false);assert.equal(c.clock.tickRange,null);
+});
+
+test('el campo BPM original del editor guarda la velocidad que se usará en Estudio',()=>{
+ const h=harness();h.set('BPM original',86);
+ assert.equal(h.durable.temas[0].estudio.bpm,86);
+ assert.equal(h.durable.temas[0].estudio.practiceBpm,86);
 });
