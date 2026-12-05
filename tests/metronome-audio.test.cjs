@@ -79,3 +79,30 @@ test('la guía recibe el avance solo después de activar realmente la reproducci
   if(available){assert.equal(calls[0][0],'metro-started');assert.equal(calls[0][1].songId,'ficticia');assert.equal(calls[0][1].accountKey,'compases-v1:test-account');}
  }
 });
+
+test('Reproducir usa los BPM de práctica configurados para preparar y emitir el clic real',async()=>{
+ const musicalClock=require('../music-clock.js');
+ for(const bpm of [72,95,143,210]){
+  const h=harness(),settings={bpm:120,practiceBpm:bpm,sound:'click',volume:.55,count:1,meter:'4/4',accents:[1]};
+  const song={id:'ficticia',notas:['',''],estudio:settings};
+  h.context.current=()=>song;h.context.setting=()=>settings;
+  h.context.window.MetriqaMusicalClock=musicalClock;
+  h.clock.paused=false;h.clock.musicalPlan=null;h.clock.loop=true;
+  await h.context.startMetro();
+  const plan=h.clock.musicalPlan;
+  assert.equal(h.clock.playing,true);assert.equal(plan.bpm,bpm);
+  assert.ok(Math.abs(plan.countSeconds-4*60/bpm)<1e-9);
+  const events=plan.eventsBetween(plan.countSeconds,plan.countSeconds+3*60/bpm);
+  assert.ok(events.length>=2);
+  assert.ok(Math.abs(events[1].seconds-events[0].seconds-60/bpm)<1e-9);
+ }
+});
+test('editar el BPM original sincroniza el BPM de práctica de la canción',()=>{
+ const settings={bpm:120,practiceBpm:120},song={id:'ficticia',estudio:settings};let saved=0,stopped=0,rendered=0;
+ const ctx={current:()=>song,setting:()=>settings,bounded:(v,min,max,d)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d,stopMetro:()=>stopped++,save:()=>saved++,renderAll:()=>rendered++};
+ vm.createContext(ctx);
+ vm.runInContext(html.slice(html.indexOf('function setOriginalBpm('),html.indexOf('function renderSongEditor(')),ctx);
+ ctx.setOriginalBpm(86);assert.equal(settings.bpm,86);assert.equal(settings.practiceBpm,86);
+ assert.deepEqual([saved,stopped,rendered],[1,1,1]);
+ settings.practiceBpm=70;ctx.setOriginalBpm(86);assert.equal(settings.practiceBpm,70);
+});

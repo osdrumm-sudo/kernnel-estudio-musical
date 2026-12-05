@@ -132,7 +132,7 @@
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css?v=20261202">
+<link rel="stylesheet" href="./study-mode.css?v=20261205">
 <link rel="stylesheet" href="./onboarding.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
@@ -315,7 +315,7 @@ function toast(message){const e=$('toast');e.textContent=message;e.classList.add
 function current(){return D.temas.find(t=>t.id===D.sel)||null}
 function setting(t){if(!t.estudio||typeof t.estudio!=='object')t.estudio={};const x=t.estudio;
  if(!METERS.includes(x.meter))x.meter='4/4';x.bpm=bounded(x.bpm,30,300,120);
- if(!Number.isFinite(Number(x.practiceBpm))||x.practiceBpm<30||x.practiceBpm>300)x.practiceBpm=x.bpm;
+ const practice=Number(x.practiceBpm);x.practiceBpm=Number.isFinite(practice)&&practice>=30&&practice<=300?practice:x.bpm;
  if(x.zoom!=='auto')x.zoom=Number.isFinite(Number(x.zoom))?bounded(x.zoom,.75,2.5,1):'auto';
  if(!Array.isArray(x.marcadores))x.marcadores=[];if(!Array.isArray(x.sesiones))x.sesiones=[];
  if(!['click','perc','mute'].includes(x.sound))x.sound='click';x.volume=bounded(x.volume,0,1,.55);
@@ -508,12 +508,18 @@ function renderLibrary(){
  });
 }
 function moveRepSong(r,i,offset){let j=i+offset;if(j<0||j>=r.songs.length)return;[r.songs[i],r.songs[j]]=[r.songs[j],r.songs[i]];save();renderLibrary()}
+function setOriginalBpm(value){
+ const t=current();if(!t)return;
+ const x=setting(t),bpm=bounded(value,30,300,x.bpm);
+ if(bpm===x.bpm)return;
+ stopMetro();x.bpm=bpm;x.practiceBpm=bpm;save();renderAll();
+}
 function renderSongEditor(){
  const box=$('song-editor'),t=current();box.replaceChildren();if(ui.study)return;
  if(!t){box.append(info('Crea o selecciona una canción en «Biblioteca y repertorios».'));return}
  const x=setting(t);box.append(title('Estructura de la canción'));
  box.append(label('Métrica',sel(METERS.map(m=>[m,m]),x.meter,v=>{if(t.musica){toast('La edición de métrica de canciones con fragmentos se habilitará en una siguiente entrega.');renderSongEditor();return;}stopMetro();x.meter=v;save();renderAll()})));
- box.append(label('BPM original',number(x.bpm,30,300,v=>{x.bpm=v;save();renderAll()})));
+ box.append(label('BPM original',number(x.bpm,30,300,setOriginalBpm)));
  box.append(mk('div',{class:'notice',text:`Compases actuales: ${t.notas.length}. Las anotaciones se editan directamente debajo de cada compás.`}));
  const count=mk('input',{type:'number',min:1,max:256,step:1,value:t.notas.length});
  const resize=n=>resizeSongMeasures(t,n);
@@ -801,7 +807,6 @@ function markMeasureStudied(measure,number){
  measure.setAttribute('aria-label',`Compás ${number} ejecutado`);
 }
 function renderTransport(){
- document.body.classList.toggle('transport-floating',ui.study&&(clock.playing||clock.paused||!!clock.stopArmed));
  const t=current(),x=t?setting(t):null,enabled=!!t;
  ['prev-measure','jump-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
@@ -899,6 +904,7 @@ function setPracticeBpm(value){
  const t=current();if(!t)return;
  const x=setting(t),newBpm=bounded(value,30,300,x.practiceBpm);
  if(newBpm===x.practiceBpm)return;
+ if(clock.starting){stopMetro();x.practiceBpm=newBpm;save();renderAll();setPlaybackStatus('BPM actualizado · pulsa Reproducir para comenzar');return;}
  const oldBpm=x.practiceBpm,oldPlan=clock.musicalPlan;
  const playing=clock.playing,paused=clock.paused;
  if((playing||paused)&&oldPlan){
@@ -994,7 +1000,9 @@ function displayClockFrame(){
    if(x.scroll&&position.beatIndex===0){
     const elem=document.querySelector(`.measure[data-measure="${measure}"]`);
     if(elem){const r=elem.getBoundingClientRect();
-     if(r.top<95||r.bottom>innerHeight-130)elem.scrollIntoView({behavior:'smooth',block:'center'});
+     const transport=document.querySelector('.transport');
+     const top=ui.study&&transport?Math.max(8,transport.getBoundingClientRect().bottom+8):95;
+     if(r.top<top||r.bottom>innerHeight-16)elem.scrollIntoView({behavior:'smooth',block:'center'});
     }
    }
    if(ui.study&&position.beatIndex===position.pulseCount-1&&!studiedMeasures.has(measure)){

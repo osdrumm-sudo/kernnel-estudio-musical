@@ -1,0 +1,7 @@
+# Controles superiores y tempo · 5 de diciembre de 2026
+
+Autorización: publicar ambos cambios en la aplicación pública. La barra de Estudio se mantiene arriba en reposo, reproducción y pausa en las apariencias clásica y ámbar. Los controles de tacto conservan 44 px y el área de práctica continúa desplazándose. En pantallas horizontales bajas se compacta la barra; los pulsos siguen visibles en la partitura.
+
+Al modificar el BPM original se inicializa también el BPM de práctica al valor nuevo. El usuario puede cambiarlo posteriormente en Estudio o cargar una sesión. Se preservan los BPM ya almacenados para no sobrescribir ajustes deliberados: si una canción antigua conserva 120 BPM por error, usar «Usar BPM original» en los ajustes del metrónomo.
+
+Validación de aceptación: recorrer una canción larga en escritorio, iPad y teléfono, ambas orientaciones y apariencias; iniciar, pausar, detener y reanudar; verificar que la barra permanece visible y no tapa los compases al navegar. Editar BPM a 86, guardar, abrir Estudio, confirmar 86 en pantalla y clic; cambiar a 95, repetir, probar loop y cuenta previa, cambiar de canción y reabrir. Comprobar la actualización PWA sin red. La comprobación en dispositivos físicos queda diferenciada de las pruebas automatizadas.

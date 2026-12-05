@@ -32,9 +32,18 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga el minieditor sin conexión', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-03-secciones-v1/);
+  assert.match(sw, /kernnel-shell-2026-12-05-estudio-tempo-v1/);
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
     assert.ok(html.includes('./' + name), name + ' no está enlazado en la página');
   }
+});
+
+test('el transporte de Estudio permanece arriba en ambas apariencias y no depende de reproducir',()=>{
+ const css=file('study-mode.css');
+ assert.match(css,/body\.app\.study \.transport,body\.app\.study\.mq-amber \.transport\{position:sticky;inset:auto;top:/);
+ assert.match(css,/body\.app\.study \.transport\{order:-1\}/);
+ assert.doesNotMatch(css,/transport-floating/);
+ assert.doesNotMatch(html,/classList\.toggle\('transport-floating'/);
+ assert.match(html,/study-mode\.css\?v=20261205/);
 });
