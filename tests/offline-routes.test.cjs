@@ -39,7 +39,7 @@ test('la instalación incluye recursos vigentes y la activación retira solo cac
  const h=harness();h.stores.set('kernnel-shell-anterior',new Map());h.stores.set('otra-aplicacion',new Map());await h.emit('install');await h.emit('activate');
  assert.equal(h.stores.has('kernnel-shell-anterior'),false);assert.equal(h.stores.has('otra-aplicacion'),true);
  h.setOffline(true);const css=await h.emit('fetch',h.request('/mobile-usability.css','cors'));assert.equal(await css.response.text(),'mobile-usability.css');
- for(const asset of ['/study-mode.css?v=20261205b','/metriqa-amber.js?v=20261202','/metronome-audio.js']){
+ for(const asset of ['/study-mode.css?v=20261205c','/metriqa-amber.js?v=20261202','/metronome-audio.js']){
   const result=await h.emit('fetch',h.request(asset,'cors'));assert.equal(result.response.status,200,asset);
  }
  assert.equal(await (await h.emit('fetch',h.request('/index.html'))).response.text(),'APP');

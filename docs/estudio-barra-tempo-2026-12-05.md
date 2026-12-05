@@ -9,3 +9,7 @@ Validación de aceptación: recorrer una canción larga en escritorio, iPad y te
 ## Opción C aprobada
 
 Al reabrir Estudio se mantiene el último BPM de práctica guardado por canción. El nuevo botón ↺ con el valor original está junto al ajuste de tempo y se deshabilita si ambos valores coinciden. Restaurar usa el mismo motor que los controles +/−, conserva la posición musical y el loop durante reproducción estable, y guarda el tempo resultante. No modifica el original ni otras canciones. Si se edita explícitamente el BPM original en Edición, se conserva el comportamiento de sincronización aprobado en la entrega anterior.
+
+## Edición directa aprobada
+
+El número de BPM abre un diálogo compacto, con el valor actual seleccionado y teclado numérico compatible. Aplicar utiliza setPracticeBpm; Cancelar o Escape no alteran los datos. Valores fuera de 30–300 BPM se rechazan sin modificar el reloj. Se admiten decimales, como en la configuración existente. Si cambia la cuenta o canción mientras el diálogo está abierto, no se aplica a otra canción. Prueba física pendiente: teclado móvil, giro, edición en reproducción y loop.
