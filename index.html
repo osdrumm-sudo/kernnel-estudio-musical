@@ -132,7 +132,7 @@
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css?v=20261205">
+<link rel="stylesheet" href="./study-mode.css?v=20261205b">
 <link rel="stylesheet" href="./onboarding.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
@@ -273,7 +273,7 @@
  </div>
  <div class="transport-tempo" role="group" aria-label="Métrica y tempos">
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
-  <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button></span>
+  <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
@@ -621,7 +621,7 @@ function renderMetronome(){
  const practiceBpmInput=number(x.practiceBpm,30,300,v=>setPracticeBpm(v));practiceBpmInput.id='onboarding-practice-bpm';
  box.append(title('Velocidad y sonido'),label('BPM de práctica',practiceBpmInput));
  const speed=mk('div',{class:'flex'});
- speed.append(button('− 1 BPM',()=>changeBpm(-1)),button('+ 1 BPM',()=>changeBpm(1)),button('Usar BPM original',()=>setPracticeBpm(x.bpm)));box.append(speed);
+ speed.append(button('− 1 BPM',()=>changeBpm(-1)),button('+ 1 BPM',()=>changeBpm(1)),button('Usar BPM original',resetPracticeBpm));box.append(speed);
  box.append(label('Sonido',sel([['click','Clic clásico'],['perc','Percusión'],['mute','Solo visual (silencio)']],x.sound,v=>{x.sound=v;save();renderAll()})));
  const vol=mk('input',{type:'range',min:0,max:100,step:1,value:Math.round(x.volume*100),on:{input:e=>{x.volume=Number(e.target.value)/100;saveSoon()}}});box.append(label('Volumen independiente',vol));
  box.append(label('Compases de preparación',sel([[0,'Sin preparación'],[1,'1 compás'],[2,'2 compases'],[4,'4 compases']],x.count,v=>{x.count=Number(v);save();renderAll()})));
@@ -640,6 +640,7 @@ function renderMetronome(){
  box.append(info('En 6/8, 9/8 y 12/8 el clic se produce en cada corchea. Los acentos son configurables.'));
 }
 function changeBpm(delta){const t=current();if(!t)return;setPracticeBpm(setting(t).practiceBpm+delta)}
+function resetPracticeBpm(){const t=current();if(t)setPracticeBpm(setting(t).bpm)}
 function renderPractice(){
  const box=$('practice-settings'),t=current();box.replaceChildren();if(!t){box.append(info('Selecciona una canción.'));return}const x=setting(t);
  box.append(title('Intervalo y repetición'));
@@ -812,6 +813,10 @@ function renderTransport(){
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
  $('toolbar-bpm').setAttribute('aria-label',`Tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
  $('original-bpm').textContent=`${x?.bpm??'—'} BPM original`;
+ const reset=$('bpm-reset');reset.textContent=x?`↺ ${x.bpm}`:'↺ Original';
+ reset.setAttribute('aria-label',x?`Restablecer BPM original: ${x.bpm}`:'Restablecer BPM original');
+ reset.title=x?`Volver a ${x.bpm} BPM originales`:'Restablecer BPM original';
+ reset.disabled=!x||x.practiceBpm===x.bpm;
  const meter=clock.position?.meter||x?.meter;
  $('toolbar-meter').textContent=meter||'—';
  $('toolbar-meter').setAttribute('aria-label',meter?'Métrica '+meter:'Métrica');
@@ -1170,7 +1175,7 @@ function initEvents(){
   window.KernnelOnboarding?.action('loop-configured',{songId:t.id,accountKey:KEY});
  });
  $('prev-measure').addEventListener('click',()=>stepMeasure(-1));$('next-measure').addEventListener('click',()=>stepMeasure(1));
- $('bpm-minus').addEventListener('click',()=>changeBpm(-1));$('bpm-plus').addEventListener('click',()=>changeBpm(1));
+ $('bpm-minus').addEventListener('click',()=>changeBpm(-1));$('bpm-plus').addEventListener('click',()=>changeBpm(1));$('bpm-reset').addEventListener('click',resetPracticeBpm);
  $('toggle-study').addEventListener('click',toggleStudy);
  $('sidebar-toggle').addEventListener('click',toggleSidebar);
  $('study-settings-button').addEventListener('click',()=>{ui.studyMenu=!ui.studyMenu;applyPrefs();renderTitle()});
