@@ -132,7 +132,7 @@
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css?v=20261205b">
+<link rel="stylesheet" href="./study-mode.css?v=20261205c">
 <link rel="stylesheet" href="./onboarding.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
@@ -273,7 +273,7 @@
  </div>
  <div class="transport-tempo" role="group" aria-label="Métrica y tempos">
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
-  <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><strong class="bpm" id="toolbar-bpm">— BPM actual</strong><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
+  <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog" aria-label="Editar BPM de práctica" title="Pulsa para introducir los BPM de práctica">— BPM actual</button><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
@@ -641,6 +641,29 @@ function renderMetronome(){
 }
 function changeBpm(delta){const t=current();if(!t)return;setPracticeBpm(setting(t).practiceBpm+delta)}
 function resetPracticeBpm(){const t=current();if(t)setPracticeBpm(setting(t).bpm)}
+function bindPracticeTempoDialog(){
+ const dialog=$('bpm-dialog'),input=$('bpm-number'),error=$('bpm-error');
+ let target=null;
+ $('toolbar-bpm').addEventListener('click',()=>{
+  const t=current();if(!t||dialog.open)return;
+  target={account:KEY,song:t.id};input.value=String(setting(t).practiceBpm);
+  error.hidden=true;error.textContent='';
+  dialog.showModal();input.focus();input.select();
+ });
+ input.addEventListener('input',()=>{error.hidden=true;error.textContent=''});
+ $('bpm-cancel').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>{target=null;error.hidden=true;error.textContent=''});
+ $('bpm-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=current();
+  if(!dialog.open||!target||!t||target.account!==KEY||target.song!==t.id){if(dialog.open)dialog.close();return;}
+  const bpm=input.valueAsNumber;
+  if(!Number.isFinite(bpm)||bpm<30||bpm>300){error.textContent='Introduce un BPM entre 30 y 300.';error.hidden=false;input.focus();return;}
+  setPracticeBpm(bpm);
+  if(setting(t).practiceBpm!==bpm){error.textContent='No se pudo aplicar el BPM. Intenta nuevamente.';error.hidden=false;return;}
+  dialog.close();
+ });
+}
 function renderPractice(){
  const box=$('practice-settings'),t=current();box.replaceChildren();if(!t){box.append(info('Selecciona una canción.'));return}const x=setting(t);
  box.append(title('Intervalo y repetición'));
@@ -811,7 +834,8 @@ function renderTransport(){
  const t=current(),x=t?setting(t):null,enabled=!!t;
  ['prev-measure','jump-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
- $('toolbar-bpm').setAttribute('aria-label',`Tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
+ $('toolbar-bpm').setAttribute('aria-label',`Editar tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
+ $('toolbar-bpm').disabled=!enabled;
  $('original-bpm').textContent=`${x?.bpm??'—'} BPM original`;
  const reset=$('bpm-reset');reset.textContent=x?`↺ ${x.bpm}`:'↺ Original';
  reset.setAttribute('aria-label',x?`Restablecer BPM original: ${x.bpm}`:'Restablecer BPM original');
@@ -1175,7 +1199,7 @@ function initEvents(){
   window.KernnelOnboarding?.action('loop-configured',{songId:t.id,accountKey:KEY});
  });
  $('prev-measure').addEventListener('click',()=>stepMeasure(-1));$('next-measure').addEventListener('click',()=>stepMeasure(1));
- $('bpm-minus').addEventListener('click',()=>changeBpm(-1));$('bpm-plus').addEventListener('click',()=>changeBpm(1));$('bpm-reset').addEventListener('click',resetPracticeBpm);
+ $('bpm-minus').addEventListener('click',()=>changeBpm(-1));$('bpm-plus').addEventListener('click',()=>changeBpm(1));$('bpm-reset').addEventListener('click',resetPracticeBpm);bindPracticeTempoDialog();
  $('toggle-study').addEventListener('click',toggleStudy);
  $('sidebar-toggle').addEventListener('click',toggleSidebar);
  $('study-settings-button').addEventListener('click',()=>{ui.studyMenu=!ui.studyMenu;applyPrefs();renderTitle()});
@@ -1252,6 +1276,14 @@ window.KernnelBridge = Object.freeze({
 });
 
 </script>
+<dialog id="bpm-dialog" aria-labelledby="bpm-dialog-title">
+ <form id="bpm-form" method="dialog" novalidate>
+  <h2 id="bpm-dialog-title">BPM de práctica</h2>
+  <label class="field" for="bpm-number">Introduce el tempo (30–300)<input id="bpm-number" type="number" min="30" max="300" step="any" inputmode="decimal" aria-describedby="bpm-error" required autofocus></label>
+  <p id="bpm-error" class="loop-error" role="alert" hidden></p>
+  <div class="dialog-actions"><button id="bpm-cancel" type="button">Cancelar</button><button type="submit" class="primary">Aplicar</button></div>
+ </form>
+</dialog>
 <dialog id="measure-dialog" aria-labelledby="measure-dialog-title">
  <form id="measure-form" method="dialog">
   <h2 id="measure-dialog-title">Ir a compás</h2>

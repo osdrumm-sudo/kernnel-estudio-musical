@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga el minieditor sin conexión', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-05-estudio-tempo-v2/);
+  assert.match(sw, /kernnel-shell-2026-12-05-estudio-tempo-v3/);
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
     assert.ok(html.includes('./' + name), name + ' no está enlazado en la página');
@@ -45,11 +45,17 @@ test('el transporte de Estudio permanece arriba en ambas apariencias y no depend
  assert.match(css,/body\.app\.study \.transport\{order:-1\}/);
  assert.doesNotMatch(css,/transport-floating/);
  assert.doesNotMatch(html,/classList\.toggle\('transport-floating'/);
- assert.match(html,/study-mode\.css\?v=20261205b/);
+ assert.match(html,/study-mode\.css\?v=20261205c/);
 });
 
 test('Estudio ofrece un botón directo y accesible para restaurar el tempo original',()=>{
  assert.match(html,/<button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original"/);
  assert.match(html,/\$\('bpm-reset'\)\.addEventListener\('click',resetPracticeBpm\)/);
  assert.match(html,/reset\.disabled=!x\|\|x\.practiceBpm===x\.bpm/);
+});
+
+test('el número de BPM abre un diálogo accesible de edición directa',()=>{
+ assert.match(html,/<button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog"/);
+ assert.match(html,/<input id="bpm-number" type="number" min="30" max="300" step="any" inputmode="decimal"/);
+ assert.match(html,/bindPracticeTempoDialog\(\);/);
 });

@@ -109,3 +109,9 @@ body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padd
 /* Restaurar tempo original sin abrir ajustes; conserva la altura táctil. */
 body.app.study .tempo-adjustment{flex-wrap:wrap;justify-content:center;max-width:100%;gap:5px}
 body.app.study #bpm-reset{min-width:58px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* El número del tempo es también un control de edición directa. */
+#toolbar-bpm{min-height:44px;min-width:88px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;border-style:dashed}
+body.app.study #toolbar-bpm{min-width:88px;padding-inline:7px}
+#bpm-number{width:100%;min-height:44px;font-size:16px}
+#bpm-dialog{max-width:calc(100vw - 24px)}

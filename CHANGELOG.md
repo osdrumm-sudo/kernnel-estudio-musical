@@ -1,3 +1,7 @@
+## 2026-12-05 · Edición directa del BPM
+
+- Pulsa el número de BPM en el transporte para introducir el tempo de práctica directamente con teclado numérico. Aplicar actualiza el mismo reloj musical y guarda el valor por canción; Cancelar no modifica nada. Rango 30–300 BPM, admite decimales. Conserva los botones +/− y restaurar original.
+
 ## 2026-12-05 · Recuperación del tempo de práctica (opción C)
 
 - Cada canción conserva su último BPM de práctica al volver a Estudio. La barra muestra un botón ↺ con el BPM original; una pulsación restaura ese valor y lo guarda como nuevo tempo de práctica sin modificar el BPM original. El ajuste reutiliza el reloj musical incluso en loop.
