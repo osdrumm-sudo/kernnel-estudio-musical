@@ -1,3 +1,9 @@
+## 2026-12-05 · Controles superiores y tempo de Estudio
+
+- El transporte permanece arriba durante la práctica en móvil, tablet y escritorio, en ambas apariencias; no cambia de posición al reproducir, pausar o detener.
+- Cambiar el BPM original en Edición actualiza también el BPM de práctica. Los ajustes de práctica y las sesiones guardadas conservan su función independiente. No se modifican automáticamente los tempos de canciones existentes.
+- Reproducir toma el BPM de práctica guardado para la cuenta de entrada y el reloj del clic. Se actualiza la caché offline y se incorporan pruebas de regresión.
+
 ## 2026-12-03 · Secciones, compases y transporte de estudio
 
 - En Edición → Estructura de la canción, escribe de 1 a 256 compases y pulsa Aplicar. Reducir requiere confirmación y conserva una copia completa en la papelera. Si un fragmento musical ocupa los compases que quieres quitar, mueve o elimina primero ese fragmento.
