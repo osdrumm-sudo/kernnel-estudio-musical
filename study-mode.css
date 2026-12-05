@@ -105,3 +105,7 @@ body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padd
  body.app.study .beatstrip{display:none}
  body.app.study .work{--study-transport-offset:100px}
 }
+
+/* Restaurar tempo original sin abrir ajustes; conserva la altura táctil. */
+body.app.study .tempo-adjustment{flex-wrap:wrap;justify-content:center;max-width:100%;gap:5px}
+body.app.study #bpm-reset{min-width:58px;white-space:nowrap;font-variant-numeric:tabular-nums}

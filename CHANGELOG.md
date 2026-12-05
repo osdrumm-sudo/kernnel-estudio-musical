@@ -1,3 +1,7 @@
+## 2026-12-05 · Recuperación del tempo de práctica (opción C)
+
+- Cada canción conserva su último BPM de práctica al volver a Estudio. La barra muestra un botón ↺ con el BPM original; una pulsación restaura ese valor y lo guarda como nuevo tempo de práctica sin modificar el BPM original. El ajuste reutiliza el reloj musical incluso en loop.
+
 ## 2026-12-05 · Controles superiores y tempo de Estudio
 
 - El transporte permanece arriba durante la práctica en móvil, tablet y escritorio, en ambas apariencias; no cambia de posición al reproducir, pausar o detener.

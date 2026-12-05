@@ -106,3 +106,16 @@ test('editar el BPM original sincroniza el BPM de práctica de la canción',()=>
  assert.deepEqual([saved,stopped,rendered],[1,1,1]);
  settings.practiceBpm=70;ctx.setOriginalBpm(86);assert.equal(settings.practiceBpm,70);
 });
+
+test('opción C: el BPM de práctica se conserva al abrir y restaurar actualiza el reloj sin alterar el original',async()=>{
+ const musicalClock=require('../music-clock.js'),h=harness();
+ const settings={bpm:140,practiceBpm:95,sound:'click',volume:.55,count:0,meter:'4/4',accents:[1]};
+ const song={id:'ficticia',notas:['',''],estudio:settings};let saved;
+ Object.assign(h.context,{current:()=>song,setting:()=>settings,bounded:(v,min,max,d)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d,save:()=>{saved=JSON.parse(JSON.stringify(settings))},renderAll:()=>{},clearMetronomeTimers:()=>{}});
+ h.context.window.MetriqaMusicalClock=musicalClock;
+ h.clock.paused=false;h.clock.musicalPlan=null;h.clock.loop=true;h.clock.voices=new Set();
+ vm.runInContext(html.slice(html.indexOf('function resetPracticeBpm('),html.indexOf('function renderPractice('))+'\\n'+html.slice(html.indexOf('function setPracticeBpm('),html.indexOf('async function startMetro(')),h.context);
+ await h.context.startMetro();assert.equal(h.clock.musicalPlan.bpm,95);
+ h.context.resetPracticeBpm();assert.equal(settings.bpm,140);assert.equal(saved.practiceBpm,140);assert.equal(h.clock.musicalPlan.bpm,140);assert.equal(h.clock.playing,true);assert.equal(h.clock.musicalPlan.loop,true);
+ const e=h.clock.musicalPlan.eventsBetween(0,1);assert.ok(Math.abs(e[1].seconds-e[0].seconds-60/140)<1e-9);
+});
