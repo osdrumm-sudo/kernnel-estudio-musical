@@ -83,4 +83,4 @@ Aplicación estática en HTML/CSS/JavaScript (incluye Web Audio y Service Worker
 
 ## Vista Full ámbar — propuesta gráfica 4
 
-Estilo grafito cálido y ámbar, reversible mediante **Vista clásica**, con pantalla de Estudio que reutiliza datos reales: estructura del tema, salto entre compases, metrónomo y acentos, notas, imágenes adjuntas y regreso a Edición. La barra de posición expresa **compases**, no reproducción de audio grabado. El sistema de suscripciones y el futuro límite Free (2 repertorios y 4 canciones por repertorio) **no están implementados**.
+Estilo grafito cálido y ámbar, con **Vista clásica** temporalmente oculta y deshabilitada, con pantalla de Estudio que reutiliza datos reales: estructura del tema, salto entre compases, metrónomo y acentos, notas, imágenes adjuntas y regreso a Edición. La barra de posición expresa **compases**, no reproducción de audio grabado. El sistema de suscripciones y el futuro límite Free (2 repertorios y 4 canciones por repertorio) **no están implementados**.
