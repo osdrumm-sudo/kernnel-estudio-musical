@@ -35,7 +35,7 @@ class FakeElement{
   close(){this.open=false;for(const f of this.listeners.close||[])f()}
   scrollIntoView(){}
 }
-function harness(){
+function harness(savedPalette=null, allowClassic=false){
   const ids=['mq-style-toggle','mq-song-name','mq-song-details','mq-song-select','mq-section-name','mq-section-range','mq-meter','mq-section-buttons','mq-measure-strip','mq-attachments','mq-note-list','mq-measure-num','mq-measure-total','mq-beat-number','mq-position-label','mq-seek','mq-pulse-dots','mq-show-score','mq-image-dialog','mq-image-full','mq-image-title','mq-image-close','mq-add-note','mq-open-settings','nav-edit','sidebar','mobile-menu','menu-metronome','study-settings-button','accessibility-dialog'];
   const nodes=Object.fromEntries(ids.map(id=>[id,new FakeElement()]));
   const tabs=['comments','notes'].map(tab=>{const el=new FakeElement('button');el.dataset.tab=tab;return el});
@@ -57,16 +57,17 @@ function harness(){
   const data={temas:[song],sel:'one'};
   const window={};
   const local=new Map(),chosen=[];
+  if(savedPalette)local.set('metriqa-palette-4-2026',savedPalette);
   const context={document,window,localStorage:{getItem:k=>local.get(k)??null,setItem:(k,v)=>local.set(k,v)},requestAnimationFrame:fn=>fn(),
     D:data,ui:state.ui,clock:state.clock,current:()=>data.temas.find(t=>t.id===data.sel),
     setting:t=>t.estudio,beatsPerMeasure:x=>Number(x.meter.split('/')[0]),
     goToMeasure:n=>{state.clock.visualMeasure=n;window.updateStudioAmber?.()},chooseSongV2:(id,view)=>chosen.push({id,view})};
-  vm.runInNewContext(js,context,{filename:'metriqa-amber.js'});
+  vm.runInNewContext(allowClassic?js.replace('const allowClassic=false;','const allowClassic=true;'):js,context,{filename:'metriqa-amber.js'});
   return {nodes,tabs,context,window,state,document,song,local,chosen};
 }
 
-test('vista alternativa conserva acceso a diseño clásico y CSS válido',()=>{
-  assert.match(html,/id="mq-style-toggle"/);
+test('vista ámbar conserva código clásico oculto y CSS válido',()=>{
+  assert.match(html,/id="mq-style-toggle" class="mq-theme-toggle" hidden/);
   assert.match(html,/id="mq-studio"/);
   assert.match(html,/metriqa-amber\.css/);
   assert.match(html,/metriqa-amber\.js/);
@@ -110,15 +111,24 @@ test('permite ampliar los recursos de partitura reales',()=>{
   assert.equal(h.nodes['mq-image-dialog'].open,true);
   assert.equal(h.nodes['mq-image-full'].src,'data:image/png;base64,QUJD');
 });
-test('cambia entre paletas sin mutar canciones',()=>{
-  const h=harness();const songName=h.song.nombre;
+test('vista clásica deshabilitada incluso con preferencia anterior y sin mutar canciones',()=>{
+  const h=harness('classic'),before=JSON.stringify(h.song);
   assert.equal(h.window.MetriqaPalette.enabled(),true);
+  assert.equal(h.document.documentElement.dataset.metriqaPalette,'amber');
   h.nodes['mq-style-toggle'].click();
+  h.window.MetriqaPalette.setEnabled(false);
+  assert.equal(h.window.MetriqaPalette.enabled(),true);
+  assert.equal(h.document.documentElement.dataset.metriqaPalette,'amber');
+  assert.equal(JSON.stringify(h.song),before);
+});
+test('el código clásico permanece recuperable al reactivar la bandera',()=>{
+  const h=harness(null,true),before=JSON.stringify(h.song);
+  h.window.MetriqaPalette.setEnabled(false);
   assert.equal(h.window.MetriqaPalette.enabled(),false);
   assert.equal(h.document.documentElement.dataset.metriqaPalette,'classic');
-  h.nodes['mq-style-toggle'].click();
+  h.window.MetriqaPalette.setEnabled(true);
   assert.equal(h.window.MetriqaPalette.enabled(),true);
-  assert.equal(h.song.nombre,songName);
+  assert.equal(JSON.stringify(h.song),before);
 });
 test('ajustes del metrónomo son alcanzables desde la nueva vista',()=>{
   const h=harness();
