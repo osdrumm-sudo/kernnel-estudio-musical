@@ -1,3 +1,9 @@
+## 2026-12-06 · Navegación principal y herramientas
+
+- Herramientas pasa a la cuarta posición de la navegación principal, conserva el panel existente y su estado accesible. En móviles y tablets se muestran iconos y etiquetas; en anchos mínimos o con controles grandes, la navegación se distribuye en dos columnas. Repertorios conserva su acceso en Edición y Estudio.
+- Vista clásica queda oculta y la interfaz ámbar permanece activa incluso si existía una preferencia clásica guardada. Se conserva el código para reactivación futura. Nueva versión de caché offline; no se modifican los datos de canciones ni el transporte de Estudio.
+- Pendiente de comprobación visual en dispositivos físicos y de verificación del despliegue público.
+
 ## 2026-12-05 · Edición directa del BPM
 
 - Pulsa el número de BPM en el transporte para introducir el tempo de práctica directamente con teclado numérico. Aplicar actualiza el mismo reloj musical y guarda el valor por canción; Cancelar no modifica nada. Rango 30–300 BPM, admite decimales. Conserva los botones +/− y restaurar original.

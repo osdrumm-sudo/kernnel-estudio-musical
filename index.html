@@ -134,6 +134,38 @@
 <link rel="stylesheet" href="./mobile-usability.css">
 <link rel="stylesheet" href="./study-mode.css?v=20261205c">
 <link rel="stylesheet" href="./onboarding.css">
+<style>
+/* Metriqa · navegación principal y herramientas, 2026-12-06. */
+body.app #mq-style-toggle[hidden]{display:none!important}
+body.app .top .brand,body.app .top .brand>div,body.app .top .topright{min-width:0}
+body.app .top .brand h1{overflow-wrap:anywhere}
+body.app .top .view-nav>button{min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.app .top .view-nav>button[hidden]{display:none!important}
+body.app .top .view-nav #sidebar-toggle{width:auto;max-width:100%;min-width:0;padding:7px 10px;text-align:center;font-weight:700;color:var(--ink);background:transparent;border:1px solid transparent}
+body.app .top .view-nav #sidebar-toggle[aria-expanded="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+body.app .top .view-nav #sidebar-toggle svg{width:20px;height:20px;flex:none}
+body.app .top .view-nav .nav-label{min-width:0;max-width:none;overflow-wrap:anywhere}
+@media screen and (max-width:1024px){
+ body.app .top{flex-wrap:wrap;gap:8px}
+ body.app .top .brand{flex:1 1 90px}
+ body.app .top .topright{flex:0 1 auto;width:auto;max-width:55%;margin:0 0 0 auto}
+ body.app .top #profile-button{max-width:100%;min-width:0;overflow-wrap:anywhere}
+ body.app .top .view-nav,body.app:not(.home) .top .view-nav,body.app.study .top .view-nav{flex:1 0 100%;order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:4px;justify-content:stretch}
+ body.app .top .view-nav>button,body.app.study .top .view-nav>button,body.app .top .view-nav #sidebar-toggle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:44px;width:100%;min-width:0;padding:5px 2px;font-size:clamp(10px,3vw,13px);line-height:1.15;text-align:center}
+ body.app .top .view-nav .nav-icon{font-size:18px;line-height:20px}
+ body.app.study .top .view-nav #sidebar-toggle .nav-label{display:block}
+ body.app.study .top .brand{display:none}
+ body.app .top .view-nav #nav-repertoires{grid-column:1/-1;min-height:44px;flex-direction:row}
+}
+@media screen and (max-width:350px){
+ body.app .top .view-nav,body.app:not(.home) .top .view-nav,body.app.study .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:1024px){
+ body.app.big-controls .top .view-nav,body.app.big-controls.study .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.app.big-controls .top .view-nav>button,body.app.big-controls .top .view-nav #sidebar-toggle{font-size:15px;min-height:48px}
+}
+@media print{body.app .top{display:none!important}}
+</style>
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <section id="access-gate" role="region" aria-labelledby="access-title">
@@ -151,7 +183,7 @@
  <span role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></span>
  <span role="img" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3.5 21l1.4-4.5A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9 8c-.8-.5-1.6.4-1.5 1.5.2 2.5 3.5 5.7 6 6 .9.1 1.8-.6 1.8-1.4l-2.2-1.2-.8 1a7.7 7.7 0 0 1-2.7-2.7l.8-.8Z" fill="currentColor" stroke="none"/></svg></span>
 </div></nav>
-<header class="top"><div class="brand"><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>Herramientas e instrucciones</span><span class="sidebar-chevron" aria-hidden="true">⌄</span></button><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Kernnel Estudio musical</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page">⌂ Inicio</button><button id="nav-edit" type="button">✎ Edición</button><button id="nav-study" type="button">▶ Estudio</button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="mq-style-toggle" class="mq-theme-toggle" type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Metriqa</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span></button><button id="nav-edit" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">Edición</span></button><button id="nav-study" type="button"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Estudio</span></button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-label">Herramientas</span></button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="mq-style-toggle" class="mq-theme-toggle" hidden type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
 <main class="shell">
 <aside class="sidebar" id="sidebar" aria-label="Menús de la aplicación">
  <div class="sidebar-head"><strong>Herramientas y ajustes</strong><small>Abre solo lo que necesites</small></div>
@@ -1344,7 +1376,7 @@ window.KernnelBridge = Object.freeze({
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
 <script src="./ui-v2.js"></script>
-<script src="./metriqa-amber.js?v=20261202"></script>
+<script src="./metriqa-amber.js?v=20261206"></script>
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>
 <script src="./music-clock.js"></script>

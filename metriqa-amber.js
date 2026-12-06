@@ -4,7 +4,9 @@
   const $a=id=>document.getElementById(id);
   const key='metriqa-palette-4-2026';
   const state={enabled:true,songId:null,measure:1,tab:'comments',showScore:true,view:null};
-  try{state.enabled=localStorage.getItem(key)!=='classic'}catch(_){}
+  // La vista clásica se conserva en el código, pero no está disponible en producción.
+  const allowClassic=false;
+  if(allowClassic){try{state.enabled=localStorage.getItem(key)!=='classic'}catch(_){}}
   function applyPalette(){
     document.documentElement.dataset.metriqaPalette=state.enabled?'amber':'classic';
     document.body.classList.toggle('mq-amber',state.enabled);
@@ -164,8 +166,8 @@
     });
   }
   function setEnabled(on){
-    state.enabled=on;
-    try{localStorage.setItem(key,on?'amber':'classic')}catch(_){}
+    state.enabled=allowClassic?!!on:true;
+    if(allowClassic){try{localStorage.setItem(key,state.enabled?'amber':'classic')}catch(_){}}
     applyPalette();
     renderStudioAmber();
   }
