@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga el minieditor sin conexión', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-05-estudio-tempo-v3/);
+  assert.match(sw, /kernnel-shell-2026-12-06-nav-herramientas-v1/);
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
     assert.ok(html.includes('./' + name), name + ' no está enlazado en la página');
@@ -58,4 +58,16 @@ test('el número de BPM abre un diálogo accesible de edición directa',()=>{
  assert.match(html,/<button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog"/);
  assert.match(html,/<input id="bpm-number" type="number" min="30" max="300" step="any" inputmode="decimal"/);
  assert.match(html,/bindPracticeTempoDialog\(\);/);
+});
+
+test('Herramientas es la cuarta opción, conserva su controlador y Repertorios',()=>{
+ const nav=html.match(/<nav class="view-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+ const ids=[...nav.matchAll(/<button[^>]*\bid="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['nav-home','nav-edit','nav-study','sidebar-toggle','nav-repertoires']);
+ assert.match(nav,/aria-controls="sidebar" aria-expanded="false"/);
+ assert.match(html,/\$\('sidebar-toggle'\)\.addEventListener\('click',toggleSidebar\)/);
+ assert.match(html,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(html,/\#mq-style-toggle\[hidden\]\{display:none!important\}/);
+ assert.match(html,/id="mq-style-toggle" class="mq-theme-toggle" hidden/);
+ assert.match(html,/metriqa-amber\.js\?v=20261206/);
 });
