@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga el minieditor sin conexión', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-06-nav-herramientas-v1/);
+  assert.match(sw, /kernnel-shell-2026-12-07-inicio-estudios-v1/);
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
     assert.ok(html.includes('./' + name), name + ' no está enlazado en la página');
@@ -70,4 +70,21 @@ test('Herramientas es la cuarta opción, conserva su controlador y Repertorios',
  assert.match(html,/\#mq-style-toggle\[hidden\]\{display:none!important\}/);
  assert.match(html,/id="mq-style-toggle" class="mq-theme-toggle" hidden/);
  assert.match(html,/metriqa-amber\.js\?v=20261206/);
+});
+
+test('herramientas compactas en Edición y novedades al final de Inicio',()=>{
+ assert.match(html,/target=ui\.view==='edit'\?document\.querySelector\('\.transport-row'\)/);
+ assert.match(html,/body\.app\.edit \.transport #sidebar-toggle\{font-size:11px/);
+ assert.ok(html.indexOf('id="home-whats-new"')>html.indexOf('id="home-create"'));
+});
+test('solo cuenta vueltas completas de partitura y evita duplicados',()=>{
+ const fn=html.match(/function countCompleteStudies\([\s\S]*?\n\}/)[0];
+ const count=vm.runInNewContext(fn+'\ncountCompleteStudies');
+ const full={startTick:0,endTick:960,totalTicks:960,loop:false};
+ assert.equal(count(full,{phase:'play',cycle:0},0),0);
+ assert.equal(count(full,{phase:'finished'},0),1);
+ assert.equal(count(full,{phase:'finished'},1),0);
+ assert.equal(count({...full,startTick:480},{phase:'finished'},0),0);
+ assert.equal(count({...full,endTick:480},{phase:'finished'},0),0);
+ assert.equal(count({...full,loop:true},{phase:'play',cycle:3},1),2);
 });

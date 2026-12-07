@@ -195,3 +195,15 @@ test('la guía no recibe una canción cuya creación contextual no se guardó',(
   if(saved){assert.equal(actions[0][0],'song-created');assert.ok(actions[0][1].repIds.includes('r1'));}
  }
 });
+
+test('cada canción muestra datos musicales y estudios completos, con cero para datos anteriores',()=>{
+ const h=harness();
+ const t={id:'t',nombre:'Tema',notas:Array(12).fill(''),estudio:{bpm:108,meter:'6/8',completedStudies:3}};
+ h.D.temas.push(t);h.D.repertorios[0].songs.push(t.id);
+ h.context.renderHomeV2();
+ const labels=all(h.$('home-repertories')).map(x=>x.textContent);
+ assert.ok(labels.includes('108 BPM · 12 compases · 6/8'));
+ assert.ok(labels.includes('Estudios completos: 3'));
+ delete t.estudio.completedStudies;
+ assert.equal(h.context.songStudySummaryV2(t)[1],'Estudios completos: 0');
+});
