@@ -1,3 +1,10 @@
+## 2026-12-07 · Herramientas y resumen de estudio en Inicio
+
+- Herramientas: icono y etiqueta compactos; en Edición el mismo botón pasa al transporte y vuelve a la navegación al salir de Edición.
+- Inicio: con repertorios creados, Crear repertorio queda debajo de las listas y encima de Crear canción; Novedades al final. Sin repertorios se mantiene el formulario de creación arriba.
+- Cada canción muestra BPM original, compases, métrica base y número de reproducciones completas en Estudio. Se cuenta cada vuelta completa de la partitura, no fragmentos ni paradas anticipadas; no hay reconstrucción histórica. Persiste en los datos existentes de la canción y se sincroniza por el mecanismo habitual.
+- Nueva caché PWA y pruebas de regresión. Pendiente de comprobación visual autenticada en dispositivos.
+
 ## 2026-12-06 · Navegación principal y herramientas
 
 - Herramientas pasa a la cuarta posición de la navegación principal, conserva el panel existente y su estado accesible. En móviles y tablets se muestran iconos y etiquetas; en anchos mínimos o con controles grandes, la navegación se distribuye en dos columnas. Repertorios conserva su acceso en Edición y Estudio.

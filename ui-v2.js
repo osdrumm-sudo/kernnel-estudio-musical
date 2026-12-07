@@ -174,9 +174,21 @@ function updateNavigationV2(){
     if(view!=='home')el.disabled=ui.view==='home'?!enabled:!current();
   });
 }
+function songStudySummaryV2(t){
+  const x=t.estudio||{},bpm=Number(x.bpm),meter=x.meter||'4/4';
+  const tempo=Number.isFinite(bpm)&&bpm>=30&&bpm<=300?bpm:120;
+  const count=Number.isSafeInteger(x.completedStudies)&&x.completedStudies>=0?x.completedStudies:0;
+  return [tempo+' BPM · '+t.notas.length+' compases · '+meter,'Estudios completos: '+count];
+}
 function renderHomeV2(){
   const container=$('home-repertories');
   if(!container)return;
+  const create=$('home-create-repertoire');
+  if(container.parentNode&&create.parentNode===container.parentNode){
+    const parent=container.parentNode;
+    if(D.repertorios.length){if(container.nextElementSibling!==create)parent.insertBefore(create,container.nextSibling);}
+    else if(create.nextElementSibling!==container)parent.insertBefore(create,container);
+  }
   container.replaceChildren();
   const unassigned=D.temas.filter(t=>!D.repertorios.some(r=>r.songs.includes(t.id)));
   const groups=[...D.repertorios.map(r=>({id:r.id,nombre:r.nombre,syncConflict:r.syncConflict,songs:r.songs.map(id=>D.temas.find(t=>t.id===id)).filter(Boolean)})),{id:NO_REPERTOIRE_V2,nombre:'Canciones sin repertorio',songs:unassigned}];
@@ -201,6 +213,7 @@ function renderHomeV2(){
         const edit=button('Editar',()=>chooseSongV2(t.id,'edit',g.id),'home-song-edit',{title:'Editar '+t.nombre,'aria-label':'Editar '+t.nombre});
         const remove=button('Eliminar',()=>deleteSongByIdV2(t.id),'home-song-delete',{'aria-label':'Eliminar '+t.nombre,title:'Mover a la papelera (se elimina de todos los repertorios)'});
         row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove);if(t.syncConflict)row.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(t)}));else if(modificationLabelV2(t,'temas'))row.append(mk('small',{class:'modification-date',text:modificationLabelV2(t,'temas')}));
+        for(const text of songStudySummaryV2(t))row.append(mk('small',{class:'modification-date home-song-study-info',text}));
         songs.append(row);
       });
       if(g.id!==NO_REPERTOIRE_V2){

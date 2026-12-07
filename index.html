@@ -164,6 +164,15 @@ body.app .top .view-nav .nav-label{min-width:0;max-width:none;overflow-wrap:anyw
  body.app.big-controls .top .view-nav,body.app.big-controls.study .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.app.big-controls .top .view-nav>button,body.app.big-controls .top .view-nav #sidebar-toggle{font-size:15px;min-height:48px}
 }
+/* Metriqa · herramientas compactas y datos de Inicio, 2026-12-07. */
+body.app .top .view-nav #sidebar-toggle,body.app.edit .transport #sidebar-toggle{font-size:11px;line-height:1.2;gap:4px}
+body.app .top .view-nav #sidebar-toggle svg,body.app.edit .transport #sidebar-toggle svg{width:15px;height:15px;flex:none}
+body.app.edit .transport #sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:5px 8px;white-space:normal}
+body.app.edit .transport #sidebar-toggle[aria-expanded="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+body.app .home-song .modification-date{display:block;flex:1 0 100%;width:100%;min-width:0}
+@media screen and (max-width:1024px){body.app.edit .top .view-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media screen and (max-width:350px){body.app.edit .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (max-width:1024px){body.app.big-controls.edit .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body.app .top{display:none!important}}
 </style>
 </head>
@@ -248,6 +257,9 @@ body.app .top .view-nav .nav-label{min-width:0;max-width:none;overflow-wrap:anyw
 <section class="work" aria-label="Área principal de Kernnel">
  <section id="kernnel-home" class="home-screen" aria-label="Inicio, repertorios y creación de canciones">
   <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div><span class="pill">Kernnel · Inicio</span></div>
+  <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
+   <div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
+  <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
   <details class="home-whats-new" id="home-whats-new">
     <summary><span class="update-icon" aria-hidden="true">✦</span><span class="update-title"><strong>Novedades de la plataforma</strong><small>Nuevos controles de repertorios y práctica</small></span><time class="update-date" datetime="2026-11-23">23 nov 2026</time></summary>
     <div class="update-body">
@@ -264,9 +276,6 @@ body.app .top .view-nav .nav-label{min-width:0;max-width:none;overflow-wrap:anyw
       <a href="https://github.com/osdrumm-sudo/kernnel-estudio-musical/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Historial de actualizaciones</a>
     </div>
   </details>
-  <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
-   <div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
-  <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
  </section>
  <div class="study-exits" aria-label="Salir del modo estudio"><button id="study-to-edit" type="button">✎ Modo edición</button><button id="study-to-repertoire" type="button">▤ Ir al repertorio</button></div>
 
@@ -350,6 +359,7 @@ function setting(t){if(!t.estudio||typeof t.estudio!=='object')t.estudio={};cons
  const practice=Number(x.practiceBpm);x.practiceBpm=Number.isFinite(practice)&&practice>=30&&practice<=300?practice:x.bpm;
  if(x.zoom!=='auto')x.zoom=Number.isFinite(Number(x.zoom))?bounded(x.zoom,.75,2.5,1):'auto';
  if(!Array.isArray(x.marcadores))x.marcadores=[];if(!Array.isArray(x.sesiones))x.sesiones=[];
+ if(!Number.isSafeInteger(x.completedStudies)||x.completedStudies<0)x.completedStudies=0;
  if(!['click','perc','mute'].includes(x.sound))x.sound='click';x.volume=bounded(x.volume,0,1,.55);
  const totalBeats=Number(x.meter.split('/')[0])||4;
  x.accents=Array.isArray(x.accents)?[...new Set(x.accents.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=totalBeats))].sort((a,b)=>a-b):[1];
@@ -435,6 +445,8 @@ function syncSidebarToggle(){
  $('sidebar').classList.toggle('show-mobile',visible);
  $('mobile-menu').setAttribute('aria-expanded',String(visible));
  const btn=$('sidebar-toggle');
+ const nav=$('nav-repertoires'),target=ui.view==='edit'?document.querySelector('.transport-row'):nav.parentNode;
+ if(btn.parentNode!==target){if(ui.view==='edit')target.appendChild(btn);else target.insertBefore(btn,nav);}
  const message=visible?'Ocultar herramientas e instrucciones':'Mostrar herramientas e instrucciones';
  btn.setAttribute('aria-expanded',String(visible));
  btn.setAttribute('aria-label',message);
@@ -1012,7 +1024,7 @@ async function startMetro(){
     loop:range?true:clock.loop,countInMeasures:x.count
    });
   }catch(e){toast('No se puede iniciar el reloj musical: '+e.message);return}
-  clock.pausedElapsed=0;clock.musicalPlan=plan;clock.playSongId=t.id;
+  clock.pausedElapsed=0;clock.musicalPlan=plan;clock.playSongId=t.id;clock.completedStudyCycles=0;
  }
  try{
   const audio=ensureAudio();
@@ -1042,11 +1054,26 @@ function pauseMetro(){
  if(clock.ctx){for(const v of clock.voices){try{v.stop()}catch(e){}}clock.voices.clear()}
  visualUpdate();renderTransport();setPlaybackStatus('En pausa · pulsa Reanudar para continuar');
 }
+function countCompleteStudies(plan,position,alreadyCounted){
+ if(!plan||plan.startTick!==0||plan.endTick!==plan.totalTicks)return 0;
+ const cycles=plan.loop?(position.phase==='play'?position.cycle:0):(position.phase==='finished'?1:0);
+ return Math.max(0,cycles-alreadyCounted);
+}
+function recordCompleteStudyPlayback(position){
+ if(!ui.study||!loadedStorage)return;
+ const t=current(),count=countCompleteStudies(clock.musicalPlan,position,clock.completedStudyCycles||0);
+ if(!count)return;
+ const x=setting(t);
+ x.completedStudies=Math.min(Number.MAX_SAFE_INTEGER,x.completedStudies+count);
+ clock.completedStudyCycles=(clock.completedStudyCycles||0)+count;
+ save();
+}
 function displayClockFrame(){
  if(!clock.playing||!clock.musicalPlan)return;
  if(!current()||current().id!==clock.playSongId){stopMetro();return}
  const elapsed=Math.max(0,metronomeTime()-clock.audioAnchor);
  const position=clock.musicalPlan.positionAt(elapsed);
+ recordCompleteStudyPlayback(position);
  if(position.phase==='finished'){stopMetro();setPlaybackStatus('Reproducción finalizada');return}
  const measure=position.phase==='play'?position.measureIndex+1:null;
  const changed=clock.visualMeasure!==measure||clock.visualBeat!==position.beatIndex||clock.phase!==position.phase;
