@@ -127,9 +127,17 @@
 </style>
 <link rel="stylesheet" href="./ui-v2.css">
 <link rel="stylesheet" href="./design-theme.css">
-<link rel="stylesheet" href="./music-editor.css">
+<script src="./device-capabilities.js"></script>
+<script>
+document.documentElement.dataset.metriqaPhone=String(window.MetriqaDevice?.phone!==false);
+if(window.MetriqaDevice && !window.MetriqaDevice.phone){
+  document.write('<link rel="stylesheet" href="./music-editor.css">');
+}
+</script>
 <style>
-#metriqa-player-host[hidden]{display:none!important}#metriqa-player-host{position:fixed;left:0;right:0;bottom:0;z-index:70;background:transparent;color:#e8e5dd;border:0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}#metriqa-player-host>div:first-child{display:none}#metriqa-player-host button{min-height:30px;padding:3px 10px}body.metriqa-player-active{padding-bottom:var(--metriqa-player-height,150px)!important}body.auth-locked #metriqa-player-host{display:none!important}
+#metriqa-player-host[hidden]{display:none!important}
+html[data-metriqa-phone="true"] #metriqa-player-host,html[data-metriqa-phone="true"] #metriqa-mini-editor{display:none!important}
+html[data-metriqa-phone="true"] body.metriqa-player-active{padding-bottom:0!important}#metriqa-player-host{position:fixed;left:0;right:0;bottom:0;z-index:70;background:transparent;color:#e8e5dd;border:0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}#metriqa-player-host>div:first-child{display:none}#metriqa-player-host button{min-height:30px;padding:3px 10px}body.metriqa-player-active{padding-bottom:var(--metriqa-player-height,150px)!important}body.auth-locked #metriqa-player-host{display:none!important}
 </style>
 <link rel="stylesheet" href="./design-layout.css">
 <link rel="stylesheet" href="./access.css">
@@ -1410,9 +1418,17 @@ window.KernnelBridge = Object.freeze({
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>
 <script src="./music-clock.js"></script>
-<script src="./music-editor.js"></script>
+<script>
+if(window.MetriqaDevice && !window.MetriqaDevice.phone){
+  document.write('<script src="./music-editor.js"><\/script>');
+}
+</script>
 <section id="metriqa-player-host" hidden aria-label="Metriqa Player Full"><div><span>METRIQA PLAYER · FULL · PRUEBA</span><button type="button" id="metriqa-player-expand" aria-expanded="false" aria-controls="metriqa-player-slot">⌃ Audio y marcadores</button></div><div id="metriqa-player-slot"></div></section>
-<script src="./metriqa-player-bridge.js"></script>
+<script>
+if(window.MetriqaDevice && !window.MetriqaDevice.phone){
+  document.write('<script src="./metriqa-player-bridge.js"><\/script>');
+}
+</script>
 <script>
 initEvents();manageWake();window.MetriqaMusic?.init?.();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',updateThemeColor);

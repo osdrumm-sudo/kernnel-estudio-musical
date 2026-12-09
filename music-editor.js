@@ -2,6 +2,7 @@
    Mantiene intacta la notación antigua; sólo crea datos v2 por acción explícita. */
 (function (root) {
   'use strict';
+  if(root.MetriqaDevice?.phone)return;
   const C = root.MetriqaMusicCore || (typeof require === 'function' ? require('./music-core.js') : null);
   if (!C) throw Error('No se cargó el modelo musical de Metriqa.');
   // Mapa fijo de esta entrega. step cuenta espacios de media línea desde la superior.
