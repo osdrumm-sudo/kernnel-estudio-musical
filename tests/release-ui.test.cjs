@@ -30,12 +30,12 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
   assert.match(design, /:root\[data-contrast="true"\] \.menu-unit \.accordion/);
 });
 
-test('la PWA versiona su caché y precarga el minieditor sin conexión', () => {
+test('la PWA versiona su caché y precarga el minieditor y Player sin conexión', () => {
   const sw = file('sw.js');
   assert.match(sw, /kernnel-shell-2026-12-09-player-v02/);
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css','metriqa-player-bridge.js','metriqa-player-v02.html']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
-    assert.ok(html.includes('./' + name), name + ' no está enlazado en la página');
+    assert.ok((name==='metriqa-player-v02.html'?file('metriqa-player-bridge.js'):html).includes('./' + name), name + ' no está enlazado en la aplicación');
   }
 });
 
