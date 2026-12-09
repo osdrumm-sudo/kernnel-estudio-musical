@@ -1,6 +1,7 @@
 /* Player Full V0.4: prueba administrativa en la aplicación publicada.
    El audio y sus ajustes se guardan solo en IndexedDB, por cuenta y canción. */
 (function(){
+ if(window.MetriqaDevice?.phone)return;
  let allowedAccount=null,frame=null,binding=null,opened=false,expanded=false,barHeight=54,lastView=null,epoch=0,closing=Promise.resolve(),pending=false;
  const host=()=>document.getElementById('metriqa-player-host');
  const slot=()=>document.getElementById('metriqa-player-slot');
