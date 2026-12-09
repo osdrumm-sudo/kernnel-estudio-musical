@@ -5,7 +5,7 @@
     const ua=String(nav.userAgent||'');
     if(/iPhone|iPod|Windows Phone|BlackBerry|BB10/i.test(ua))return true;
     if(/iPad|Tablet|PlayBook|Kindle|Silk/i.test(ua))return false;
-    if(/Android/i.test(ua))return /Mobile/i.test(ua)||nav.userAgentData?.mobile===true;
+    if(/Android/i.test(ua)&&(/Mobile/i.test(ua)||nav.userAgentData?.mobile===true))return true;
     if(nav.userAgentData?.mobile===true||/Mobi/i.test(ua))return true;
     // Safari/Chrome en modo escritorio: usa la dimensión física corta, nunca el viewport.
     const w=Number(screen.width),h=Number(screen.height);
