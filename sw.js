@@ -1,6 +1,9 @@
 /* Kernnel Estudio musical · recursos para uso sin conexión · OSS/26 */
-const CACHE_NAME = 'kernnel-shell-2026-12-09-player-v04';
-const SHELL = ['./menu-tutorials-core.js', './menu-tutorials.js', './onboarding-spotlight.js', './onboarding.css', './onboarding-core.js', './onboarding-store.js', './onboarding-ui.js', './', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js?v=20261206', './metronome-audio.js', './music-core.js', './music-clock.js', './music-editor.js', './metriqa-player-bridge.js', './metriqa-player-v02.html', './music-editor.css', './metriqa-amber.css', './mobile-usability.css', './study-mode.css?v=20261205c', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './manifest.webmanifest', './cloud.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+importScripts('./device-capabilities.js');
+const CACHE_NAME = 'kernnel-shell-2026-12-09-phone-modules-v01';
+const SHELL = ['./menu-tutorials-core.js', './menu-tutorials.js', './onboarding-spotlight.js', './onboarding.css', './onboarding-core.js', './onboarding-store.js', './onboarding-ui.js', './', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js?v=20261206', './metronome-audio.js', './music-core.js', './music-clock.js', './device-capabilities.js', './metriqa-amber.css', './mobile-usability.css', './study-mode.css?v=20261205c', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './manifest.webmanifest', './cloud.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const ADVANCED = ['./music-editor.js', './metriqa-player-bridge.js', './metriqa-player-v02.html', './music-editor.css'];
+if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED);
 const SCOPE = new URL(self.registration.scope);
 const APP_DOCUMENT = new URL('./index.html', SCOPE).href;
 const APP_ENTRIES = new Set([SCOPE.pathname, new URL(APP_DOCUMENT).pathname]);
