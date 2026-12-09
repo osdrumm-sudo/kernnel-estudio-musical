@@ -13,6 +13,7 @@ function originForSongV2(songId){
   return chosen?.id||songRepertoiresV2(songId)[0]?.id||NO_REPERTOIRE_V2;
 }
 function setViewV2(view){
+  if(ui.view==='edit'&&view==='study'&&window.MetriqaSketch?.hasDraft?.()&&!window.MetriqaSketch.flush()){toast('Guarda primero el borrador de Sketch.');return}
   if(view!=='home'&&!current()){toast('Selecciona una canción para continuar.');return}
   stopMetro();
   if(ui.study && view!=='study' && clock.tickRange){clock.tickRange=null;initSelection();}
@@ -71,6 +72,7 @@ function completeEditNavigationV2(){
   action?.();
 }
 function discardAndLeaveEditV2(){
+  window.MetriqaSketch?.reset?.();
   const t=current(),checkpoint=editCheckpoint;
   if(!t||!checkpoint||t.id!==checkpoint.song.id){completeEditNavigationV2();return}
   stopMetro();
