@@ -1,0 +1,3 @@
+# Metriqa Sketch Full · 2026-12-09
+
+V0.2 aprobada por el propietario. Rama exclusiva Full, basada en main 0046e1c; no fusionar en la versión pública sin separar comercialmente Free y Full. El minieditor anterior permanece en el repositorio y sus datos no se migran ni eliminan. Sketch usa `tema.sketches` y el guardado existente; no interpreta notación. Anticipación por compás y vista de solo lectura en Estudio. Límite provisional 100 sketches por canción, 64 compases por sketch y 500000 caracteres agregados. Pendientes: CI, navegador real, Firebase, iPad/iPhone, estrategia de remapeo al borrar compases y despliegue Full separado. No se cambian reglas Firebase.
