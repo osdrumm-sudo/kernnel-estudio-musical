@@ -900,7 +900,7 @@ function renderTransport(){
  const el=$('beat-dots');el.replaceChildren();if(!x)return;
  const count=clock.position?.pulseCount||beatsPerMeasure(x);
  for(let i=0;i<count;i++)el.append(mk('span',{class:'beatdot'+(x.accents.includes(i+1)?' accent':'')+(clock.visualBeat===i?' active':''),title:`Pulso ${i+1}`}));
- window.updateStudioAmber?.();window.MetriqaSketch?.render?.();
+ window.updateStudioAmber?.();
 }
 function visualUpdate(){
  const t=current();if(!t){studyComments.reset();return}
@@ -914,6 +914,7 @@ function visualUpdate(){
  if(dots.children.length!==count)renderTransport();
  [...dots.children].forEach((d,i)=>d.classList.toggle('active',i===clock.visualBeat));
  window.updateStudioAmber?.();
+ window.MetriqaSketch?.render?.();
 }
 function setPlaybackStatus(text){$('playback-status').textContent=text}
 function pressTransportStop(){
