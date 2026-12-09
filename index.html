@@ -482,6 +482,7 @@ function renderEditActions(t=current()){
 function saveSongEdits(onComplete){
  const checkpoint=editCheckpoint,t=current();
  if(!checkpoint||checkpoint.saving||t?.id!==checkpoint.song.id)return;
+ if(window.MetriqaSketch&&!window.MetriqaSketch.flush()){toast('No se pudo guardar Sketch. Revisa su rango.');onComplete?.(false);return;}
  const song=clone(t),savedDeletions=[...checkpoint.deletedMeasures],accountKey=KEY;
  checkpoint.saving=true;
  renderEditActions(t);
@@ -501,6 +502,7 @@ function saveSongEdits(onComplete){
 function cancelSongEdits(){
  const checkpoint=editCheckpoint,t=current();
  if(!checkpoint||checkpoint.saving||t?.id!==checkpoint.song.id)return;
+ window.MetriqaSketch?.reset?.();
  stopMetro();
  D.temas[D.temas.indexOf(t)]=clone(checkpoint.song);
  D.papelera=D.papelera.filter(item=>!checkpoint.deletedMeasures.has(item.id));
@@ -633,6 +635,8 @@ function resizeSongMeasures(song,total){
  if(!Number.isInteger(total)||total<1||total>256)return toast('Elige entre 1 y 256 compases.');
  const before=song.notas.length;
  if(total===before)return;
+ if(window.MetriqaSketch?.hasDraft?.())return toast('Guarda primero el borrador de Sketch.');
+ if(total<before&&(song.sketches||[]).some(d=>d.start+d.count-1>total))return toast('Ajusta los Sketches que quedarían fuera antes de reducir los compases.');
  const next=clone(song), settings=setting(next), removed=[];
  next.notas=Array.from({length:total},(_,i)=>song.notas[i]??'');
  for(const key of ['nombres','tiempos'])if(Array.isArray(next[key]))next[key]=next[key].slice(0,total);
@@ -1101,7 +1105,6 @@ function displayClockFrame(){
   }
   visualUpdate();
  }
- window.MetriqaSketch?.update?.();
  clock.raf=requestAnimationFrame(displayClockFrame);
 }
 function scheduleTick(){
