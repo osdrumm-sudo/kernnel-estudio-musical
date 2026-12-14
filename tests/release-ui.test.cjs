@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-14-admin-annotations-v01/);
+  assert.match(sw, /kernnel-shell-2026-12-14-admin-song-info-v02/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css','metriqa-player-bridge.js','metriqa-player-v02.html']) {
@@ -89,4 +89,21 @@ test('solo cuenta vueltas completas de partitura y evita duplicados',()=>{
  assert.equal(count({...full,startTick:480},{phase:'finished'},0),0);
  assert.equal(count({...full,endTick:480},{phase:'finished'},0),0);
  assert.equal(count({...full,loop:true},{phase:'play',cycle:3},1),2);
+});
+
+test('información de canción: fecha de la revisión visible y no de una revisión local antigua',async()=>{
+ const src=file('ui-v2.js');
+ assert.match(src,/button\('ⓘ',\(\)=>openSongInfoV2\(t.id\)/);
+ assert.match(src,/dialog.showModal\(\)/);
+ assert.match(src,/Fecha no disponible/);
+ assert.doesNotThrow(()=>new vm.Script(src));
+ const fn=src.slice(src.indexOf('async function songModificationDateV2('),src.indexOf('function openSongInfoV2('));
+ const date=vm.runInNewContext(fn+'\nsongModificationDateV2');
+ const song={id:'a/b'},key='temas~a%2Fb',base={hash:'saved',modifiedAt:2000};
+ assert.equal(await date(song,{base:{[key]:base},times:{[key]:9000}},async()=> 'saved'),2000);
+ assert.equal(await date(song,{base:{[key]:base},times:{[key]:3000}},async()=> 'edited'),3000);
+ assert.equal(await date(song,{base:{[key]:base}},async()=> 'edited'),null);
+ assert.equal(await date(song,{times:{[key]:4000}},async()=> 'edited'),4000);
+ assert.equal(await date(song,{},async()=> 'edited'),null);
+ assert.equal(await date(song,{times:{[key]:-1}},async()=> 'edited'),null);
 });
