@@ -164,3 +164,10 @@ body.app.home.big-controls .home-song :is(.home-song-edit,.home-song-delete,.hom
 @media(pointer:coarse){body.app.home .home-song :is(.home-song-edit,.home-song-delete,.home-song-conflict){min-height:44px;padding:4px 7px}}
 @media(min-width:1000px){body.app.home.sidebar-collapsed .home-song-name{flex:1 1 45%;width:auto}}
 .conflict-version-details p{overflow-wrap:anywhere;margin:5px 0}
+
+/* Información bajo demanda: mismo tamaño táctil que el resto de acciones. */
+body.app.home .home-song .home-song-info{min-width:30px;font-size:16px;padding:4px 6px;line-height:1}
+body.app.home.big-controls .home-song .home-song-info{min-width:48px;font-size:20px}
+@media(pointer:coarse){body.app.home .home-song .home-song-info{min-width:44px}}
+.song-info-dialog{width:min(320px,calc(100% - 32px));padding:18px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.song-info-dialog h2{font-size:16px;margin:0 0 10px}.song-info-dialog p{margin:0 0 14px;font-variant-numeric:tabular-nums}
