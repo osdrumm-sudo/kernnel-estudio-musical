@@ -6,3 +6,8 @@ Decisiones aprobadas: C/B/C/A. No publicar en main sin validar.
 - Anotaciones automáticas en zona reservada de la barra de estudio: comentarios de compás y pulso, imágenes adjuntas; compás actual y siguiente, cierre al pasar el compás anotado; muestra ambos si son consecutivos. Respeta loop, sin anticipar fuera de rango. Consulta manual conserva ventana original.
 - PWA: nueva versión de caché. Se mantienen exclusiones de Player y Minieditor en celular.
 Pruebas: ejecutar node --test tests/*.test.cjs; verificar en PC/iPad tamaño y orientación, tutorial completo (incluidos diálogos), notas consecutivas, imagen+texto, loop, salto, parada, y conflicto con dos equipos reales. No se modifican reglas de Firebase.
+
+
+### Información de canción bajo demanda (14 de diciembre de 2026)
+- Icono ⓘ en cada canción de Inicio: abre un diálogo sin navegar, con fecha y hora de última modificación de la revisión visible o aviso de fecha no disponible. La fecha no vuelve a ocupar una fila permanente.
+- Se distingue la revisión sincronizada de cambios locales pendientes mediante el hash existente; no se altera el mecanismo de sincronización ni el formato de datos. Caché PWA actualizada. Validación física en PC/iPad y despliegue pendientes.
