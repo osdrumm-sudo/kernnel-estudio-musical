@@ -5,6 +5,34 @@ let pendingEditNavigationV2=null;
 
 function conflictLabelV2(item){const c=item.syncConflict;return c?'Duplicada por conflicto · Última modificación: '+new Date(c.localModifiedAt).toLocaleString('es-CL')+' · Otra versión: '+new Date(c.remoteModifiedAt).toLocaleString('es-CL'):'';}
 function modificationLabelV2(item,kind){const at=D._sync?.times?.[kind+'~'+encodeURIComponent(item.id)]||D._sync?.base?.[kind+'~'+encodeURIComponent(item.id)]?.modifiedAt;return at?'Última modificación: '+new Date(at).toLocaleString('es-CL'):'';}
+// Fecha de la revisión visible, no de la última consulta ni de otra canción.
+async function songModificationDateV2(song,sync,hash){
+  const key='temas~'+encodeURIComponent(song.id);
+  const base=sync?.base?.[key], local=sync?.times?.[key];
+  const valid=at=>typeof at==='number'&&Number.isFinite(at)&&at>0&&Number.isFinite(new Date(at).getTime());
+  if(base?.hash){
+    try{
+      if(await hash(song)===base.hash)return valid(base.modifiedAt)?base.modifiedAt:null;
+      return valid(local)?local:null;
+    }catch{return null;}
+  }
+  return valid(local)?local:valid(base?.modifiedAt)?base.modifiedAt:null;
+}
+function openSongInfoV2(id){
+  const song=D.temas.find(t=>t.id===id);
+  if(!song)return;
+  const dialog=mk('dialog',{class:'song-info-dialog','aria-label':'Información de '+song.nombre});
+  const title=mk('h2',{text:'Última modificación'});
+  const value=mk('p',{text:'Consultando…',role:'status'});
+  const actions=mk('div',{class:'dialog-actions'},[button('Cerrar',()=>dialog.close(),'primary')]);
+  dialog.append(title,value,actions);
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.showModal();
+  songModificationDateV2(song,D._sync,v=>window.KernnelSyncCore.hash(v)).then(at=>{
+    value.textContent=at===null?'Fecha no disponible':new Date(at).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'});
+  });
+}
 function songRepertoiresV2(songId){
   return D.repertorios.filter(r=>r.songs.includes(songId));
 }
@@ -234,7 +262,8 @@ function renderHomeV2(){
         const study=button('Estudiar',()=>chooseSongV2(t.id,'study',g.id),'home-song-edit',{'aria-label':'Estudiar '+t.nombre});
         const edit=button('Editar',()=>chooseSongV2(t.id,'edit',g.id),'home-song-edit',{title:'Editar '+t.nombre,'aria-label':'Editar '+t.nombre});
         const remove=button('Eliminar',()=>deleteSongByIdV2(t.id),'home-song-delete',{'aria-label':'Eliminar '+t.nombre,title:'Mover a la papelera (se elimina de todos los repertorios)'});
-        row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove);
+        const songInfo=button('ⓘ',()=>openSongInfoV2(t.id),'home-song-edit home-song-info',{'aria-label':'Última modificación de '+t.nombre,'aria-haspopup':'dialog',title:'Última modificación'});
+        row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove,songInfo);
         if(t.syncConflict){
           row.append(mk('small',{class:'conflict-notice',text:'Duplicada por conflicto'}));
           row.append(button('Resolver versiones',()=>openSongConflictV2(t.id),'home-song-conflict',{'aria-label':'Resolver conflicto de '+t.nombre}));
