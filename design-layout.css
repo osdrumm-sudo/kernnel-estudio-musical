@@ -152,3 +152,15 @@ body.app .home-song{min-width:0}
 body.app .home-song-name{flex:1 1 100%;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;padding:8px 0}
 
 @media(min-width:761px) and (max-width:1150px){.app.home:not(.sidebar-collapsed) .home-repertories{grid-template-columns:1fr}}
+
+/* 2026-12-14 · Tarjetas compactas, sin fecha de modificación en canciones. */
+body.app.home .home-rep-songs{padding:5px 12px}
+body.app.home .home-song{min-height:0;padding:5px 0;gap:3px 5px;align-items:center}
+body.app.home .home-song-name{padding:2px 0;font-size:13px;line-height:1.3}
+body.app.home .home-song :is(.home-song-edit,.home-song-delete,.home-song-conflict){flex:0 0 auto;min-height:30px;font-size:11px;line-height:1.2;padding:4px 8px;border-radius:7px;box-shadow:none}
+body.app.home .home-song-study-info{font-size:11px;line-height:1.25;margin:0;padding:0}
+body.app.home .home-song .conflict-notice{font-size:11px}
+body.app.home.big-controls .home-song :is(.home-song-edit,.home-song-delete,.home-song-conflict){min-height:48px;font-size:14px}
+@media(pointer:coarse){body.app.home .home-song :is(.home-song-edit,.home-song-delete,.home-song-conflict){min-height:44px;padding:4px 7px}}
+@media(min-width:1000px){body.app.home.sidebar-collapsed .home-song-name{flex:1 1 45%;width:auto}}
+.conflict-version-details p{overflow-wrap:anywhere;margin:5px 0}

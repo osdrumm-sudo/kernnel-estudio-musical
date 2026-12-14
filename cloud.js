@@ -168,7 +168,7 @@ function syncStatus(status,error){
  const messages={pending:'Cambios pendientes de guardar en la nube',saving:'Guardando y comprobando cambios…',saved:'✓ Guardado en la nube','offline-clean':'Sin conexión · sin cambios pendientes',offline:'Sin conexión · cambios pendientes en este equipo',error:'No se pudo sincronizar. Los cambios siguen en este equipo.'};
  const message=error?.code==='permission-denied'?'Falta habilitar las reglas de sincronización en Firebase. Tus cambios siguen en este equipo.':messages[status];
  byId('sync-indicator').textContent=message;byId('cloud-remote').textContent=message;
- if(error?.conflicts){byId('sync-conflicts').hidden=false;byId('sync-conflicts').textContent='Se detectaron cambios simultáneos. Se conservaron las versiones con contenido; busca «Duplicada por conflicto» y revisa sus fechas.';}
+ if(error?.conflicts){byId('sync-conflicts').hidden=false;byId('sync-conflicts').textContent='Se detectaron cambios simultáneos. Se conservaron las versiones con contenido; busca «Duplicada por conflicto» y pulsa Resolver versiones.';}
  if(status==='error')console.warn('[Sincronización]',error);
 }
 function startSync(){
@@ -179,6 +179,10 @@ function startSync(){
  syncEngine.flush();
  if(state.sdk)syncWatch=state.sdk.onSnapshot(store.collection(),snap=>{if(!snap.metadata.fromCache&&valid())syncEngine?.schedule(1500);},e=>syncStatus('error',e));
 }
+window.KernnelResolveSongConflict=async(id,choice,expected)=>{
+ const engine=syncEngine;if(!state.allowed||!engine||!navigator.onLine)throw Error('Conéctate e inicia sesión para resolver el conflicto.');
+ return engine.resolveSongConflict(id,choice,expected);
+};
 window.addEventListener('kernnel-change',()=>{if(syncEngine)syncEngine.changed();else if(state.allowed)syncStatus('offline');});
 window.addEventListener('beforeunload',event=>{window.KernnelBridge.flushLocal?.();if(syncEngine?.pending){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',()=>window.KernnelBridge.flushLocal?.());

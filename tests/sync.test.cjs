@@ -15,3 +15,30 @@ test('account change during remote read never applies old account data',async()=
 test('legacy backup merges with local songs without replacing local content',async()=>{const s=server();s.legacy=async()=>library([song('s','Remota')]);const a=device(s,library([song('s','Local')]));await a.engine.flush();assert.equal(a.data.temas.length,2);assert.ok(a.data.temas.some(t=>t.nombre==='Local'));assert.ok(a.data.temas.some(t=>t.nombre.includes('Remota')));});
 test('offline unchanged device has no pending changes; edits do',async()=>{const s=server(),a=device(s,library([song()]));await a.engine.flush();a.engine.online=()=>false;await a.engine.flush();assert.equal(a.engine.pending,false);a.edit(d=>d.temas[0].nombre='Cambio offline');await a.engine.flush();assert.equal(a.engine.pending,true);});
 test('repertoire conflict keeps both memberships',async()=>{const s=server(),a=device(s,library([song(),song('s2')],[{id:'r',nombre:'R',songs:['s']}]));await a.engine.flush();const b=device(s);await b.engine.flush();a.edit(d=>d.repertorios[0].nombre='Ensayo PC');b.edit(d=>d.repertorios[0].songs.push('s2'));await a.engine.flush();await b.engine.flush();assert.equal(b.data.repertorios.length,2);assert.ok(b.data.repertorios.some(r=>r.songs.length===2));});
+
+test('same remote content under a new revision is not a real conflict',()=>{
+ const base={version:'1',hash:'a'},remote={version:'2',hash:'a'};
+ assert.equal(C.action({hash:'b'},base,remote),'push');
+ assert.equal(C.action({hash:'b'},null,{version:'2',hash:null}),'conflict');
+});
+test('resolve copy as original preserves identity, memberships and old revision',async()=>{
+ const s=server(),a=device(s,library([song()],[{id:'r',nombre:'R',songs:['s']}]));
+ await a.engine.flush();const b=device(s);await b.engine.flush();
+ a.edit(d=>d.temas[0].notas[0]='PC');b.edit(d=>d.temas[0].notas[0]='iPad');
+ await a.engine.flush();await b.engine.flush();
+ const dup=b.data.temas.find(t=>t.id!=='s'),pair=C.songConflictPair(b.data,dup.id);
+ const old=s.heads['temas~s'].version,oldCopy=s.heads[C.key('temas',dup.id)].version;
+ await b.engine.resolveSongConflict(dup.id,'duplicate',C.canonical([pair.original,pair.duplicate]));
+ assert.equal(b.data.temas.length,1);assert.equal(b.data.temas[0].id,'s');assert.equal(b.data.temas[0].notas[0],'iPad');
+ assert.equal(b.data.temas[0].nombre,'Canción');assert.deepEqual(b.data.repertorios[0].songs,['s']);
+ assert.equal(s.values[old].notas[0],'PC');assert.equal(s.values[oldCopy].notas[0],'iPad');
+ await a.engine.flush();assert.equal(a.data.temas.length,1);assert.equal(a.data.temas[0].notas[0],'iPad');
+});
+test('stale conflict choice does not archive another revision',async()=>{
+ const s=server(),a=device(s,library([song()]));await a.engine.flush();const b=device(s);await b.engine.flush();
+ a.edit(d=>d.temas[0].notas[0]='PC');b.edit(d=>d.temas[0].notas[0]='iPad');await a.engine.flush();await b.engine.flush();
+ const dup=b.data.temas.find(t=>t.id!=='s'),pair=C.songConflictPair(b.data,dup.id),expected=C.canonical([pair.original,pair.duplicate]);
+ b.edit(d=>d.temas.find(t=>t.id==='s').notas[0]='Cambio nuevo');
+ await assert.rejects(b.engine.resolveSongConflict(dup.id,'duplicate',expected),/cambiaron/);
+ assert.equal(b.data.temas.length,2);
+});

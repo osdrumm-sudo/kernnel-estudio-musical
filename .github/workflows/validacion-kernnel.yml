@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'mantenimiento/**'
+      - metriqa-player-v04-admin
   pull_request:
   workflow_dispatch:
 

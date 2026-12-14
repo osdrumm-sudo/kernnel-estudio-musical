@@ -23,11 +23,12 @@
   }
  }
  function resolve(target){
-  if(typeof target==='string')return document.querySelector(target);
-  if(target?.selector)return document.querySelector(target.selector);
+  const visibleFirst=nodes=>[...nodes].find(n=>n.getClientRects().length&&getComputedStyle(n).visibility==='visible')||null;
+  if(typeof target==='string')return visibleFirst(document.querySelectorAll(target));
+  if(target?.selector)return visibleFirst(document.querySelectorAll(target.selector));
   const parent=el(target?.panel);if(!parent)return null;
   if(target.label){const label=[...parent.querySelectorAll('label')].find(e=>[...e.children].some(ch=>ch.tagName==='SPAN'&&ch.textContent.trim()===target.label));return label?.querySelector('input,select,textarea');}
-  if(target.button)return [...parent.querySelectorAll('button')].find(e=>e.textContent.includes(target.button));
+  if(target.button){const candidates=[...parent.querySelectorAll('button')].filter(e=>e.textContent.includes(target.button));return visibleFirst(candidates)||null;}
   if(target.heading)return [...parent.querySelectorAll('h3,h4')].find(e=>e.textContent===target.heading);
   return null;
  }

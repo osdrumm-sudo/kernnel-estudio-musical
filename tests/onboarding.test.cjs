@@ -92,3 +92,9 @@ test('un control ancho también conserva una explicación separada del área int
  const result=core.coachLayout({width:1360,height:930},{left:100,right:1160,top:420,bottom:475},250);
  assert.ok(result.card.top>=475+30||result.card.top+result.card.height<=420-30);
 });
+
+test('tutorial hides arrow when target leaves no usable space',()=>{
+ const result=core.coachLayout({width:320,height:180},{left:0,right:320,top:0,bottom:180},200);
+ assert.equal(result.arrowVisible,false);
+ assert.ok(result.card.top>=0&&result.card.top+result.card.height<=180);
+});

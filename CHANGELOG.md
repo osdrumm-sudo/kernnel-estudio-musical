@@ -121,3 +121,8 @@ El contenido de esta página describe **funcionalidades publicadas en la rama `m
 - [Prototipos de práctica](https://github.com/osdrumm-sudo/kernnel-estudio-musical/tree/prototipos/metriqa-practica-3-4/prototipos/practica-3-4): Instrument Hub y Timeline. Las demostraciones HTML están aisladas; **no forman parte del motor oficial**.
 
 > Nota: los cambios de código no demuestran por sí mismos que la configuración remota de Firebase esté actualizada ni que las pruebas en dispositivos físicos se hayan superado. Consulta [validación de publicación](docs/validacion-prepublicacion.md).
+
+
+## 2026-12-14 · Administrador (pendiente de validación y publicación pública)
+- Tarjetas compactas; resolución explícita de conflictos con historial; anticipación de anotaciones un compás; ajuste del foco tutorial; caché administrativa actualizada.
+

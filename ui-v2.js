@@ -180,6 +180,28 @@ function songStudySummaryV2(t){
   const count=Number.isSafeInteger(x.completedStudies)&&x.completedStudies>=0?x.completedStudies:0;
   return [tempo+' BPM · '+t.notas.length+' compases · '+meter,'Estudios completos: '+count];
 }
+function openSongConflictV2(id){
+  const C=window.KernnelSyncCore;
+  const pair=C?.songConflictPair(D,id);
+  if(!pair){toast('No se encuentra la canción original. Conserva la copia y revisa el historial.');return;}
+  if(D.repertorios.some(r=>r.songs.includes(id))){toast('La copia pertenece a un repertorio. Retira primero esa asociación para conservarla correctamente.');return;}
+  if(!window.KernnelResolveSongConflict||!navigator.onLine){toast('Conéctate para resolver las versiones sin perder datos.');return;}
+  const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Resolver versiones de canción');
+  const title=mk('h2',{text:'Resolver versiones'}),summary=mk('p',{text:'Se conservará una canción en el repertorio original. La otra quedará disponible en el historial de sincronización.'});
+  const details=mk('div',{class:'conflict-version-details'});
+  const show=(song,label)=>{const at=D._sync?.base?.[C.key('temas',song.id)]?.modifiedAt;details.append(mk('p',{text:label+': '+song.nombre+' · '+song.notas.length+' compases · '+(at?new Date(at).toLocaleString('es-CL'):'Fecha no disponible')}));};
+  show(pair.original,'Original');show(pair.duplicate,'Copia');
+  const expected=C.canonical([pair.original,pair.duplicate]),same=C.canonical(pair.original)===C.canonical(C.promoteConflictSong(pair.duplicate,pair.original.id));
+  const status=mk('p',{role:'status'}),actions=mk('div',{class:'dialog-actions'});
+  let busy=false;
+  const close=()=>{if(!busy)dialog.close()};
+  const resolve=async choice=>{if(busy)return;busy=true;for(const b of actions.querySelectorAll('button'))b.disabled=true;status.textContent='Comprobando revisiones en la nube…';try{await window.KernnelResolveSongConflict(id,choice,expected);busy=false;dialog.close();toast('Resolución guardada. La versión anterior permanece en el historial.');}catch(e){status.textContent=e.message||'No se pudo resolver. Se conservan los datos; vuelve a comprobar la sincronización.';}finally{busy=false;for(const b of actions.querySelectorAll('button'))b.disabled=false;}};
+  actions.append(button('Cancelar',close));
+  if(same){summary.textContent='Las dos versiones contienen exactamente los mismos datos. Puedes archivar la copia sin elegir entre ellas.';actions.append(button('Archivar copia idéntica',()=>resolve('original'),'primary'));}
+  else{actions.append(button('Conservar original',()=>resolve('original')),button('Usar la copia como original',()=>resolve('duplicate'),'primary'));}
+  dialog.append(title,summary,details,status,actions);document.body.append(dialog);
+  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+}
 function renderHomeV2(){
   const container=$('home-repertories');
   if(!container)return;
@@ -212,7 +234,11 @@ function renderHomeV2(){
         const study=button('Estudiar',()=>chooseSongV2(t.id,'study',g.id),'home-song-edit',{'aria-label':'Estudiar '+t.nombre});
         const edit=button('Editar',()=>chooseSongV2(t.id,'edit',g.id),'home-song-edit',{title:'Editar '+t.nombre,'aria-label':'Editar '+t.nombre});
         const remove=button('Eliminar',()=>deleteSongByIdV2(t.id),'home-song-delete',{'aria-label':'Eliminar '+t.nombre,title:'Mover a la papelera (se elimina de todos los repertorios)'});
-        row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove);if(t.syncConflict)row.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(t)}));else if(modificationLabelV2(t,'temas'))row.append(mk('small',{class:'modification-date',text:modificationLabelV2(t,'temas')}));
+        row.append(mk('strong',{class:'home-song-name',text:t.nombre}),study,edit,remove);
+        if(t.syncConflict){
+          row.append(mk('small',{class:'conflict-notice',text:'Duplicada por conflicto'}));
+          row.append(button('Resolver versiones',()=>openSongConflictV2(t.id),'home-song-conflict',{'aria-label':'Resolver conflicto de '+t.nombre}));
+        }
         for(const text of songStudySummaryV2(t))row.append(mk('small',{class:'modification-date home-song-study-info',text}));
         songs.append(row);
       });

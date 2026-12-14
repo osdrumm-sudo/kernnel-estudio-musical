@@ -9,10 +9,47 @@ const studyComments = (() => {
   const selector = '[data-study-note],[data-study-measure]';
   let manual = null;
   let playback = [];
+  const anticipation = document.getElementById('study-anticipation');
+  let panelAnchors = [], panelMeasures = [];
   let visible = [];
   let visibleImage = null;
   let dismissed = null;
   let hideTimer;
+
+  // The playback range determines the next audible measure, including loop wrap.
+  function nextMeasure(current,total,start=1,end=total,loop=false){
+    if(!Number.isInteger(current)||current<1||current>total)return null;
+    const last=Math.min(total,end);
+    if(current===last)return loop&&start!==current?start:null;
+    return current<last?current+1:null;
+  }
+
+  function renderAnticipation(current,next){
+    if(!anticipation)return;
+    const measures=[current,next].filter(Boolean);
+    const groups=measures.map((measure,i)=>({measure,i,anchors:[...measure.querySelectorAll(selector)]})).filter(g=>g.anchors.length);
+    const anchors=groups.flatMap(g=>g.anchors);
+    if(anchors.length===panelAnchors.length&&anchors.every((a,i)=>a===panelAnchors[i])&&measures.length===panelMeasures.length&&measures.every((m,i)=>m===panelMeasures[i]))return;
+    panelAnchors=anchors;panelMeasures=measures;
+    anticipation.replaceChildren();
+    for(const group of groups){
+      const block=document.createElement('section');block.className='study-anticipation-group';
+      const title=document.createElement('strong');
+      title.textContent=(group.measure===current?'Compás actual · ':'Próximo compás · ')+group.measure.dataset.measure;
+      block.append(title);
+      for(const anchor of group.anchors){
+        const item=document.createElement('div');item.className='study-anticipation-item';
+        if(anchor.dataset.beat!==undefined){const pulse=document.createElement('small');pulse.textContent='Pulso '+(Number(anchor.dataset.beat)+1);item.append(pulse);}
+        const comment=anchor.dataset.studyNote??anchor.dataset.studyMeasure;
+        if(comment){const p=document.createElement('p');p.textContent=comment;item.append(p);}
+        const image=anchor.querySelector('img');
+        if(image){const preview=image.cloneNode();preview.alt='Imagen de la anotación';item.append(preview);}
+        block.append(item);
+      }
+      anticipation.append(block);
+    }
+    anticipation.hidden=!groups.length;
+  }
 
   function targetFor(element, wholeMeasure = false) {
     if (!element || !score.contains(element)) return null;
@@ -143,16 +180,18 @@ const studyComments = (() => {
   window.addEventListener('scroll', position, { capture: true, passive: true });
 
   return {
-    update(measure, beat, stationary) {
-      const annotatedBeat = beat?.dataset.studyNote ? beat : null;
-      playback = measure && (touch.matches || stationary)
-        ? [measure.querySelector('[data-study-measure]'), annotatedBeat].filter(Boolean)
-        : [];
-      if (dismissed && !playback.includes(dismissed) && manual?.anchor !== dismissed) dismissed = null;
+    nextMeasure,
+    update(measure, beat, stationary, next) {
+      // Automatic annotations have a reserved area; the tooltip is for explicit interaction only.
+      playback = [];
+      renderAnticipation(measure,next);
+      if (dismissed && manual?.anchor !== dismissed) dismissed = null;
       render();
     },
     reset() {
       playback = [];
+      panelAnchors=[];panelMeasures=[];
+      if(anticipation){anticipation.replaceChildren();anticipation.hidden=true;}
       dismissed = null;
       clearManual();
     }

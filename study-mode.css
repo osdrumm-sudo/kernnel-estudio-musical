@@ -115,3 +115,14 @@ body.app.study #bpm-reset{min-width:58px;white-space:nowrap;font-variant-numeric
 body.app.study #toolbar-bpm{min-width:88px;padding-inline:7px}
 #bpm-number{width:100%;min-height:44px;font-size:16px}
 #bpm-dialog{max-width:calc(100vw - 24px)}
+
+/* Anotaciones anticipadas: zona reservada dentro del transporte fijo. */
+.study-anticipation[hidden],body.app:not(.study) .study-anticipation{display:none!important}
+body.app.study .study-anticipation{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;padding-top:5px;border-top:1px solid var(--border);max-height:min(30dvh,260px);overflow:auto;overscroll-behavior:contain}
+.study-anticipation-group{flex:1 1 180px;min-width:0;padding:5px 8px;border-radius:6px;background:var(--panel2);font-size:12px;line-height:1.3}
+.study-anticipation-group>strong{display:block;color:var(--accent);font-size:11px;margin-bottom:3px}
+.study-anticipation-item{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.study-anticipation-item small{font-weight:650}
+.study-anticipation-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;flex:1 1 80px;min-width:0}
+.study-anticipation-item img{display:block;max-width:100%;max-height:clamp(48px,17dvh,155px);object-fit:contain;border-radius:4px}
+@media print{.study-anticipation{display:none!important}}

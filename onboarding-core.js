@@ -83,7 +83,7 @@
    if(right-margin-target.right-gap>=width)sides.push({side:'right',space:view.height-2*margin});
   }
   const chosen=sides.find(s=>s.space>=desiredHeight)||sides.reduce((a,b)=>a.space>b.space?a:b);
-  const height=Math.min(desiredHeight,Math.max(80,chosen.space));
+  const room=Math.max(0,chosen.space),height=Math.min(desiredHeight,Math.max(1,room),Math.max(1,view.height-2*margin));
   let x=clamp((target.left+target.right-width)/2,left+margin,right-margin-width);
   let y=chosen.side==='bottom'?target.bottom+gap:target.top-gap-height;
   if(chosen.side==='left'||chosen.side==='right'){
@@ -91,13 +91,13 @@
    y=clamp((target.top+target.bottom-height)/2,top+margin,bottom-margin-height);
   }
   y=clamp(y,top+margin,bottom-margin-height);
-  const card={left:x,top:y,width,height,maxHeight:Math.max(80,chosen.space)};
+  const card={left:x,top:y,width,height,maxHeight:Math.max(1,Math.min(room,view.height-2*margin))};
   let from,to;
   if(chosen.side==='top'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y+height+3];to=[(target.left+target.right)/2,target.top-8];}
   else if(chosen.side==='bottom'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y-3];to=[(target.left+target.right)/2,target.bottom+8];}
   else if(chosen.side==='left'){from=[x+width+3,y+height/2];to=[target.left-8,(target.top+target.bottom)/2];}
   else {from=[x-3,y+height/2];to=[target.right+8,(target.top+target.bottom)/2];}
-  return {card,from,to,side:chosen.side};
+  return {card,from,to,side:chosen.side,arrowVisible:room>=48};
  }
  const api={clean,merge,same,firstStep,shouldWelcome,Account,inputError,coachLayout};
  if(typeof module!=='undefined')module.exports=api;else root.KernnelOnboardingCore=api;
