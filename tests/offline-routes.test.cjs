@@ -17,7 +17,9 @@ function harness(scopePath='/'){
  const caches={open,async keys(){return [...stores.keys()]},async delete(name){return stores.delete(name)}};
  const self={registration:{scope},location:{origin:'https://qa.test'},addEventListener:(name,fn)=>{handlers[name]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
  const fetch=async request=>{network.push(key(request));if(offline)throw Error('sin red');const r=new Response('APP ONLINE');Object.defineProperty(r,'url',{value:redirect||key(request)});return r};
- vm.runInNewContext(source,{self,caches,fetch,URL,Response},{filename:'sw.js'});
+ const context=vm.createContext({self,caches,fetch,URL,Response});
+ context.importScripts=(...scripts)=>{for(const script of scripts){const file=path.resolve(root,script);assert.ok(file.startsWith(root+path.sep));vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:script});}};
+ vm.runInContext(source,context,{filename:'sw.js'});
  async function emit(name,request){
   const waits=[],event={request,waitUntil(p){waits.push(p)},respondWith(p){this.response=p}};
   handlers[name](event);const response=await event.response;await Promise.all(waits);return {handled:Boolean(event.response),response};
