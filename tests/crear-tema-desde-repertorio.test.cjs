@@ -63,7 +63,7 @@ function harness({saved=true,loaded=true}={}){
     save(_notify,cb){events.push('save');cb?.(saved)},
     renderAll(){context.renderHomeV2();context.renderCreateChoicesV2()},
     applyPrefs(){},stopMetro(){},initSelection(){},manageWake(){},
-    newSong(name,count,meter){return {id:'song-'+(++counter),nombre:name,notas:Array(count).fill(''),estudio:{meter}}},
+    newSong(name,count,meter,bpm){return {id:'song-'+(++counter),nombre:name,notas:Array(count).fill(''),estudio:{meter,bpm,practiceBpm:bpm}}},
     uniqueId(prefix){return prefix+(++counter)},
     confirm(){return true}
   };
@@ -206,4 +206,15 @@ test('cada canción muestra datos musicales y estudios completos, con cero para 
  assert.ok(labels.includes('Estudios completos: 3'));
  delete t.estudio.completedStudies;
  assert.equal(h.context.songStudySummaryV2(t)[1],'Estudios completos: 0');
+});
+
+test('crear tema acepta BPM opcional, mantiene el valor elegido y rechaza valores inválidos',()=>{
+ for(const [value,expected] of [['',null],['86.5',86.5],['30',30],['300',300],['0',undefined],['301',undefined]]){
+  const h=harness(); h.$('song-new-title').value='Tema'; h.$('song-new-bpm').value=value;
+  submit(h.context);
+  if(expected===undefined){assert.equal(h.D.temas.length,0);continue}
+  assert.equal(h.D.temas[0].estudio.bpm,expected);
+  assert.equal(h.D.temas[0].estudio.practiceBpm,expected);
+  assert.equal(h.$('song-new-bpm').value,'');
+ }
 });

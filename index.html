@@ -185,9 +185,19 @@ body.app .home-song .modification-date{display:block;flex:1 0 100%;width:100%;mi
 @media screen and (max-width:350px){body.app.edit .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media screen and (max-width:1024px){body.app.big-controls.edit .top .view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body.app .top{display:none!important}}
+/* Vista ampliada cuando el navegador no permite pantalla completa nativa. */
+#fullscreen-exit{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:150;min-height:44px;background:var(--panel)}
+#fullscreen-exit[hidden]{display:none!important}
+body.app.metriqa-focus-mode{padding-left:0!important;margin-left:0!important}
+body.app.metriqa-focus-mode .design-rail,body.app.metriqa-focus-mode .top,body.app.metriqa-focus-mode .sidebar{display:none!important}
+body.app.metriqa-focus-mode .shell{margin:0 auto!important;padding-top:55px!important;max-width:none!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+body.app.metriqa-focus-mode .work{width:100%!important;min-width:0}
+body.app.study .measure[tabindex]{cursor:pointer}
+body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);outline-offset:2px}
 </style>
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
+<button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
 <section id="access-gate" role="region" aria-labelledby="access-title">
  <div class="access-card"><h1 id="access-title">Kernnel Estudio musical</h1><p>Tu espacio para practicar y organizar repertorios.</p>
  <p id="access-status" role="status" aria-live="polite">Comprobando sesión…</p>
@@ -270,7 +280,7 @@ body.app .home-song .modification-date{display:block;flex:1 0 100%;width:100%;mi
   <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div><span class="pill">Kernnel · Inicio</span></div>
   <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
    <div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
-  <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
+  <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><label class="field">BPM original (opcional)<input id="song-new-bpm" type="number" min="30" max="300" step="any" inputmode="decimal" placeholder="Sin definir"></label><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
   <details class="home-whats-new" id="home-whats-new">
     <summary><span class="update-icon" aria-hidden="true">✦</span><span class="update-title"><strong>Novedades de la plataforma</strong><small>Nuevos controles de repertorios y práctica</small></span><time class="update-date" datetime="2026-11-23">23 nov 2026</time></summary>
     <div class="update-body">
@@ -318,7 +328,7 @@ body.app .home-song .modification-date{display:block;flex:1 0 100%;width:100%;mi
  </div>
 </section>
 <div class="hero edit-only"><div><h2 id="current-title">Selecciona una canción</h2><small id="current-meta">Tu biblioteca musical</small></div><div class="hero-side"><div class="song-edit-actions" role="group" aria-label="Cambios de la canción"><button id="save-song-edits" class="primary" type="button" disabled>Guardar</button><button id="cancel-song-edits" type="button" title="Deshacer cambios desde el último guardado manual" disabled>Cancelar</button></div><button id="rename-song" type="button" disabled>Renombrar</button><button id="exit-edit" type="button" title="Volver al repertorio">Salir</button><button class="danger" id="delete-song" type="button" disabled>Eliminar canción</button></div></div>
- <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button" aria-label="Detener" title="Detener"><span aria-hidden="true">■</span><span class="transport-control-label"> Detener</span></button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button><button id="jump-measure" type="button" aria-label="Ir a compás" title="Ir a compás"><span class="transport-compact-label" aria-hidden="true">Ir</span><span class="transport-control-label">Ir a compás</span></button>
+ <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button" aria-label="Detener" title="Detener"><span aria-hidden="true">■</span><span class="transport-control-label"> Detener</span></button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button>
  <div class="transport-loop study-only" role="group" aria-label="Repetición">
   <button id="loop-button" type="button" aria-haspopup="dialog" aria-controls="loop-dialog">Loop</button>
   <button id="clear-loop" type="button" aria-label="Desactivar loop" title="Desactivar loop y volver a la canción completa" hidden>×</button>
@@ -327,7 +337,7 @@ body.app .home-song .modification-date{display:block;flex:1 0 100%;width:100%;mi
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog" aria-label="Editar BPM de práctica" title="Pulsa para introducir los BPM de práctica">— BPM actual</button><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div><aside id="study-anticipation" class="study-anticipation" aria-label="Anotaciones del compás actual y siguiente" hidden></aside></section>
- <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
+ <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
 </section>
@@ -358,7 +368,7 @@ function label(name,control){return mk('label',{class:'field'},[mk('span',{text:
 function button(text,handler,cls='',props={}){return mk('button',{type:'button',text,class:cls,on:{click:handler},...props})}
 function check(text,value,handler){return mk('label',{class:'check'},[mk('input',{type:'checkbox',checked:value,on:{change:e=>handler(e.target.checked)}}),mk('span',{text})])}
 function sel(options,value,fn){const s=mk('select');for(const [v,desc] of options)s.appendChild(mk('option',{value:String(v),text:desc}));s.value=String(value);s.addEventListener('change',()=>fn(s.value));return s}
-function number(value,min,max,fn){const e=mk('input',{type:'number',min,max,value:bounded(value,min,max,min),on:{change:ev=>{const n=Number(ev.target.value);if(!Number.isFinite(n)||n<min||n>max){ev.target.value=String(value);toast(`Escribe un valor entre ${min} y ${max}.`);return}fn(n)}}});return e}
+function number(value,min,max,fn){const e=mk('input',{type:'number',min,max,value:value===null?'':bounded(value,min,max,min),on:{change:ev=>{const n=Number(ev.target.value);if(ev.target.value===''||!Number.isFinite(n)||n<min||n>max){ev.target.value=value===null?'':String(value);toast(`Escribe un valor entre ${min} y ${max}.`);return}fn(n)}}});return e}
 function info(text){return mk('p',{text})}
 function title(text){return mk('h3',{text})}
 function hr(){return mk('div',{class:'divider'})}
@@ -366,7 +376,7 @@ function add(parent,...nodes){nodes.forEach(n=>parent.appendChild(n));return par
 function toast(message){const e=$('toast');e.textContent=message;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),4300)}
 function current(){return D.temas.find(t=>t.id===D.sel)||null}
 function setting(t){if(!t.estudio||typeof t.estudio!=='object')t.estudio={};const x=t.estudio;
- if(!METERS.includes(x.meter))x.meter='4/4';x.bpm=bounded(x.bpm,30,300,120);
+ if(!METERS.includes(x.meter))x.meter='4/4';x.bpm=x.bpm===null?null:bounded(x.bpm,30,300,120);
  const practice=Number(x.practiceBpm);x.practiceBpm=Number.isFinite(practice)&&practice>=30&&practice<=300?practice:x.bpm;
  if(x.zoom!=='auto')x.zoom=Number.isFinite(Number(x.zoom))?bounded(x.zoom,.75,2.5,1):'auto';
  if(!Array.isArray(x.marcadores))x.marcadores=[];if(!Array.isArray(x.sesiones))x.sesiones=[];
@@ -521,12 +531,12 @@ function cancelSongEdits(){
   if(editCheckpoint===checkpoint)toast(saved?'Se restauró el último punto de guardado.':'Se restauró el tema en pantalla. No se pudo guardar en este equipo.');
  });
 }
-function renderTitle(){const t=current();renderEditActions(t);$('current-title').textContent=t?t.nombre:'Sin canción seleccionada';$('current-meta').textContent=t?`${t.notas.length} compases · ${setting(t).meter} · BPM original ${setting(t).bpm}`:'Crea tu primera canción';$('rename-song').disabled=$('delete-song').disabled=!t;$('score-title').textContent=t?t.nombre:'Partitura';$('score-subtitle').textContent=t?`${t.notas.length} compases · ${setting(t).meter} · ${setting(t).practiceBpm} BPM de práctica`:'Selecciona o crea una canción';$('toggle-study').textContent=ui.study?'↩ Salir de estudio':'◫ Modo estudio';$('study-settings-button').textContent=ui.studyMenu?'⚙ Ocultar ajustes':'⚙ Ajustes'}
+function renderTitle(){const t=current();renderEditActions(t);$('current-title').textContent=t?t.nombre:'Sin canción seleccionada';$('current-meta').textContent=t?`${t.notas.length} compases · ${setting(t).meter} · BPM original ${setting(t).bpm??'sin definir'}`:'Crea tu primera canción';$('rename-song').disabled=$('delete-song').disabled=!t;$('score-title').textContent=t?t.nombre:'Partitura';$('score-subtitle').textContent=t?`${t.notas.length} compases · ${setting(t).meter} · ${setting(t).practiceBpm??'—'} BPM de práctica`:'Selecciona o crea una canción';$('toggle-study').textContent=ui.study?'↩ Salir de estudio':'◫ Modo estudio';$('study-settings-button').textContent=ui.studyMenu?'⚙ Ocultar ajustes':'⚙ Ajustes'}
 
 // --- Interfaz, biblioteca, edición y reproducción ---
-function newSong(name,count,meter){
+function newSong(name,count,meter,bpm=null){
  const n=Math.floor(bounded(count,1,256,8));
- return {id:uniqueId('t'),nombre:String(name).trim(),notas:Array(n).fill(''),nombres:Array(n).fill(''),tiempos:[],secciones:[],estudio:{meter:METERS.includes(meter)?meter:'4/4',bpm:120,practiceBpm:120,marcadores:[],sesiones:[],sound:'click',volume:.55,count:1,scroll:true,zoom:'auto',last:{start:1,end:n,loop:false}}};
+ return {id:uniqueId('t'),nombre:String(name).trim(),notas:Array(n).fill(''),nombres:Array(n).fill(''),tiempos:[],secciones:[],estudio:{meter:METERS.includes(meter)?meter:'4/4',bpm,practiceBpm:bpm,marcadores:[],sesiones:[],sound:'click',volume:.55,count:1,scroll:true,zoom:'auto',last:{start:1,end:n,loop:false}}};
 }
 function persistUpdate(){saveSoon();renderTitle()}
 function renderLibrary(){
@@ -569,6 +579,10 @@ function setOriginalBpm(value){
  if(bpm===x.bpm)return;
  stopMetro();x.bpm=bpm;x.practiceBpm=bpm;save();renderAll();
 }
+function sectionColorFor(name){
+ const key=String(name).trim().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ');
+ return ({'intro':'#64748b','introduccion':'#64748b','verso':'#2563eb','verso 1':'#2563eb','verso 2':'#60a5fa','pre-coro':'#7c3aed','pre-coro 1':'#7c3aed','pre-coro 2':'#a78bfa','pre coro':'#7c3aed','pre coro 1':'#7c3aed','pre coro 2':'#a78bfa','precoro 1':'#7c3aed','precoro 2':'#a78bfa','coro':'#15803d','coro 1':'#15803d','coro 2':'#4ade80','puente':'#c2410c','solo':'#d97706','break':'#be185d','outro':'#0f766e'})[key]||'#71717a';
+}
 function renderSongEditor(){
  const box=$('song-editor'),t=current();box.replaceChildren();if(ui.study)return;
  if(!t){box.append(info('Crea o selecciona una canción en «Biblioteca y repertorios».'));return}
@@ -588,7 +602,7 @@ function renderSongEditor(){
  });box.append(sections);
  const accountKey=KEY, songId=t.id;
  if(ui.sectionDraft?.accountKey!==accountKey || ui.sectionDraft.songId!==songId){
-   ui.sectionDraft={accountKey,songId,name:'',start:'1',end:String(t.notas.length),color:'#138c87',saving:false};
+   ui.sectionDraft={accountKey,songId,name:'',start:'1',end:String(t.notas.length),color:'#71717a',manualColor:false,saving:false};
  }
  const draft=ui.sectionDraft;
  function field(key,props){
@@ -596,11 +610,21 @@ function renderSongEditor(){
    return mk('input',{...props,value:draft[key],disabled:draft.saving,on:{input:update,change:update}});
  }
  const sectionName=field('name',{placeholder:'Nombre de sección',maxlength:80,required:true});
+ const presetNames=['Intro','Verso 1','Verso 2','Pre-coro 1','Pre-coro 2','Coro 1','Coro 2','Puente','Solo','Break','Outro'];
  const range={type:'number',min:1,max:t.notas.length,step:1,required:true};
  const secStart=field('start',range),secEnd=field('end',range),color=field('color',{type:'color'});
+ const applySectionColor=()=>{if(!draft.manualColor){draft.color=sectionColorFor(sectionName.value);color.value=draft.color}};
+ const presets=sel([['','Personalizada / escribir nombre'],...presetNames.map(name=>[name,name])],presetNames.includes(draft.name)?draft.name:'',name=>{
+   sectionName.value=name;draft.name=name;draft.manualColor=false;applySectionColor();
+ });
+ presets.disabled=draft.saving;
+ sectionName.addEventListener('input',()=>{presets.value=presetNames.includes(sectionName.value)?sectionName.value:'';applySectionColor()});
+ sectionName.addEventListener('change',applySectionColor);
+ color.addEventListener('input',()=>{draft.manualColor=true});
+ color.addEventListener('change',()=>{draft.manualColor=true});
  const sectionForm=mk('form',{class:'stack'});
  const submit=mk('button',{type:'submit',disabled:draft.saving,text:draft.saving?'Guardando…':'+ Agregar sección'});
- sectionForm.append(label('Nombre',sectionName),mk('div',{class:'grid2'},[label('Compás inicial',secStart),label('Compás final',secEnd)]),label('Color',color),submit);
+ sectionForm.append(label('Tipo de sección',presets),label('Nombre',sectionName),mk('div',{class:'grid2'},[label('Compás inicial',secStart),label('Compás final',secEnd)]),label('Color',color),submit);
  sectionForm.addEventListener('submit',e=>{
    e.preventDefault();
    const song=current();
@@ -611,23 +635,30 @@ function renderSongEditor(){
      return toast('Revisa el compás inicial y el final. Usa números enteros dentro de la canción.');
    }
    if(!/^#[0-9a-f]{6}$/i.test(color.value))return toast('Elige un color para la sección.');
+   const previousSections=[...(song.secciones||[])];
+   const overlaps=previousSections.filter(item=>item.desde<=end&&item.hasta>=start);
+   if(overlaps.length&&!confirm('La nueva sección se superpone con: '+overlaps.map(item=>item.nombre+' ('+item.desde+'–'+item.hasta+')').join(', ')+'. ¿Reemplazar por completo esas secciones?'))return;
    const section={id:uniqueId('s'),nombre:name,desde:start,hasta:end,color:color.value};
+   const replacedIds=new Set(overlaps.map(item=>item.id));
    draft.saving=true;
    submit.disabled=true;
-   song.secciones=[...(song.secciones||[]),section];
+   song.secciones=[...previousSections.filter(item=>!replacedIds.has(item.id)),section];
    save(true,saved=>{
      if(KEY!==accountKey)return;
      draft.saving=false;
      const live=D.temas.find(item=>item.id===songId);
      if(!saved){
-       if(live)live.secciones=(live.secciones||[]).filter(item=>item.id!==section.id);
+       if(live?.secciones?.some(item=>item.id===section.id)){
+         const existing=live.secciones.filter(item=>item.id!==section.id);
+         live.secciones=[...existing,...overlaps.filter(item=>!existing.some(other=>other.id===item.id))].sort((a,b)=>a.desde-b.desde);
+       }
        if(ui.sectionDraft===draft){renderAll();toast('No se pudo guardar la sección. Vuelve a intentarlo.')}
        return;
      }
      if(!live?.secciones?.some(item=>item.id===section.id))return;
      if(editCheckpoint?.song.id===songId && section.hasta<=editCheckpoint.song.notas.length){
        const previous=editCheckpoint.song.secciones||[];
-       if(!previous.some(item=>item.id===section.id))editCheckpoint.song.secciones=[...previous,{...section}];
+       if(!previous.some(item=>item.id===section.id))editCheckpoint.song.secciones=[...previous.filter(item=>!replacedIds.has(item.id)),{...section}];
      }
      if(ui.sectionDraft!==draft)return;
      ui.sectionDraft=null;
@@ -694,14 +725,14 @@ function renderMetronome(){
  box.append(button('Acentuar solo el primer pulso',()=>{x.accents=[1];save();renderMetronome();renderTransport()},'tiny-control'));
  box.append(info('En 6/8, 9/8 y 12/8 el clic se produce en cada corchea. Los acentos son configurables.'));
 }
-function changeBpm(delta){const t=current();if(!t)return;setPracticeBpm(setting(t).practiceBpm+delta)}
-function resetPracticeBpm(){const t=current();if(t)setPracticeBpm(setting(t).bpm)}
+function changeBpm(delta){const t=current();if(!t)return;const bpm=setting(t).practiceBpm;if(bpm===null)return toast('Primero define los BPM de práctica.');setPracticeBpm(bpm+delta)}
+function resetPracticeBpm(){const t=current();if(t){const bpm=setting(t).bpm;if(bpm===null)return toast('El BPM original aún no está definido.');setPracticeBpm(bpm)}}
 function bindPracticeTempoDialog(){
  const dialog=$('bpm-dialog'),input=$('bpm-number'),error=$('bpm-error');
  let target=null;
  $('toolbar-bpm').addEventListener('click',()=>{
   const t=current();if(!t||dialog.open)return;
-  target={account:KEY,song:t.id};input.value=String(setting(t).practiceBpm);
+  target={account:KEY,song:t.id};input.value=String(setting(t).practiceBpm??'');
   error.hidden=true;error.textContent='';
   dialog.showModal();input.focus();input.select();
  });
@@ -795,12 +826,18 @@ function renderScore(){
  const t=current(),el=$('score');setStudiedSong(ui.study?t?.id??null:null);studyComments.reset();el.replaceChildren();if(!t){el.append(mk('div',{class:'empty',text:'Crea o selecciona una canción desde «Biblioteca y repertorios». '}));return}
  const x=setting(t);el.style.setProperty('--zoom',x.zoom==='auto'?'1':String(x.zoom));
  const per=beatsPerMeasure(x), eighth=x.meter.endsWith('/8');
- const measureClock=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm):null;
+ const measureClock=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm??120):null;
  for(let i=0;i<t.notas.length;i+=4){
   const line=mk('div',{class:'scoreline'+(i+4>=t.notas.length?' last':'')});
   const ts=mk('div',{class:'time-signature'});ts.innerHTML=`${esc(x.meter.split('/')[0])}<br>${esc(x.meter.split('/')[1])}`;line.append(ts);
   for(let j=i;j<Math.min(i+4,t.notas.length);j++){
    const n=j+1;const m=mk('div',{class:'measure'+(n===t.notas.length?' last-in-song':''),'data-measure':n});
+   if(ui.study){
+    const selectMeasure=()=>{if(!clock.playing&&!clock.starting)goToMeasure(n)};
+    m.setAttribute('tabindex','0');m.setAttribute('aria-label','Seleccionar compás '+n);
+    m.addEventListener('click',e=>{if(!e.target.closest('button,a,input,textarea,select,summary'))selectMeasure()});
+    m.addEventListener('keydown',e=>{if(e.target===m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();selectMeasure()}});
+   }
    const measurePulseCount=measureClock?.[j]?.pulseCount||per;
    const measureIsEighth=measureClock?measureClock[j].denominator>=8:eighth;
    const header=mk('div',{class:'measure-header'});header.append(mk('b',{text:String(n)}));
@@ -887,15 +924,15 @@ function markMeasureStudied(measure,number){
 }
 function renderTransport(){
  const t=current(),x=t?setting(t):null,enabled=!!t;
- ['prev-measure','jump-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
+ ['prev-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
  $('toolbar-bpm').setAttribute('aria-label',`Editar tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
  $('toolbar-bpm').disabled=!enabled;
  $('original-bpm').textContent=`${x?.bpm??'—'} BPM original`;
- const reset=$('bpm-reset');reset.textContent=x?`↺ ${x.bpm}`:'↺ Original';
- reset.setAttribute('aria-label',x?`Restablecer BPM original: ${x.bpm}`:'Restablecer BPM original');
- reset.title=x?`Volver a ${x.bpm} BPM originales`:'Restablecer BPM original';
- reset.disabled=!x||x.practiceBpm===x.bpm;
+ const reset=$('bpm-reset');reset.textContent=x?.bpm!=null?`↺ ${x.bpm}`:'↺ Original';
+ reset.setAttribute('aria-label',x?.bpm!=null?`Restablecer BPM original: ${x.bpm}`:'Restablecer BPM original');
+ reset.title=x?.bpm!=null?`Volver a ${x.bpm} BPM originales`:'Restablecer BPM original';
+ reset.disabled=!x||x.bpm===null||x.practiceBpm===x.bpm;
  const meter=clock.position?.meter||x?.meter;
  $('toolbar-meter').textContent=meter||'—';
  $('toolbar-meter').setAttribute('aria-label',meter?'Métrica '+meter:'Métrica');
@@ -942,7 +979,7 @@ function pressTransportStop(){
  }
 }
 function stopMetro(){
- clock.stopArmed=null;
+ clock.stopArmed=null;clock.selectedMeasureStart=false;
  clock.token++;clearMetronomeTimers();
  clock.starting=false;clock.playing=false;clock.paused=false;clock.phase='idle';
  clock.cursor=null;clock.musicalPlan=null;clock.position=null;
@@ -1003,7 +1040,7 @@ function setPracticeBpm(value){
    const range=clock.tickRange?.songId===t.id?clock.tickRange:null;
    const next=window.MetriqaMusicalClock.createPlan(t,{
     bpm:newBpm,startMeasureIndex:clock.playStart-1,endMeasureIndex:clock.playEnd-1,
-    startTick:range?.startTick,endTick:range?.endTick,loop:range?true:clock.loop,countInMeasures:x.count
+    startTick:range?.startTick,endTick:range?.endTick,loop:range?true:clock.loop,countInMeasures:clock.selectedMeasureStart?1:x.count
    });
    let newElapsed=0;
    if(oldPosition.phase==='count'){
@@ -1029,6 +1066,7 @@ async function startMetro(){
  clock.stopArmed=null;
  if(clock.playing){pauseMetro();return}
  const token=++clock.token,x=setting(t),accountKey=KEY;
+ if(x.practiceBpm===null){toast('Define los BPM de práctica antes de reproducir.');return;}
  let plan=clock.musicalPlan;
  if(!clock.paused||!plan){
   try{
@@ -1036,7 +1074,7 @@ async function startMetro(){
    plan=window.MetriqaMusicalClock.createPlan(t,{
     bpm:x.practiceBpm,startMeasureIndex:clock.playStart-1,endMeasureIndex:clock.playEnd-1,
     startTick:range?.startTick,endTick:range?.endTick,
-    loop:range?true:clock.loop,countInMeasures:x.count
+    loop:range?true:clock.loop,countInMeasures:clock.selectedMeasureStart?1:x.count
    });
   }catch(e){toast('No se puede iniciar el reloj musical: '+e.message);return}
   clock.pausedElapsed=0;clock.musicalPlan=plan;clock.playSongId=t.id;clock.completedStudyCycles=0;
@@ -1090,14 +1128,14 @@ function displayClockFrame(){
  const position=clock.musicalPlan.positionAt(elapsed);
  recordCompleteStudyPlayback(position);
  if(position.phase==='finished'){stopMetro();setPlaybackStatus('Reproducción finalizada');return}
- const measure=position.phase==='play'?position.measureIndex+1:null;
+ const measure=position.phase==='play'?position.measureIndex+1:(clock.selectedMeasureStart?clock.playStart:null);
  const changed=clock.visualMeasure!==measure||clock.visualBeat!==position.beatIndex||clock.phase!==position.phase;
  clock.position=position;clock.phase=position.phase;
  clock.visualBeat=position.beatIndex;clock.visualMeasure=measure;
  if(changed){
   const x=setting(current());
   if(position.phase==='count'){
-   setPlaybackStatus(`Preparación · compás ${position.preparationMeasure}/${x.count} · pulso ${position.beatIndex+1}/${position.pulseCount}`);
+   setPlaybackStatus(`Preparación · compás ${position.preparationMeasure}/${clock.selectedMeasureStart?1:x.count} · pulso ${position.beatIndex+1}/${position.pulseCount}`);
   }else{
    setPlaybackStatus(`Compás ${measure} · pulso ${position.beatIndex+1}/${position.pulseCount}`);
    if(x.scroll&&position.beatIndex===0){
@@ -1150,10 +1188,18 @@ window.KernnelPrepareFragment=function(fragment){
  }catch(e){toast('No se pudo preparar el fragmento: '+e.message);return false}
 };
 function goToMeasure(number){
+ const t=current();if(!t||!Number.isInteger(number)||number<1||number>t.notas.length)return;
  stopMetro();
+ if(ui.study){
+   if(clock.tickRange||!clock.loop||number<clock.playStart||number>clock.playEnd){
+     clock.tickRange=null;clock.loop=false;clock.playEnd=t.notas.length;
+   }
+   clock.playStart=number;clock.selectedMeasureStart=true;
+   renderTransport();
+ }
  clock.visualMeasure=number;
  visualUpdate();
- setPlaybackStatus(`Compás ${number}`);
+ setPlaybackStatus(ui.study?`Compás ${number} seleccionado · pulsa Reproducir`:`Compás ${number}`);
  document.querySelector(`.measure[data-measure="${number}"]`)?.scrollIntoView({block:'center'});
 }
 function stepMeasure(delta){
@@ -1174,6 +1220,31 @@ function mergeTransfer(data){
  for(const r of imported.repertorios){const copy=clone(r);copy.id=uniqueId('r');copy.songs=copy.songs.map(id=>ids.get(id)).filter(Boolean);D.repertorios.push(copy)}
  if(imported.temas.length)D.sel=ids.get(imported.temas[0].id)||D.sel;
  return count;
+}
+function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function syncFullscreenControl(){
+ const active=!!fullscreenElement()||document.body.classList.contains('metriqa-focus-mode');
+ const b=$('fullscreen-button'),label=active?'Salir de pantalla completa':'Pantalla completa';
+ b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',label);b.title=label;
+ b.querySelector('.fullscreen-label').textContent=' '+label;
+ $('fullscreen-exit').hidden=!active;
+}
+async function exitScoreFullscreen(){
+ document.body.classList.remove('metriqa-focus-mode');
+ if(fullscreenElement()){
+  try{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document)}catch(e){toast('Usa el control del navegador para salir de pantalla completa.')}
+ }
+ syncFullscreenControl();
+}
+async function toggleScoreFullscreen(){
+ if(fullscreenElement()||document.body.classList.contains('metriqa-focus-mode'))return exitScoreFullscreen();
+ const target=document.documentElement,request=target.requestFullscreen||target.webkitRequestFullscreen;
+ if(request){
+  try{await request.call(target);if(fullscreenElement()){syncFullscreenControl();return}}catch(e){/* Safari y otros navegadores pueden bloquear la API. */}
+ }
+ document.body.classList.add('metriqa-focus-mode');
+ syncFullscreenControl();
+ toast('Vista ampliada de Metriqa · las barras del navegador pueden permanecer visibles.');
 }
 function initEvents(){
 
@@ -1216,24 +1287,7 @@ function initEvents(){
  $('delete-song').addEventListener('click',deleteSong);
  $('exit-edit').addEventListener('click',()=>confirmLeaveEditV2(returnToRepertoireV2));
  $('play-button').addEventListener('click',startMetro);$('stop-button').addEventListener('click',pressTransportStop);
- $('jump-measure').addEventListener('click',()=>{
-  const t=current();
-  if(!t)return;
-  const input=$('measure-number');
-  input.max=t.notas.length;
-  input.value=clock.visualMeasure||clock.playStart;
-  $('measure-dialog').showModal();
-  input.select();
- });
- $('measure-cancel').addEventListener('click',()=>$('measure-dialog').close());
- $('measure-form').addEventListener('submit',e=>{
-  e.preventDefault();
-  const number=$('measure-number').valueAsNumber;
-  const t=current();
-  if(!t||!Number.isInteger(number)||number<1||number>t.notas.length)return;
-  $('measure-dialog').close();
-  goToMeasure(number);
- });
+
  const loopDialog=$('loop-dialog'),loopError=$('loop-error');
  $('loop-button').addEventListener('click',()=>{
   const t=current();
@@ -1277,7 +1331,10 @@ function initEvents(){
  $('toggle-study').addEventListener('click',toggleStudy);
  $('sidebar-toggle').addEventListener('click',toggleSidebar);
  $('study-settings-button').addEventListener('click',()=>{ui.studyMenu=!ui.studyMenu;applyPrefs();renderTitle()});
- $('fullscreen-button').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Pantalla completa no disponible en este navegador.'))});
+ $('fullscreen-button').addEventListener('click',toggleScoreFullscreen);
+ $('fullscreen-exit').addEventListener('click',exitScoreFullscreen);
+ document.addEventListener('fullscreenchange',syncFullscreenControl);
+ document.addEventListener('webkitfullscreenchange',syncFullscreenControl);
  $('mobile-menu').addEventListener('click',()=>{ui.mobileMenu=!ui.mobileMenu;$('sidebar').classList.toggle('show-mobile',ui.mobileMenu);$('mobile-menu').setAttribute('aria-expanded',String(ui.mobileMenu))});
  $('beat-colors').addEventListener('click',()=>{});
  $('beat-image').addEventListener('change',e=>previewImageFile(e.target.files?.[0]));
@@ -1299,7 +1356,7 @@ function initEvents(){
  document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
   if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,a,summary')&&!document.querySelector('dialog[open]')){e.preventDefault();startMetro()}
-  if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(ui.study&&document.fullscreenElement)document.exitFullscreen?.();else if(clock.starting||clock.playing||clock.paused)stopMetro();else if(ui.study)toggleStudy()}
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(fullscreenElement()||document.body.classList.contains('metriqa-focus-mode'))exitScoreFullscreen();else if(clock.starting||clock.playing||clock.paused)stopMetro();else if(ui.study)toggleStudy()}
  });
  document.addEventListener('visibilitychange',manageWake);
  document.addEventListener('pointerdown',()=>manageWake(),{once:true});
@@ -1356,14 +1413,6 @@ window.KernnelBridge = Object.freeze({
   <label class="field" for="bpm-number">Introduce el tempo (30–300)<input id="bpm-number" type="number" min="30" max="300" step="any" inputmode="decimal" aria-describedby="bpm-error" required autofocus></label>
   <p id="bpm-error" class="loop-error" role="alert" hidden></p>
   <div class="dialog-actions"><button id="bpm-cancel" type="button">Cancelar</button><button type="submit" class="primary">Aplicar</button></div>
- </form>
-</dialog>
-<dialog id="measure-dialog" aria-labelledby="measure-dialog-title">
- <form id="measure-form" method="dialog">
-  <h2 id="measure-dialog-title">Ir a compás</h2>
-  <label for="measure-number">Número de compás</label>
-  <input id="measure-number" type="number" min="1" step="1" inputmode="numeric" required autofocus>
-  <div class="dialog-actions"><button type="button" id="measure-cancel">Cancelar</button><button type="submit" class="primary">Ir al compás</button></div>
  </form>
 </dialog>
 <dialog id="loop-dialog" aria-labelledby="loop-dialog-title">

@@ -51,8 +51,8 @@ body.app.study .transport,body.app.study.mq-amber .transport{position:sticky;ins
 body.app.study .transport-row,body.app.study.mq-amber .transport-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{min-height:44px;padding:7px 9px;font-size:.875rem}
 body.app.study #play-button{flex:1;min-width:105px;font-size:.875rem}
-body.app.study :is(#stop-button,#jump-measure){width:44px;min-width:44px;padding-inline:0}
-body.app.study :is(#stop-button,#jump-measure) .transport-control-label{display:none}
+body.app.study #stop-button{width:44px;min-width:44px;padding-inline:0}
+body.app.study #stop-button .transport-control-label{display:none}
 body.app.study .transport-compact-label{display:inline}
 body.app.study .transport-loop,body.app.study.mq-amber .transport-loop{padding:0;border:0;background:transparent;gap:3px}
 body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{padding:0;border:0;background:transparent;gap:5px}

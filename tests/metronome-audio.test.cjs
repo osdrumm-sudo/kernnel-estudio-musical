@@ -119,3 +119,28 @@ test('opción C: el BPM de práctica se conserva al abrir y restaurar actualiza 
  h.context.resetPracticeBpm();assert.equal(settings.bpm,140);assert.equal(saved.practiceBpm,140);assert.equal(h.clock.musicalPlan.bpm,140);assert.equal(h.clock.playing,true);assert.equal(h.clock.musicalPlan.loop,true);
  const e=h.clock.musicalPlan.eventsBetween(0,1);assert.ok(Math.abs(e[1].seconds-e[0].seconds-60/140)<1e-9);
 });
+
+test('tocar un compás detenido lo prepara; Play emite una cuenta de un compás a los BPM elegidos',async()=>{
+ const h=harness(),settings={bpm:86,practiceBpm:86,sound:'click',volume:.55,count:0,meter:'4/4',accents:[1]};
+ const song={id:'ficticia',notas:Array(16).fill(''),estudio:settings};
+ h.context.current=()=>song;h.context.setting=()=>settings;
+ h.context.window.MetriqaMusicalClock=require('../music-clock.js');
+ h.context.ui={study:true};h.context.document={querySelector:()=>null};
+ h.context.visualUpdate=()=>{};h.context.stopMetro=()=>{h.clock.playing=false;h.clock.paused=false;h.clock.musicalPlan=null;h.clock.selectedMeasureStart=false};
+ h.clock.playEnd=16;h.clock.loop=false;
+ vm.runInContext(html.slice(html.indexOf('function goToMeasure('),html.indexOf('function stepMeasure(')),h.context);
+ h.context.goToMeasure(9);assert.equal(h.clock.playing,false);assert.equal(h.clock.playStart,9);
+ await h.context.startMetro();const plan=h.clock.musicalPlan;
+ assert.equal(plan.bpm,86);assert.equal(plan.positionAt(plan.countSeconds).measureIndex,8);
+ assert.equal(plan.eventsBetween(0,plan.countSeconds).filter(e=>e.phase==='count').length,4);
+});
+test('en métrica 3/4 la selección prepara tres pulsos y exige un BPM definido',async()=>{
+ const h=harness(),settings={bpm:null,practiceBpm:null,sound:'click',volume:.55,count:0,meter:'3/4',accents:[1]};
+ const song={id:'ficticia',notas:Array(4).fill(''),estudio:settings};
+ h.context.current=()=>song;h.context.setting=()=>settings;h.context.window.MetriqaMusicalClock=require('../music-clock.js');
+ h.clock.paused=false;h.clock.musicalPlan=null;h.clock.selectedMeasureStart=true;h.clock.playStart=2;h.clock.playEnd=4;
+ await h.context.startMetro();assert.equal(h.clock.playing,false);assert.match(h.messages.at(-1),/Define los BPM/);
+ settings.practiceBpm=105;await h.context.startMetro();const plan=h.clock.musicalPlan;
+ assert.equal(plan.positionAt(plan.countSeconds).measureIndex,1);
+ assert.equal(plan.eventsBetween(0,plan.countSeconds).filter(e=>e.phase==='count').length,3);
+});

@@ -144,3 +144,28 @@ test('el campo BPM original del editor guarda la velocidad que se usará en Estu
  assert.equal(h.durable.temas[0].estudio.bpm,86);
  assert.equal(h.durable.temas[0].estudio.practiceBpm,86);
 });
+
+test('secciones con nombre predefinido sugieren color y admiten personalizado',()=>{
+ const h=harness();
+ for(const [name,color] of [['Intro','#64748b'],['Verso 2','#60a5fa'],['Pre coro 1','#7c3aed'],['Coro 2','#4ade80'],['Coda propia','#71717a']]){
+  h.set('Nombre',name);assert.equal(h.control('Color').value,color)
+ }
+ h.set('Color','#123456');h.set('Nombre','Coro 1');assert.equal(h.control('Color').value,'#123456');
+});
+test('superposición requiere confirmación y sustituye solo secciones afectadas',()=>{
+ const h=harness();h.fill('Intro',1,8);h.submit();h.fill('Verso 1',9,16);h.submit();
+ h.fill('Coro 1',8,10);let message;h.ctx.confirm=m=>{message=m;return false};h.submit();
+ assert.match(message,/Intro.*Verso 1/);assert.equal(h.writes.length,2);
+ h.ctx.confirm=()=>true;h.submit();assert.deepEqual(h.durable.temas[0].secciones.map(s=>s.nombre),['Coro 1']);
+ h.ctx.cancelSongEdits();assert.deepEqual(h.ctx.D.temas[0].secciones.map(s=>s.nombre),['Coro 1']);
+});
+test('un fallo de guardado tras confirmar superposición restaura las secciones anteriores',()=>{
+ const h=harness({delayed:true});h.fill('Intro',1,8);h.submit();h.callbacks[0](true);
+ h.fill('Coro 1',3,5);h.submit();h.callbacks[1](false);
+ assert.equal(h.ctx.D.temas[0].secciones[0].nombre,'Intro');assert.equal(h.ctx.D.temas[0].secciones.length,1);
+});
+test('normalización conserva explícitamente BPM sin definir y conserva el valor histórico',()=>{
+ const h=harness();const song=h.ctx.D.temas[0];song.estudio.bpm=null;song.estudio.practiceBpm=null;
+ const reload=h.ctx.normalize(h.ctx.D).temas[0];assert.equal(reload.estudio.bpm,null);assert.equal(reload.estudio.practiceBpm,null);
+ h.set('BPM original',98);assert.equal(h.durable.temas[0].estudio.practiceBpm,98);
+});

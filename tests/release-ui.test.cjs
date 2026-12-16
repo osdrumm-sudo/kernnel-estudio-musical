@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-14-admin-song-info-v02/);
+  assert.match(sw, /kernnel-shell-2026-12-16-admin-prioridades-v01/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css','metriqa-player-bridge.js','metriqa-player-v02.html']) {
@@ -53,7 +53,7 @@ test('el transporte de Estudio permanece arriba en ambas apariencias y no depend
 test('Estudio ofrece un botón directo y accesible para restaurar el tempo original',()=>{
  assert.match(html,/<button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original"/);
  assert.match(html,/\$\('bpm-reset'\)\.addEventListener\('click',resetPracticeBpm\)/);
- assert.match(html,/reset\.disabled=!x\|\|x\.practiceBpm===x\.bpm/);
+ assert.match(html,/reset\.disabled=!x\|\|x\.bpm===null\|\|x\.practiceBpm===x\.bpm/);
 });
 
 test('el número de BPM abre un diálogo accesible de edición directa',()=>{
@@ -106,4 +106,22 @@ test('información de canción: fecha de la revisión visible y no de una revisi
  assert.equal(await date(song,{times:{[key]:4000}},async()=> 'edited'),4000);
  assert.equal(await date(song,{},async()=> 'edited'),null);
  assert.equal(await date(song,{times:{[key]:-1}},async()=> 'edited'),null);
+});
+
+test('pantalla completa utiliza API nativa o una vista ampliada reversible cuando no está disponible',async()=>{
+ const fn=html.slice(html.indexOf('function fullscreenElement('),html.indexOf('function initEvents('));
+ for(const mode of ['native','missing','rejected']){
+  const classes=new Set(),label={},button={setAttribute(k,v){this[k]=v},querySelector(){return label}},exit={hidden:true};
+  const document={body:{classList:{contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)}},documentElement:{}};
+  if(mode==='native'){
+   document.documentElement.requestFullscreen=async()=>{document.fullscreenElement=document.documentElement};
+   document.exitFullscreen=async()=>{document.fullscreenElement=null};
+  }else if(mode==='rejected')document.documentElement.requestFullscreen=async()=>{throw Error('bloqueado')};
+  const ctx={document,$:id=>id==='fullscreen-button'?button:exit,toast(){}};
+  vm.runInNewContext(fn,ctx);await ctx.toggleScoreFullscreen();
+  assert.equal(button['aria-pressed'],'true');assert.equal(exit.hidden,false);
+  assert.equal(classes.has('metriqa-focus-mode'),mode!=='native');
+  await ctx.exitScoreFullscreen();assert.equal(button['aria-pressed'],'false');assert.equal(exit.hidden,true);
+ }
+ assert.doesNotMatch(html,/id="jump-measure"|id="measure-dialog"/);
 });

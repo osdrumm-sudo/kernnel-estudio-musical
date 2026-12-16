@@ -1,3 +1,11 @@
+## 2026-12-16 · Administrador: mejoras prioritarias
+
+- Creación con BPM original opcional; valor indicado inicializa tempo de práctica.
+- Colores sugeridos por tipo de sección y nombre personalizado; confirmación de reemplazo ante superposición.
+- Selección directa de compás detenido y reinicio al pulsar Reproducir, con cuenta de preparación según métrica.
+- Pantalla completa nativa o ampliación reversible; se retira «Ir a compás».
+- Sin publicación en main; pendientes edición de secciones existentes y seguimiento/menú lateral de estudio.
+
 ## 2026-12-07 · Herramientas y resumen de estudio en Inicio
 
 - Herramientas: icono y etiqueta compactos; en Edición el mismo botón pasa al transporte y vuelve a la navegación al salir de Edición.
