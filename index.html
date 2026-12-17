@@ -143,7 +143,7 @@ html[data-metriqa-phone="true"] body.metriqa-player-active{padding-bottom:0!impo
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css?v=20261217-rail">
+<link rel="stylesheet" href="./study-mode.css?v=20261217-touch">
 <link rel="stylesheet" href="./onboarding.css">
 <style>
 /* Metriqa · navegación principal y herramientas, 2026-12-06. */
@@ -329,6 +329,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </section>
 <div class="hero edit-only"><div><h2 id="current-title">Selecciona una canción</h2><small id="current-meta">Tu biblioteca musical</small></div><div class="hero-side"><div class="song-edit-actions" role="group" aria-label="Cambios de la canción"><button id="save-song-edits" class="primary" type="button" disabled>Guardar</button><button id="cancel-song-edits" type="button" title="Deshacer cambios desde el último guardado manual" disabled>Cancelar</button></div><button id="rename-song" type="button" disabled>Renombrar</button><button id="exit-edit" type="button" title="Volver al repertorio">Salir</button><button class="danger" id="delete-song" type="button" disabled>Eliminar canción</button></div></div>
  <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button" aria-label="Detener" title="Detener"><span aria-hidden="true">■</span><span class="transport-control-label"> Detener</span></button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button>
+ <button id="study-touch-button" class="study-only" type="button" aria-haspopup="dialog" aria-controls="study-touch-choice" aria-label="Bloqueo táctil" title="Bloqueo táctil">🔒 <span class="touch-button-label">Táctil</span></button>
  <div class="transport-loop study-only" role="group" aria-label="Repetición">
   <button id="loop-button" type="button" aria-haspopup="dialog" aria-controls="loop-dialog">Loop</button>
   <button id="clear-loop" type="button" aria-label="Desactivar loop" title="Desactivar loop y volver a la canción completa" hidden>×</button>
@@ -343,6 +344,19 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </section>
 </main>
 <footer class="app-credits" aria-label="Créditos">Kernnel Estudio musical <span aria-hidden="true">·</span> <strong>Realizado por OSS/26</strong></footer>
+<dialog id="study-touch-choice"><h2>Bloqueo táctil</h2><p>¿Qué deseas controlar tocando la pantalla?</p>
+ <fieldset class="touch-source-options"><legend>Fuente de reproducción</legend>
+ <label><input type="radio" name="touch-source" value="click" checked> Clic / metrónomo</label>
+ <label><input type="radio" name="touch-source" value="audio"> Audio de la canción</label>
+ <label><input type="radio" name="touch-source" value="both"> Clic y audio</label></fieldset>
+ <p id="study-touch-info" role="status"></p><p>Un toque: reproducir o detener. Mantén 0,7 s: volver al inicio. Mantén el candado 1 s: desbloquear.</p>
+ <div class="dialog-actions"><form method="dialog"><button type="submit">Cancelar</button></form><button id="study-touch-activate" class="primary" type="button">Activar bloqueo</button></div>
+</dialog>
+<dialog id="study-touch-overlay" aria-label="Pantalla táctil bloqueada">
+ <button id="study-touch-surface" type="button" aria-label="Reproducir o detener"></button>
+ <div class="study-touch-indicator"><span id="study-touch-status" role="status"></span><small>Mantén 0,7 s para volver al inicio</small></div>
+ <button id="study-touch-unlock" type="button" title="Mantén 1 segundo para desbloquear" aria-label="Desbloquear: mantener 1 segundo o pulsar con teclado">🔒 <span>1 s</span></button>
+</dialog>
 <dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
 <dialog id="import-dialog"><h2>Revisar importación</h2><p id="import-description"></p><label class="field">Cómo importar<select id="import-mode"><option value="merge">Agregar sin sobrescribir (copias si hay coincidencias)</option><option value="replace">Reemplazar todos los datos actuales</option></select></label><div class="dialog-actions"><button id="import-cancel" type="button">Cancelar</button><button id="import-confirm" class="primary" type="button">Importar archivo</button></div></dialog>
 <input id="import-file" type="file" accept="application/json,.json" hidden>
@@ -488,7 +502,7 @@ function updateThemeColor(){
 }
 function applyPrefs(){const p=D.prefs;document.documentElement.dataset.theme=p.theme==='system'?'':p.theme;document.documentElement.dataset.contrast=String(!!p.highContrast);document.body.classList.toggle('big-controls',!!p.bigControls);document.body.classList.toggle('study',ui.study);document.body.classList.toggle('show-settings',!!ui.studyMenu);document.body.classList.toggle('mobile-menu',ui.mobileMenu);document.body.classList.toggle('sidebar-collapsed',ui.view==='home'?!ui.homeSidebarOpen:ui.study?!ui.studyMenu:ui.sidebarCollapsed);syncSidebarToggle();updateThemeColor()}
 function setField(container,contents){container.replaceChildren(...contents)}
-function renderAll(){applyPrefs();renderLibrary();renderSongEditor();renderMetronome();renderPractice();renderAppearance();renderData();renderTitle();renderScore();renderTransport();renderV2();window.MetriqaMusic?.render?.();window.MetriqaPlayer?.render?.()}
+function renderAll(){window.MetriqaTouchController?.refresh();if(!ui.study)document.querySelector('.work')?.style.removeProperty('--study-follow-tail');applyPrefs();renderLibrary();renderSongEditor();renderMetronome();renderPractice();renderAppearance();renderData();renderTitle();renderScore();renderTransport();renderV2();window.MetriqaMusic?.render?.();window.MetriqaPlayer?.render?.()}
 let editCheckpoint=null;
 function renderEditActions(t=current()){
  if(ui.view!=='edit'||!t){
@@ -1062,7 +1076,7 @@ function markMeasureStudied(measure,number){
 function renderTransport(){
  syncSectionEditorAvailability();
  const t=current(),x=t?setting(t):null,enabled=!!t;
- ['prev-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus'].forEach(id=>$(id).disabled=!enabled);
+ ['prev-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus','study-touch-button'].forEach(id=>$(id).disabled=!enabled);
  $('toolbar-bpm').textContent=`${x?.practiceBpm??'—'} BPM`;
  $('toolbar-bpm').setAttribute('aria-label',`Editar tempo de práctica: ${x?.practiceBpm??'—'} BPM`);
  $('toolbar-bpm').disabled=!enabled;
@@ -1117,7 +1131,7 @@ function pressTransportStop(){
  }
 }
 function stopMetro(){
- clock.stopArmed=null;clock.selectedMeasureStart=false;
+ clock.stopArmed=null;clock.selectedMeasureStart=false;clock.followRow=null;
  clock.token++;clearMetronomeTimers();
  clock.starting=false;clock.playing=false;clock.paused=false;clock.phase='idle';
  clock.cursor=null;clock.musicalPlan=null;clock.position=null;
@@ -1277,7 +1291,7 @@ function displayClockFrame(){
    setPlaybackStatus(`Preparación · compás ${position.preparationMeasure}/${clock.selectedMeasureStart?1:x.count} · pulso ${position.beatIndex+1}/${position.pulseCount}`);
   }else{
    setPlaybackStatus(`Compás ${measure} · pulso ${position.beatIndex+1}/${position.pulseCount}`);
-   if(x.scroll&&position.beatIndex===0){
+   if(!ui.study&&x.scroll&&position.beatIndex===0){
     const elem=document.querySelector(`.measure[data-measure="${measure}"]`);
     if(elem){const r=elem.getBoundingClientRect();
      const transport=document.querySelector('.transport');
@@ -1291,9 +1305,60 @@ function displayClockFrame(){
    }
   }
   visualUpdate();
+  if(ui.study&&position.phase==='play'&&x.scroll)followStudyMeasure(measure);
+  else if(!x.scroll)clock.followRow=null;
  }
  window.MetriqaMusic?.updatePlayback?.(current(),position);
  clock.raf=requestAnimationFrame(displayClockFrame);
+}
+function followStudyMeasure(number){
+ const elem=$('score').querySelector(`.measure[data-measure="${number}"]`);
+ if(!elem)return;
+ const rect=elem.getBoundingClientRect(),row=elem.closest('.scoreline'),rowTop=elem.offsetTop;
+ if(clock.followRow?.row===row&&Math.abs(clock.followRow.top-rowTop)<4)return;
+ clock.followRow={row,top:rowTop};
+ const transport=document.querySelector('.transport');
+ // El transporte fijo y la barra del Player delimitan el espacio útil.
+ const top=transport?Math.max(0,parseFloat(getComputedStyle(transport).top)||0)+transport.getBoundingClientRect().height:0;
+ const player=$('metriqa-player-host');
+ const bottom=player&&!player.hidden?Math.min(innerHeight,player.getBoundingClientRect().top):innerHeight;
+ if(bottom<=top+20)return;
+ const delta=window.MetriqaStudyTouch.followTarget(rect,top,bottom);
+ if(Math.abs(delta)>3){
+  const work=elem.closest('.work'),root=document.scrollingElement;
+  const missing=root?window.scrollY+delta-(root.scrollHeight-innerHeight):0;
+  if(work&&missing>0){const old=parseFloat(work.style.getPropertyValue('--study-follow-tail'))||0;work.style.setProperty('--study-follow-tail',Math.ceil(old+missing+4)+'px')}
+  window.scrollBy({top:delta,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ }
+}
+function prepareTouchClick(number,reset=false){
+ const t=current();if(!t)return;
+ // Reutiliza la selección de compás aprobada y su preparación de un compás.
+ if(reset){clock.tickRange=null;clock.loop=false;clock.playStart=1;clock.playEnd=t.notas.length}
+ goToMeasure(Math.max(1,Math.min(t.notas.length,number||clock.playStart||1)),{scroll:reset});
+}
+function initStudyTouch(){
+ const click={
+  ready:()=>!!current()&&setting(current()).practiceBpm!==null&&!sectionWritePending(current()),
+  running:()=>clock.playing||clock.starting,
+  start:()=>{if(clock.paused||clock.stopArmed)prepareTouchClick(clock.visualMeasure||clock.playStart);clock.selectedMeasureStart=true;startMetro()},
+  stop:()=>prepareTouchClick(clock.visualMeasure||clock.playStart),
+  reset:()=>prepareTouchClick(1,true)
+ };
+ const audio={
+  ready:()=>!!window.MetriqaPlayer?.touchState?.().ready,
+  running:()=>!!window.MetriqaPlayer?.touchState?.().playing,
+  start:()=>window.MetriqaPlayer?.touchCommand?.('start'),
+  stop:()=>window.MetriqaPlayer?.touchCommand?.('stop'),
+  reset:()=>window.MetriqaPlayer?.touchCommand?.('reset')
+ };
+ window.MetriqaTouchController=window.MetriqaStudyTouch.mount({
+  dialog:$('study-touch-overlay'),chooser:$('study-touch-choice'),trigger:$('study-touch-button'),
+  activate:$('study-touch-activate'),choices:document.querySelectorAll('input[name="touch-source"]'),info:$('study-touch-info'),
+  surface:$('study-touch-surface'),unlock:$('study-touch-unlock'),status:$('study-touch-status'),
+  context:()=>ui.study&&current()&&loadedStorage&&!document.body.classList.contains('auth-locked')?KEY+':'+current().id:null,
+  transports:{click,audio}
+ });
 }
 function scheduleTick(){
  if(!clock.playing||clock.paused||!clock.musicalPlan)return;
@@ -1326,7 +1391,7 @@ window.KernnelPrepareFragment=function(fragment){
   return true;
  }catch(e){toast('No se pudo preparar el fragmento: '+e.message);return false}
 };
-function goToMeasure(number){
+function goToMeasure(number,{scroll=true}={}){
  const t=current();if(!t||!Number.isInteger(number)||number<1||number>t.notas.length)return;
  stopMetro();
  if(ui.study){
@@ -1339,7 +1404,7 @@ function goToMeasure(number){
  clock.visualMeasure=number;
  visualUpdate();
  setPlaybackStatus(ui.study?`Compás ${number} seleccionado · pulsa Reproducir`:`Compás ${number}`);
- document.querySelector(`.measure[data-measure="${number}"]`)?.scrollIntoView({block:'center'});
+ if(scroll)document.querySelector(`.measure[data-measure="${number}"]`)?.scrollIntoView({block:'center'});
 }
 function stepMeasure(delta){
  const t=current();
@@ -1605,6 +1670,7 @@ window.KernnelBridge = Object.freeze({
 </dialog>
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
+<script src="./study-touch.js"></script>
 <script src="./ui-v2.js"></script>
 <script src="./metriqa-amber.js?v=20261206"></script>
 <script src="./metronome-audio.js"></script>
@@ -1622,7 +1688,7 @@ if(window.MetriqaDevice && !window.MetriqaDevice.phone){
 }
 </script>
 <script>
-initEvents();manageWake();window.MetriqaMusic?.init?.();
+initEvents();initStudyTouch();manageWake();window.MetriqaMusic?.init?.();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',updateThemeColor);
 document.querySelector('[data-rail-view]').addEventListener('click',()=>$('nav-home').click());
 document.querySelector('[data-rail-library]').addEventListener('click',()=>confirmLeaveEditV2(()=>{

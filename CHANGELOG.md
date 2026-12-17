@@ -1,3 +1,10 @@
+## 2026-12-17 · Administrador: control táctil y seguimiento de Estudio
+
+- Candado en el transporte de Estudio: elegir clic, audio disponible o ambos antes de activar una capa modal transparente que impide pulsar controles de la interfaz.
+- Toque: reproducir/detener. Mantener 0,7 s: detener y volver al inicio. Mantener el candado 1 s: desbloquear sin cambiar la reproducción. Al detener el clic, conserva el compás y reinicia con una cuenta de preparación según la métrica; el audio pausa y conserva su tiempo independiente.
+- Seguimiento por renglón real de la partitura, al 40% del espacio útil, con desplazamiento suave y respeto a la preferencia de movimiento reducido.
+- Sin publicación pública. Pruebas físicas de iPad/Safari y otros dispositivos pendientes.
+
 ## 2026-12-17 · Administrador: Estudio sin barra de navegación lateral
 
 - Se oculta exclusivamente la barra fija de accesos del extremo izquierdo en Estudio; se recupera su ancho en la apariencia ámbar y clásica, con márgenes simétricos y zonas seguras en pantallas táctiles.
