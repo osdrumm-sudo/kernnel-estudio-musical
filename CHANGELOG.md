@@ -1,3 +1,9 @@
+## 2026-12-17 · Administrador: Estudio sin barra de navegación lateral
+
+- Se oculta exclusivamente la barra fija de accesos del extremo izquierdo en Estudio; se recupera su ancho en la apariencia ámbar y clásica, con márgenes simétricos y zonas seguras en pantallas táctiles.
+- Inicio y Edición conservan su navegación, y el panel de herramientas desplegable, edición de secciones con clic detenido y transporte superior siguen disponibles.
+- Actualización de la caché PWA; sin publicación pública.
+
 ## 2026-12-17 · Administrador: editor de secciones
 
 - Editar, duplicar y eliminar marcas en línea, orden automático y barra proporcional.

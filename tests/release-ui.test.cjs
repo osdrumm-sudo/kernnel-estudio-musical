@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-17-admin-editor-secciones-v01/);
+  assert.match(sw, /kernnel-shell-2026-12-17-admin-estudio-sin-rail-v01/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css','metriqa-player-bridge.js','metriqa-player-v02.html']) {
@@ -47,7 +47,7 @@ test('el transporte de Estudio permanece arriba en ambas apariencias y no depend
  assert.match(css,/body\.app\.study \.transport\{order:-1\}/);
  assert.doesNotMatch(css,/transport-floating/);
  assert.doesNotMatch(html,/classList\.toggle\('transport-floating'/);
- assert.match(html,/study-mode\.css\?v=20261205c/);
+ assert.match(html,/study-mode\.css\?v=20261217-rail/);
 });
 
 test('Estudio ofrece un botón directo y accesible para restaurar el tempo original',()=>{
@@ -124,4 +124,18 @@ test('pantalla completa utiliza API nativa o una vista ampliada reversible cuand
   await ctx.exitScoreFullscreen();assert.equal(button['aria-pressed'],'false');assert.equal(exit.hidden,true);
  }
  assert.doesNotMatch(html,/id="jump-measure"|id="measure-dialog"/);
+});
+
+test('Estudio oculta exclusivamente la barra fija y recupera espacio horizontal en clásico y ámbar',()=>{
+ const css=file('study-mode.css');
+ assert.match(css,/body\.app\.study \.design-rail\{display:none!important\}/);
+ assert.match(css,/body\.app\.study\{margin-left:22px;margin-right:22px;margin-inline:max\(22px,env\(safe-area-inset-left,0px\)\) max\(22px,env\(safe-area-inset-right,0px\)\)\}/);
+ assert.match(css,/body\.app\.study\.mq-amber\{margin-left:18px;margin-right:18px;margin-inline:max\(18px,env\(safe-area-inset-left,0px\)\) max\(18px,env\(safe-area-inset-right,0px\)\)\}/);
+ assert.match(css,/@media screen and \(max-width:760px\)\{[\s\S]*?body\.app\.study\.mq-amber\{margin-left:8px;margin-right:8px;margin-inline:max\(8px,/);
+ assert.match(css,/body\.app\.study\.metriqa-focus-mode\{margin-left:0!important;margin-right:0!important;margin-inline:0!important\}/);
+ assert.doesNotMatch(css,/body\.app\.study \.sidebar\{display:none!important\}/);
+ assert.match(css,/\.sidebar>\.menu-unit:not\(\.menu-metronome\):not\(\.menu-practice\):not\(\.menu-song\)/);
+ assert.match(html,/<nav class="design-rail" aria-label="Accesos rápidos">/);
+ assert.match(html,/<button id="nav-home"/);assert.match(html,/<button id="nav-edit"/);
+ assert.match(html,/classList\.toggle\('study',ui\.study\)/);
 });

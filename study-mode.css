@@ -4,7 +4,18 @@ body.app.study .study-score-label{display:block;font-size:1.05rem;margin-bottom:
 body.app.study .sidebar>.sidebar-group{display:none!important}
 body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice):not(.menu-song){display:none!important}
 body.app.study :is(.mq-song-change,.mq-theme-toggle,#profile-button,#evaluation-entry,#nav-repertoires,.rail-social,.design-rail a){display:none!important}
-body.app.study .design-rail [data-rail-library]{display:none!important}
+/* Ocultar únicamente la navegación fija de la izquierda en Estudio.
+   Herramientas (.sidebar), la cabecera y el transporte son independientes. */
+@media screen{
+ body.app.study .design-rail{display:none!important}
+ body.app.study{margin-left:22px;margin-right:22px;margin-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
+ body.app.study.mq-amber{margin-left:18px;margin-right:18px;margin-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+ body.app.study.metriqa-focus-mode{margin-left:0!important;margin-right:0!important;margin-inline:0!important}
+}
+@media screen and (max-width:760px){
+ body.app.study{margin-left:10px;margin-right:10px;margin-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+ body.app.study.mq-amber{margin-left:8px;margin-right:8px;margin-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+}
 body.app.study .work{display:flex;flex-direction:column}
 body.app.study.mq-amber .mq-studio{display:contents}
 body.app.study .mq-stage{order:0}
