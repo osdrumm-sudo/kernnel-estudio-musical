@@ -44,22 +44,32 @@ test('controlador modal selecciona fuente, procesa pulsación única, ignora arr
   showModal(){this.open=true},close(){this.open=false;this.dispatch('close')},focus(){},setAttribute(k,v){this.attrs[k]=v},
   contains(el){return this===el},setPointerCapture(){}
  });
- const dialog=target(),chooser=target(),trigger=target(),activate=target(),info=target(),surface=target(),unlock=target(),status=target();
+ const dialog=target(),chooser=target(),trigger=target(),activate=target(),info=target(),surface=target(),unlock=target(),status=target(),actionLabel=target();
  const choices=['click','audio','both'].map(value=>({...target(),value,checked:false}));
  let key='account:song',playing=false,starts=0,stops=0;
- const controller=mount({dialog,chooser,trigger,activate,choices,info,surface,unlock,status,context:()=>key,transports:{
+ const controller=mount({dialog,chooser,trigger,activate,choices,info,surface,unlock,status,actionLabel,context:()=>key,transports:{
   click:{ready:()=>true,running:()=>playing,start(){starts++;playing=true},stop(){stops++;playing=false},reset(){playing=false}},
   audio:{ready:()=>false,running:()=>false,start(){throw Error('not ready')},stop(){},reset(){}}
  }});
  try{
   trigger.dispatch('click');assert.equal(chooser.open,true);assert.equal(choices[0].checked,true);assert.equal(choices[1].disabled,true);
-  activate.dispatch('click');assert.equal(chooser.open,false);assert.equal(dialog.open,true);
+  activate.dispatch('click');assert.equal(chooser.open,false);assert.equal(dialog.open,true);assert.equal(actionLabel.textContent,'▶ PLAY');
   dialog.dispatch('pointerdown',{target:surface});dialog.dispatch('pointerup',{target:surface});
-  const click=dialog.dispatch('click',{target:surface});assert.equal(click.prevented,true);assert.equal(starts,1);
+  const click=dialog.dispatch('click',{target:surface});assert.equal(click.prevented,true);assert.equal(starts,1);assert.equal(actionLabel.textContent,'■ STOP');assert.equal(surface.attrs['data-running'],'true');
   dialog.dispatch('pointerdown',{target:surface});dialog.dispatch('pointermove',{clientX:130});dialog.dispatch('pointerup',{clientX:100});assert.equal(stops,0);
   dialog.dispatch('pointerdown',{target:unlock});dialog.dispatch('pointerup',{target:unlock});assert.equal(dialog.open,true);
-  dialog.dispatch('pointerdown',{target:surface});dialog.dispatch('pointerup',{target:surface});assert.equal(stops,1);
+  dialog.dispatch('pointerdown',{target:surface});dialog.dispatch('pointerup',{target:surface});assert.equal(stops,1);assert.equal(actionLabel.textContent,'▶ PLAY');
   dialog.dispatch('cancel');assert.equal(dialog.open,true);
   key='another account';controller.refresh();assert.equal(dialog.open,false);
  }finally{controller.close()}
+});
+
+test('transporte de 66 px, PLAY/STOP visible de 132 px y PWA instalable con nombre Metriqa',()=>{
+ const css=read('study-mode.css'),html=read('index.html'),manifest=JSON.parse(read('manifest.webmanifest'));
+ assert.match(css,/--study-control-size:66px/);
+ assert.match(css,/\.transport-row button\{min-height:var\(--study-control-size\);min-width:var\(--study-control-size\)/);
+ assert.match(css,/\.study-touch-indicator\{[^}]*min-height:132px/);
+ assert.match(css,/#study-touch-surface\{position:absolute;inset:0;width:100%;height:100%/);
+ assert.match(html,/<strong id="study-touch-action" aria-hidden="true">▶ PLAY<\/strong>/);
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.id,'./');assert.equal(manifest.short_name,'Metriqa');
 });

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kernnel Estudio musical">
+<meta name="apple-mobile-web-app-title" content="Metriqa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Kernnel Estudio musical</title>
 <style>
@@ -143,7 +143,7 @@ html[data-metriqa-phone="true"] body.metriqa-player-active{padding-bottom:0!impo
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css">
-<link rel="stylesheet" href="./study-mode.css?v=20261217-touch">
+<link rel="stylesheet" href="./study-mode.css?v=20261217-touch-large">
 <link rel="stylesheet" href="./onboarding.css">
 <style>
 /* Metriqa · navegación principal y herramientas, 2026-12-06. */
@@ -353,8 +353,9 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <div class="dialog-actions"><form method="dialog"><button type="submit">Cancelar</button></form><button id="study-touch-activate" class="primary" type="button">Activar bloqueo</button></div>
 </dialog>
 <dialog id="study-touch-overlay" aria-label="Pantalla táctil bloqueada">
- <button id="study-touch-surface" type="button" aria-label="Reproducir o detener"></button>
- <div class="study-touch-indicator"><span id="study-touch-status" role="status"></span><small>Mantén 0,7 s para volver al inicio</small></div>
+ <button id="study-touch-surface" type="button" aria-label="Reproducir o detener" data-running="false">
+  <span class="study-touch-indicator"><strong id="study-touch-action" aria-hidden="true">▶ PLAY</strong><span id="study-touch-status" role="status"></span><small>Toca cualquier lugar · Mantén 0,7 s para reiniciar</small></span>
+ </button>
  <button id="study-touch-unlock" type="button" title="Mantén 1 segundo para desbloquear" aria-label="Desbloquear: mantener 1 segundo o pulsar con teclado">🔒 <span>1 s</span></button>
 </dialog>
 <dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
@@ -1355,7 +1356,7 @@ function initStudyTouch(){
  window.MetriqaTouchController=window.MetriqaStudyTouch.mount({
   dialog:$('study-touch-overlay'),chooser:$('study-touch-choice'),trigger:$('study-touch-button'),
   activate:$('study-touch-activate'),choices:document.querySelectorAll('input[name="touch-source"]'),info:$('study-touch-info'),
-  surface:$('study-touch-surface'),unlock:$('study-touch-unlock'),status:$('study-touch-status'),
+  surface:$('study-touch-surface'),unlock:$('study-touch-unlock'),status:$('study-touch-status'),actionLabel:$('study-touch-action'),
   context:()=>ui.study&&current()&&loadedStorage&&!document.body.classList.contains('auth-locked')?KEY+':'+current().id:null,
   transports:{click,audio}
  });

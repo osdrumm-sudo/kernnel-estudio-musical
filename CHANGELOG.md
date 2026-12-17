@@ -1,3 +1,9 @@
+## 2026-12-17 · Estudio: controles grandes para ensayo
+
+- Controles del transporte de Estudio con área táctil mínima de 66 px (+50 % frente a 44 px) en ambas apariencias; grupos adaptables a la pantalla.
+- Play/Stop visible en la capa bloqueada, con cara de 132 px de alto (3× el control táctil de referencia), estado dinámico y área activa de pantalla completa. Se conservan los gestos. En pantallas horizontales extremadamente bajas, la cara visible se ajusta para no tapar la partitura.
+- La PWA conserva identidad y datos, y su nombre de instalación se actualiza a Metriqa. Pruebas reales en iPad pendientes.
+
 ## 2026-12-17 · Administrador: control táctil y seguimiento de Estudio
 
 - Candado en el transporte de Estudio: elegir clic, audio disponible o ambos antes de activar una capa modal transparente que impide pulsar controles de la interfaz.
