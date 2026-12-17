@@ -59,17 +59,17 @@ body.app.study .mq-position input[type=range]::-webkit-slider-thumb{margin-top:-
 body.app.study .mq-position input[type=range]::-moz-range-track{height:4px;background:var(--border);border-radius:4px}
 /* Transporte superior permanente, con su espacio inicial reservado en el flujo. */
 body.app.study .transport,body.app.study.mq-amber .transport{position:sticky;inset:auto;top:max(0px,env(safe-area-inset-top,0px));width:100%;max-height:none;overflow:visible;margin:0;padding:8px;z-index:65;box-shadow:var(--shadow)}
-body.app.study .transport-row,body.app.study.mq-amber .transport-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{min-height:44px;padding:7px 9px;font-size:.875rem}
-body.app.study #play-button{flex:1;min-width:105px;font-size:.875rem}
-body.app.study #stop-button{width:44px;min-width:44px;padding-inline:0}
+body.app.study .transport-row,body.app.study.mq-amber .transport-row{--study-control-size:66px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{min-height:var(--study-control-size);min-width:var(--study-control-size);padding:10px 13px;font-size:1.125rem}
+body.app.study #play-button,body.app.study.mq-amber #play-button{flex:1;min-width:158px;min-height:var(--study-control-size);font-size:1.125rem;padding:10px 13px}
+body.app.study #stop-button,body.app.study.mq-amber #stop-button{width:var(--study-control-size);min-width:var(--study-control-size);padding-inline:0}
 body.app.study #stop-button .transport-control-label{display:none}
 body.app.study .transport-compact-label{display:inline}
-body.app.study .transport-loop,body.app.study.mq-amber .transport-loop{padding:0;border:0;background:transparent;gap:3px}
-body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{padding:0;border:0;background:transparent;gap:5px}
+body.app.study .transport-loop,body.app.study.mq-amber .transport-loop{padding:0;border:0;background:transparent;gap:5px;max-width:100%;flex-wrap:wrap;justify-content:center}
+body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{padding:0;border:0;background:transparent;gap:5px;max-width:100%;min-width:0}
 body.app.study .tempo-reference{display:none}
 body.app.study .tempo-adjustment{gap:7px}
-body.app.study #toolbar-bpm{font-size:.875rem;white-space:nowrap}
+body.app.study #toolbar-bpm,body.app.study.mq-amber #toolbar-bpm{font-size:1.125rem;white-space:nowrap}
 body.app.study .beatstrip{margin-top:5px;gap:8px;min-height:22px}
 body.app.study #playback-status{font-size:.875rem}
 body.app.study .score-heading{padding-bottom:8px}
@@ -103,27 +103,27 @@ body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padd
 
 /* Evita que el desplazamiento programado o el foco queden detrás del transporte. */
 @media screen{
- body.app.study .work{--study-transport-offset:125px}
+ body.app.study .work{--study-transport-offset:155px}
  body.app.study .work :is(.scorebox,.measure,#metriqa-mini-editor,.mq-position,.mq-columns){scroll-margin-top:var(--study-transport-offset)}
 }
 @media screen and (max-width:760px){
  body.app.study .shell,body.app.study.mq-amber .shell{padding-bottom:16px}
- body.app.study .work{--study-transport-offset:175px}
+ body.app.study .work{--study-transport-offset:220px}
 }
 @media screen and (max-height:450px) and (min-width:560px){
  body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{flex-basis:auto}
  body.app.study .transport{padding:5px}
  body.app.study .beatstrip{display:none}
- body.app.study .work{--study-transport-offset:100px}
+ body.app.study .work{--study-transport-offset:155px}
 }
 
 /* Restaurar tempo original sin abrir ajustes; conserva la altura táctil. */
 body.app.study .tempo-adjustment{flex-wrap:wrap;justify-content:center;max-width:100%;gap:5px}
-body.app.study #bpm-reset{min-width:58px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.app.study #bpm-reset{min-width:87px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* El número del tempo es también un control de edición directa. */
 #toolbar-bpm{min-height:44px;min-width:88px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;border-style:dashed}
-body.app.study #toolbar-bpm{min-width:88px;padding-inline:7px}
+body.app.study #toolbar-bpm,body.app.study.mq-amber #toolbar-bpm{min-width:132px;min-height:var(--study-control-size);padding-inline:10px}
 #bpm-number{width:100%;min-height:44px;font-size:16px}
 #bpm-dialog{max-width:calc(100vw - 24px)}
 
@@ -138,12 +138,28 @@ body.app.study #toolbar-bpm{min-width:88px;padding-inline:7px}
 #study-touch-overlay[open]{display:block}
 #study-touch-surface{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;outline:none;touch-action:none;cursor:pointer}
 #study-touch-surface:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.study-touch-indicator{position:absolute;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 105px);padding:6px 12px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow);pointer-events:none;text-align:center;line-height:1.3}
-.study-touch-indicator small{display:block;font-size:11px;color:var(--muted)}
+/* La pantalla entera continúa siendo el botón. La cara visible es tres veces
+   la referencia táctil de 44 px (132 px), situada abajo para no tapar el compás. */
+.study-touch-indicator{position:absolute;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 146px));min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 12px;border-radius:18px;background:var(--panel);color:var(--ink);border:3px solid var(--accent);box-shadow:var(--shadow);pointer-events:none;text-align:center;line-height:1.2}
+#study-touch-action{display:block;font-size:clamp(30px,5vw,44px);font-weight:850;line-height:1.1;letter-spacing:.02em}
+#study-touch-surface[data-running="true"] .study-touch-indicator{border-color:#e5484d}
+#study-touch-status{display:block;font-size:15px;font-weight:700}
+.study-touch-indicator small{display:block;font-size:11px;color:var(--muted);line-height:1.25}
+/* En pantallas de muy poca altura (teléfono horizontal), mantener visible la partitura. */
+@media(max-height:430px){
+ .study-touch-indicator{min-height:min(132px,28vh);padding:5px 8px;gap:3px}
+ #study-touch-action{font-size:clamp(25px,5vh,36px)}
+ .study-touch-indicator small{font-size:10px}
+}
 #study-touch-unlock{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));min-width:56px;min-height:48px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);touch-action:none}
 #study-touch-unlock span{font-size:12px}
-body.app.study #study-touch-button{min-width:44px;white-space:nowrap}
-@media(max-width:520px){.touch-button-label{display:none}}
+body.app.study #study-touch-button,body.app.study .transport-loop #clear-loop{min-width:var(--study-control-size);white-space:nowrap}
+@media(max-width:520px){
+ .touch-button-label{display:none}
+ body.app.study #play-button,body.app.study.mq-amber #play-button{min-width:132px}
+ body.app.study #toolbar-bpm,body.app.study.mq-amber #toolbar-bpm{min-width:105px}
+ body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{padding-inline:8px;font-size:1rem}
+}
 /* La fila se identifica incluso si una línea de cuatro compases se parte en dos.
    Solo se reserva el espacio final que realmente necesita el seguimiento. */
 @media screen{

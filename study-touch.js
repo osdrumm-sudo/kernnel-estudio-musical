@@ -22,7 +22,7 @@
   const center=rect.top+rect.height/2;
   return center-(top+Math.max(0,bottom-top)*.40);
  }
- function mount({dialog,chooser,trigger,activate,choices,info,surface,unlock,status,context,transports}){
+ function mount({dialog,chooser,trigger,activate,choices,info,surface,unlock,status,actionLabel,context,transports}){
   let mode='click',binding=null,pointer=null,interval=null;
   const label={click:'Clic',audio:'Audio',both:'Clic + audio'};
   function valid(){return binding!==null&&context()===binding}
@@ -30,9 +30,12 @@
    if(!valid()){if(dialog.open)close();return}
    const sources=selectedSources(mode).map(k=>transports[k]);
    const ready=sources.every(s=>s.ready()),playing=sources.some(s=>s.running());
-   const next=label[mode]+' · '+(playing?'Toca para detener':!ready?'No disponible':'Toca para reproducir');
+   const next=label[mode]+' · '+(playing?'Reproduciendo':!ready?'No disponible':'Detenido');
    if(status.textContent!==next)status.textContent=next;
-   surface.setAttribute('aria-label',next+'; mantener 0,7 segundos para volver al inicio');
+   const action=playing?'■ STOP':ready?'▶ PLAY':'No disponible';
+   if(actionLabel&&actionLabel.textContent!==action)actionLabel.textContent=action;
+   surface.setAttribute('data-running',String(playing));
+   surface.setAttribute('aria-label',next+'; '+(playing?'toca para detener':'toca para reproducir')+'; mantener 0,7 segundos para volver al inicio');
   }
   function close(){
    clearInterval(interval);interval=null;pointer=null;binding=null;
