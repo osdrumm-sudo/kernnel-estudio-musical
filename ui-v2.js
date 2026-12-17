@@ -88,7 +88,7 @@ function returnToRepertoireV2(){
 }
 function confirmLeaveEditV2(action){
   if(ui.view!=='edit'||!current()){action();return}
-  if(!loadedStorage||editCheckpoint?.saving){toast('Espera a que termine el guardado.');return}
+  if(!loadedStorage||editCheckpoint?.saving||(typeof sectionWritePending==='function'&&sectionWritePending(current()))){toast('Espera a que termine el guardado.');return}
   pendingEditNavigationV2=action;
   $('leave-edit-status').textContent='';
   $('leave-edit-dialog').showModal();

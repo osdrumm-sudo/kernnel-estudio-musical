@@ -2,7 +2,7 @@
 .study-score-label{display:none}
 body.app.study .study-score-label{display:block;font-size:1.05rem;margin-bottom:4px;color:var(--ink)}
 body.app.study .sidebar>.sidebar-group{display:none!important}
-body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice){display:none!important}
+body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice):not(.menu-song){display:none!important}
 body.app.study :is(.mq-song-change,.mq-theme-toggle,#profile-button,#evaluation-entry,#nav-repertoires,.rail-social,.design-rail a){display:none!important}
 body.app.study .design-rail [data-rail-library]{display:none!important}
 body.app.study .work{display:flex;flex-direction:column}

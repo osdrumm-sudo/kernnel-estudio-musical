@@ -169,3 +169,115 @@ test('normalización conserva explícitamente BPM sin definir y conserva el valo
  const reload=h.ctx.normalize(h.ctx.D).temas[0];assert.equal(reload.estudio.bpm,null);assert.equal(reload.estudio.practiceBpm,null);
  h.set('BPM original',98);assert.equal(h.durable.temas[0].estudio.practiceBpm,98);
 });
+
+function sectionSet(h,sections){
+ const song=h.ctx.D.temas[0];
+ song.secciones=sections.map(([nombre,desde,hasta,color='#64748b'],i)=>({id:'sec'+i,nombre,desde,hasta,color}));
+ h.ctx.editCheckpoint.song=copy(song);
+ h.ctx.ui.sectionDraft=null;h.ctx.renderAll();
+}
+function clickByLabel(h,aria){
+ const el=h.all(h.$('song-editor')).find(e=>e.attributes['aria-label']===aria);
+ assert.ok(el,aria);el.dispatch('click');return el;
+}
+function sectionRanges(song){return JSON.parse(JSON.stringify(song.secciones.map(s=>[s.nombre,s.desde,s.hasta,s.color])))}
+test('edición se abre bajo la sección seleccionada y conserva el identificador y color',()=>{
+ const h=harness();
+ sectionSet(h,[['Coro',13,20,'#15803d'],['Intro',1,4],['Verso',5,12,'#2563eb']]);
+ clickByLabel(h,'Editar sección Verso');
+ const list=h.all(h.$('song-editor')).find(e=>e.className==='stack section-editor-list');
+ assert.ok(list);assert.equal(list.children[2].tagName,'FORM','formulario inmediatamente debajo de Verso');
+ assert.equal(h.control('Nombre').value,'Verso');
+ assert.equal(h.control('Compás inicial').value,'5');assert.equal(h.control('Color').value,'#2563eb');
+ h.set('Nombre','Verso principal');h.set('Color','#123456');h.submit();
+ assert.equal(h.durable.temas[0].secciones[1].id,'sec2');
+ assert.deepEqual(sectionRanges(h.durable.temas[0]),[['Intro',1,4,'#64748b'],['Verso principal',5,12,'#123456'],['Coro',13,20,'#15803d']]);
+ h.ctx.cancelSongEdits();assert.equal(h.ctx.D.temas[0].secciones[1].nombre,'Verso principal');
+});
+test('cambio de duración exige elección: solo límites y confirmación de superposición',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12],['Coro',13,20]]);
+ clickByLabel(h,'Editar sección Intro');h.set('Compás final',6);h.submit();
+ assert.equal(h.writes.length,0);assert.match(h.$('toast').textContent,/Elige si quieres/);
+ h.set('Al cambiar la duración','bounds');h.ctx.confirm=()=>false;h.submit();assert.equal(h.writes.length,0);
+ h.ctx.confirm=()=>true;h.submit();
+ assert.deepEqual(sectionRanges(h.durable.temas[0]),[['Intro',1,6,'#64748b'],['Coro',13,20,'#64748b']]);
+});
+test('desplazar los límites posteriores no altera compases, anotaciones, estrellas ni datos del minieditor',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12],['Coro',13,20]]);
+ const song=h.ctx.D.temas[0];
+ song.notas[4]='Anotación real de prueba';song.nombres[4]='Entrada';song.tiempos[4]=[{txt:'Pulso',color:'#123456',img:null}];
+ song.estudio.marcadores=[5,13];song.estudio.last={start:5,end:12,loop:true};
+ h.ctx.window.MetriqaMusicCore=require('../music-core.js');h.ctx.window.MetriqaMusicCore.ensure(song);
+ h.ctx.editCheckpoint.song=copy(song);
+ const original=copy(song);
+ clickByLabel(h,'Editar sección Intro');h.set('Compás final',6);h.set('Al cambiar la duración','shift');
+ h.ctx.confirm=()=>false;h.submit();assert.equal(h.writes.length,0);
+ h.ctx.confirm=()=>true;h.submit();
+ const saved=h.durable.temas[0];
+ assert.deepEqual(sectionRanges(saved),[['Intro',1,6,'#64748b'],['Verso',7,14,'#64748b'],['Coro',15,22,'#64748b']]);
+ for(const key of ['notas','nombres','tiempos','musica','estudio'])assert.deepEqual(saved[key],original[key],key+' intacto');
+ h.ctx.cancelSongEdits();assert.deepEqual(sectionRanges(h.ctx.D.temas[0]),sectionRanges(saved));
+});
+test('un desplazamiento hacia atrás conserva duración de secciones y espacios',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,6],['Verso',8,12],['Coro',15,24]]);
+ clickByLabel(h,'Editar sección Intro');h.set('Compás final',4);h.set('Al cambiar la duración','shift');h.submit();
+ assert.deepEqual(sectionRanges(h.durable.temas[0]),[['Intro',1,4,'#64748b'],['Verso',6,10,'#64748b'],['Coro',13,22,'#64748b']]);
+});
+test('desplazamiento sin espacio no modifica ni guarda ninguna sección',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12],['Coro',13,24]]);
+ const before=copy(h.ctx.D.temas[0]);
+ clickByLabel(h,'Editar sección Intro');h.set('Compás final',6);h.set('Al cambiar la duración','shift');h.submit();
+ assert.match(h.$('toast').textContent,/No hay espacio/);assert.equal(h.writes.length,0);
+ assert.deepEqual(copy(h.ctx.D.temas[0]),before);
+});
+test('duplicar propone un rango libre, copia solo marca y evita reemplazar el original',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12]]);
+ clickByLabel(h,'Duplicar sección Intro');assert.equal(h.control('Nombre').value,'Intro');
+ assert.equal(h.control('Compás inicial').value,'13');assert.equal(h.control('Compás final').value,'16');
+ h.set('Compás inicial',2);h.set('Compás final',5);h.submit();assert.equal(h.writes.length,0);assert.match(h.$('toast').textContent,/original/);
+ h.set('Compás inicial',13);h.set('Compás final',16);h.submit();
+ assert.deepEqual(sectionRanges(h.durable.temas[0]),[['Intro',1,4,'#64748b'],['Verso',5,12,'#64748b'],['Intro',13,16,'#64748b']]);
+ assert.notEqual(h.durable.temas[0].secciones[0].id,h.durable.temas[0].secciones[2].id);
+});
+test('sin intervalo libre, duplicar deja los límites vacíos para elegir y no reemplaza automáticamente',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,8],['Verso',9,24]]);
+ clickByLabel(h,'Duplicar sección Intro');assert.equal(h.control('Compás inicial').value,'');assert.equal(h.control('Compás final').value,'');
+ h.submit();assert.equal(h.writes.length,0);
+});
+test('eliminar solo la marca conserva datos del compás y se guarda de forma recuperable ante fallo',()=>{
+ const h=harness({delayed:true});sectionSet(h,[['Intro',1,4],['Verso',5,12]]);
+ h.ctx.D.temas[0].notas[0]='No borrar';h.ctx.D.temas[0].tiempos[0]=[{txt:'Fíjate'}];
+ h.ctx.confirm=()=>false;clickByLabel(h,'Eliminar sección Intro');assert.equal(h.writes.length,0);
+ h.ctx.confirm=()=>true;clickByLabel(h,'Eliminar sección Intro');assert.equal(h.writes.length,1);
+ h.callbacks[0](false);assert.equal(h.ctx.D.temas[0].secciones.length,2);
+ clickByLabel(h,'Eliminar sección Intro');h.callbacks[1](true);
+ assert.equal(h.durable.temas[0].secciones.length,1);assert.equal(h.durable.temas[0].notas[0],'No borrar');
+ assert.equal(h.durable.temas[0].tiempos[0][0].txt,'Fíjate');
+ h.ctx.cancelSongEdits();assert.equal(h.ctx.D.temas[0].secciones.length,1);
+});
+test('en Estudio únicamente secciones son editables y solo si no hay clic activo ni pausado',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12]]);
+ h.ctx.ui.study=true;h.ctx.ui.view='study';h.ctx.editCheckpoint=null;h.ctx.renderAll();
+ assert.equal(h.control('BPM original'),undefined);
+ clickByLabel(h,'Editar sección Intro');h.set('Nombre','Entrada');
+ for(const state of ['playing','starting','paused']){
+  h.ctx.clock[state]=true;h.ctx.syncSectionEditorAvailability();
+  assert.equal(h.$('section-editor-controls').disabled,true);
+  h.submit();assert.equal(h.writes.length,0);
+  h.ctx.clock[state]=false;
+ }
+ h.ctx.syncSectionEditorAvailability();assert.equal(h.$('section-editor-controls').disabled,false);
+ h.submit();assert.equal(h.durable.temas[0].secciones[0].nombre,'Entrada');
+});
+test('cambio remoto de las marcas no permite guardar un borrador obsoleto',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',5,12]]);
+ clickByLabel(h,'Editar sección Intro');h.set('Nombre','Entrada');
+ const form=h.form();h.ctx.D.temas[0].secciones[0].nombre='Otra versión';
+ form.dispatch('submit');assert.equal(h.writes.length,0);assert.match(h.$('toast').textContent,/cambiaron/);
+});
+test('la barra proporcional representa huecos y todos los compases, incluso marcas superpuestas heredadas',()=>{
+ const h=harness();sectionSet(h,[['Intro',1,4],['Verso',4,8],['Coro',13,20]]);
+ const segments=h.all(h.$('song-editor')).filter(e=>e.className==='section-timeline-segment');
+ assert.deepEqual(segments.map(e=>[e.attributes['data-start'],e.attributes['data-end']]),[['1','3'],['4','4'],['5','8'],['9','12'],['13','20'],['21','24']]);
+ assert.match(segments[1].style.cssText,/repeating-linear-gradient/);
+});

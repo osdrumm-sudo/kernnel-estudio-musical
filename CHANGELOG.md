@@ -1,3 +1,9 @@
+## 2026-12-17 · Administrador: editor de secciones
+
+- Editar, duplicar y eliminar marcas en línea, orden automático y barra proporcional.
+- Al cambiar la duración, elegir límites o desplazar marcas posteriores sin mover notas. Aviso y cero cambios si falta espacio; confirmación de superposición.
+- Acceso también en Estudio mediante Herramientas, solo con el clic detenido. Guardado local y pruebas de regresión; sin publicación pública.
+
 ## 2026-12-16 · Administrador: mejoras prioritarias
 
 - Creación con BPM original opcional; valor indicado inicializa tempo de práctica.
