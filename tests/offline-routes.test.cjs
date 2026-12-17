@@ -17,7 +17,9 @@ function harness(scopePath='/'){
  const caches={open,async keys(){return [...stores.keys()]},async delete(name){return stores.delete(name)}};
  const self={registration:{scope},location:{origin:'https://qa.test'},addEventListener:(name,fn)=>{handlers[name]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
  const fetch=async request=>{network.push(key(request));if(offline)throw Error('sin red');const r=new Response('APP ONLINE');Object.defineProperty(r,'url',{value:redirect||key(request)});return r};
- vm.runInNewContext(source,{self,caches,fetch,URL,Response},{filename:'sw.js'});
+ const context=vm.createContext({self,caches,fetch,URL,Response});
+ context.importScripts=(...scripts)=>{for(const script of scripts){const file=path.resolve(root,script);assert.ok(file.startsWith(root+path.sep));vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:script});}};
+ vm.runInContext(source,context,{filename:'sw.js'});
  async function emit(name,request){
   const waits=[],event={request,waitUntil(p){waits.push(p)},respondWith(p){this.response=p}};
   handlers[name](event);const response=await event.response;await Promise.all(waits);return {handled:Boolean(event.response),response};
@@ -39,7 +41,7 @@ test('la instalación incluye recursos vigentes y la activación retira solo cac
  const h=harness();h.stores.set('kernnel-shell-anterior',new Map());h.stores.set('otra-aplicacion',new Map());await h.emit('install');await h.emit('activate');
  assert.equal(h.stores.has('kernnel-shell-anterior'),false);assert.equal(h.stores.has('otra-aplicacion'),true);
  h.setOffline(true);const css=await h.emit('fetch',h.request('/mobile-usability.css','cors'));assert.equal(await css.response.text(),'mobile-usability.css');
- for(const asset of ['/study-mode.css?v=20261205c','/metriqa-amber.js?v=20261206','/metronome-audio.js']){
+ for(const asset of ['/study-mode.css?v=20261217-touch','/metriqa-amber.js?v=20261206','/metronome-audio.js']){
   const result=await h.emit('fetch',h.request(asset,'cors'));assert.equal(result.response.status,200,asset);
  }
  assert.equal(await (await h.emit('fetch',h.request('/index.html'))).response.text(),'APP');

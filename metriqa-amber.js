@@ -42,7 +42,7 @@
     return sectionList(t).find(s=>n>=s.desde&&n<=s.hasta)||{id:'free',nombre:'Sin sección',desde:n,hasta:n};
   }
   function selectMeasure(n){
-    const t=current();if(!t)return;
+    const t=current();if(!t||clock.playing||clock.starting)return;
     state.measure=Math.max(1,Math.min(t.notas.length,Number(n)||1));
     goToMeasure(state.measure);
     renderStudioAmber();
@@ -123,7 +123,7 @@
     const t=current();if(!t)return;
     const x=setting(t),n=currentMeasure(),s=getSection(t,n);
     applyPalette();
-    const activeMeter=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm)[n-1]:null;
+    const activeMeter=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm??120)[n-1]:null;
     const meterLabel=activeMeter?(activeMeter.numerator+'/'+activeMeter.denominator):x.meter;
     state.measure=n;
     const songSelect=$a('mq-song-select');
@@ -136,7 +136,7 @@
       songSelect.value=t.id;
     }
     setText('mq-song-name',t.nombre);
-    setText('mq-song-details',meterLabel+' · '+x.practiceBpm+' BPM de práctica · '+t.notas.length+' compases');
+    setText('mq-song-details',meterLabel+' · '+(x.practiceBpm??'—')+' BPM de práctica · '+t.notas.length+' compases');
     setText('mq-section-name',s.nombre);
     setText('mq-section-range','Compases '+s.desde+'–'+s.hasta);
     setText('mq-meter',meterLabel);

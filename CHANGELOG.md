@@ -1,3 +1,30 @@
+## 2026-12-17 · Estudio: control táctil y seguimiento de Estudio
+
+- Candado en el transporte de Estudio: elegir clic, audio disponible o ambos antes de activar una capa modal transparente que impide pulsar controles de la interfaz.
+- Toque: reproducir/detener. Mantener 0,7 s: detener y volver al inicio. Mantener el candado 1 s: desbloquear sin cambiar la reproducción. Al detener el clic, conserva el compás y reinicia con una cuenta de preparación según la métrica; el audio pausa y conserva su tiempo independiente.
+- Seguimiento por renglón real de la partitura, al 40% del espacio útil, con desplazamiento suave y respeto a la preferencia de movimiento reducido.
+- Publicación autorizada el 17/12/2026. Pruebas físicas de iPad/Safari y otros dispositivos pendientes.
+
+## 2026-12-17 · Estudio sin barra de navegación lateral
+
+- Se oculta exclusivamente la barra fija de accesos del extremo izquierdo en Estudio; se recupera su ancho en la apariencia ámbar y clásica, con márgenes simétricos y zonas seguras en pantallas táctiles.
+- Inicio y Edición conservan su navegación, y el panel de herramientas desplegable, edición de secciones con clic detenido y transporte superior siguen disponibles.
+- Actualización de la caché PWA.
+
+## 2026-12-17 · Estudio: editor de secciones
+
+- Editar, duplicar y eliminar marcas en línea, orden automático y barra proporcional.
+- Al cambiar la duración, elegir límites o desplazar marcas posteriores sin mover notas. Aviso y cero cambios si falta espacio; confirmación de superposición.
+- Acceso también en Estudio mediante Herramientas, solo con el clic detenido. Guardado local y pruebas de regresión.
+
+## 2026-12-16 · Mejoras prioritarias
+
+- Creación con BPM original opcional; valor indicado inicializa tempo de práctica.
+- Colores sugeridos por tipo de sección y nombre personalizado; confirmación de reemplazo ante superposición.
+- Selección directa de compás detenido y reinicio al pulsar Reproducir, con cuenta de preparación según métrica.
+- Pantalla completa nativa o ampliación reversible; se retira «Ir a compás».
+- Integradas en la publicación autorizada del 17/12/2026.
+
 ## 2026-12-07 · Herramientas y resumen de estudio en Inicio
 
 - Herramientas: icono y etiqueta compactos; en Edición el mismo botón pasa al transporte y vuelve a la navegación al salir de Edición.

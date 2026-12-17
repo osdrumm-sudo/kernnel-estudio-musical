@@ -37,6 +37,8 @@
  window.MetriqaPlayer=Object.freeze({
    authorize(uid,isAdmin){const next=isAdmin&&typeof uid==='string'&&uid?uid:null;if(next!==allowedAccount){reset();allowedAccount=next}render()},
    revoke(){allowedAccount=null;reset()},
+   touchState(){return active(frame?.contentWindow)?frame.contentWindow.MetriqaPlayerView?.touchState?.()||{ready:false,playing:false}:{ready:false,playing:false}},
+   touchCommand(action){if(active(frame?.contentWindow))return frame.contentWindow.MetriqaPlayerView?.touchCommand?.(action)},
    render
  });
  button()?.addEventListener('click',()=>setOpen(!opened));

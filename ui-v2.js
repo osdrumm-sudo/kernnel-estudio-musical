@@ -15,6 +15,7 @@ function originForSongV2(songId){
 function setViewV2(view){
   if(view!=='home'&&!current()){toast('Selecciona una canción para continuar.');return}
   stopMetro();
+  if(view==='home'&&typeof exitScoreFullscreen==='function')exitScoreFullscreen();
   if(ui.study && view!=='study' && clock.tickRange){clock.tickRange=null;initSelection();}
   ui.view=view;
   ui.study=view==='study';
@@ -59,7 +60,7 @@ function returnToRepertoireV2(){
 }
 function confirmLeaveEditV2(action){
   if(ui.view!=='edit'||!current()){action();return}
-  if(!loadedStorage||editCheckpoint?.saving){toast('Espera a que termine el guardado.');return}
+  if(!loadedStorage||editCheckpoint?.saving||(typeof sectionWritePending==='function'&&sectionWritePending(current()))){toast('Espera a que termine el guardado.');return}
   pendingEditNavigationV2=action;
   $('leave-edit-status').textContent='';
   $('leave-edit-dialog').showModal();
@@ -176,7 +177,7 @@ function updateNavigationV2(){
 }
 function songStudySummaryV2(t){
   const x=t.estudio||{},bpm=Number(x.bpm),meter=x.meter||'4/4';
-  const tempo=Number.isFinite(bpm)&&bpm>=30&&bpm<=300?bpm:120;
+  const tempo=x.bpm===null?'—':Number.isFinite(bpm)&&bpm>=30&&bpm<=300?bpm:120;
   const count=Number.isSafeInteger(x.completedStudies)&&x.completedStudies>=0?x.completedStudies:0;
   return [tempo+' BPM · '+t.notas.length+' compases · '+meter,'Estudios completos: '+count];
 }
@@ -294,6 +295,8 @@ function onCreateSongV2(e){
   if(!name){toast('Escribe un título para la canción.');input.focus();return}
   if(!Number.isInteger(count)||count<1||count>256){toast('Elige entre 1 y 256 compases.');return}
   if(!METERS.includes(meter)){toast('La métrica indicada no está disponible.');return}
+  const bpmInput=$('song-new-bpm'),bpm=bpmInput.value.trim()===''?null:Number(bpmInput.value);
+  if(bpm!==null&&(!Number.isFinite(bpm)||bpm<30||bpm>300)){toast('Elige un BPM entre 30 y 300 o déjalo sin definir.');bpmInput.focus();return}
   const originId=ui.createFromRep||null,accountKey=KEY;
   const origin=originId&&D.repertorios.find(r=>r.id===originId);
   if(originId&&!origin){toast('El repertorio de destino ya no existe. Cierra el formulario y vuelve a seleccionarlo.');return}
@@ -303,7 +306,7 @@ function onCreateSongV2(e){
   const previous={sel:D.sel,originRep:ui.originRep,focusSong:ui.homeFocusSong,openReps:[...ui.homeOpenReps]};
   // Una única transacción lógica: repertorios pendientes y canción se incorporan juntos.
   ui.pendingReps.filter(r=>ids.has(r.id)).forEach(r=>D.repertorios.push({id:r.id,nombre:r.nombre,syncConflict:r.syncConflict,songs:[]}));
-  const t=newSong(name,count,meter);
+  const t=newSong(name,count,meter,bpm);
   stopMetro();
   D.temas.push(t);
   D.repertorios.forEach(r=>{if(ids.has(r.id)&&!r.songs.includes(t.id))r.songs.push(t.id)});
@@ -321,6 +324,7 @@ function onCreateSongV2(e){
     $('home-create').open=false;
     ui.createExpanded=false;
     input.value='';
+    bpmInput.value='';
     $('new-repertoire-title').value='';
     $('new-repertoire-inline').hidden=true;
     $('new-repertoire-toggle').setAttribute('aria-expanded','false');
@@ -339,8 +343,7 @@ function onCreateSongV2(e){
       toast('Canción creada y asociada a '+(ids.size?ids.size+' repertorio(s).':'«Canciones sin repertorio».'));
     }
   };
-  if(!origin){save();finish();return}
-  // En la creación contextual volvemos al repertorio solo después del guardado local confirmado.
+  // Ambos caminos confirman el guardado local antes de anunciar la creación.
   ui.creatingSong=true;
   $('new-song-submit').disabled=true;
   save(true,saved=>{

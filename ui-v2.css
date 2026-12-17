@@ -104,3 +104,26 @@
  .app.study .work{padding-bottom:10px}
 }
 @media print{.view-nav,.home-screen,.study-exits{display:none!important}}
+
+
+/* Editor de marcas: compacto, accesible y adaptable al ancho del panel. */
+.section-editor-controls{margin:0;padding:0;border:0;min-width:0;display:grid;gap:10px}
+.section-editor-controls:disabled{opacity:.64}
+.section-timeline-wrap{display:grid;gap:4px}
+.section-timeline{display:flex;height:14px;overflow:hidden;background:var(--border);border-radius:5px;border:1px solid var(--border);width:100%}
+.section-timeline-segment{min-width:0;display:block}
+.section-timeline-scale{display:flex;justify-content:space-between}
+.section-editor-row{display:grid;gap:6px;padding:8px;border:1px solid var(--border);border-radius:9px;min-width:0;background:var(--panel2)}
+.section-row-summary{padding-left:8px;display:grid;gap:2px;min-width:0}
+.section-row-summary strong,.section-row-summary small{overflow-wrap:anywhere}
+.section-row-actions,.section-form-actions{display:flex;flex-wrap:wrap;gap:5px}
+.section-row-actions button{flex:1 1 auto;min-height:44px;padding:6px 8px}
+.section-form-actions button{flex:1 1 auto;min-height:44px}
+.section-draft-inline{padding:10px;border:1px solid var(--accent);border-radius:9px;background:var(--panel)}
+.section-draft .field input,.section-draft .field select{max-width:100%}
+.section-draft .grid2 input{width:100%}
+.section-shift-choice[hidden]{display:none!important}
+.section-shift-choice{padding:8px;border:1px solid var(--border);border-radius:8px}
+
+.section-form-error{color:var(--danger)!important;overflow-wrap:anywhere}
+.section-form-error[hidden]{display:none!important}

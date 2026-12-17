@@ -2,9 +2,20 @@
 .study-score-label{display:none}
 body.app.study .study-score-label{display:block;font-size:1.05rem;margin-bottom:4px;color:var(--ink)}
 body.app.study .sidebar>.sidebar-group{display:none!important}
-body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice){display:none!important}
+body.app.study .sidebar>.menu-unit:not(.menu-metronome):not(.menu-practice):not(.menu-song){display:none!important}
 body.app.study :is(.mq-song-change,.mq-theme-toggle,#profile-button,#evaluation-entry,#nav-repertoires,.rail-social,.design-rail a){display:none!important}
-body.app.study .design-rail [data-rail-library]{display:none!important}
+/* Ocultar únicamente la navegación fija de la izquierda en Estudio.
+   Herramientas (.sidebar), la cabecera y el transporte son independientes. */
+@media screen{
+ body.app.study .design-rail{display:none!important}
+ body.app.study{margin-left:22px;margin-right:22px;margin-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
+ body.app.study.mq-amber{margin-left:18px;margin-right:18px;margin-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+ body.app.study.metriqa-focus-mode{margin-left:0!important;margin-right:0!important;margin-inline:0!important}
+}
+@media screen and (max-width:760px){
+ body.app.study{margin-left:10px;margin-right:10px;margin-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+ body.app.study.mq-amber{margin-left:8px;margin-right:8px;margin-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+}
 body.app.study .work{display:flex;flex-direction:column}
 body.app.study.mq-amber .mq-studio{display:contents}
 body.app.study .mq-stage{order:0}
@@ -51,8 +62,8 @@ body.app.study .transport,body.app.study.mq-amber .transport{position:sticky;ins
 body.app.study .transport-row,body.app.study.mq-amber .transport-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 body.app.study .transport-row button,body.app.study.mq-amber .transport-row button{min-height:44px;padding:7px 9px;font-size:.875rem}
 body.app.study #play-button{flex:1;min-width:105px;font-size:.875rem}
-body.app.study :is(#stop-button,#jump-measure){width:44px;min-width:44px;padding-inline:0}
-body.app.study :is(#stop-button,#jump-measure) .transport-control-label{display:none}
+body.app.study #stop-button{width:44px;min-width:44px;padding-inline:0}
+body.app.study #stop-button .transport-control-label{display:none}
 body.app.study .transport-compact-label{display:inline}
 body.app.study .transport-loop,body.app.study.mq-amber .transport-loop{padding:0;border:0;background:transparent;gap:3px}
 body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{padding:0;border:0;background:transparent;gap:5px}
@@ -115,3 +126,27 @@ body.app.study #bpm-reset{min-width:58px;white-space:nowrap;font-variant-numeric
 body.app.study #toolbar-bpm{min-width:88px;padding-inline:7px}
 #bpm-number{width:100%;min-height:44px;font-size:16px}
 #bpm-dialog{max-width:calc(100vw - 24px)}
+
+/* Bloqueo táctil: diálogo modal en la capa superior, sin ocultar la partitura. */
+.touch-source-options{display:grid;gap:4px;border:1px solid var(--border);border-radius:10px;padding:8px}
+.touch-source-options label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.touch-source-options label:has(input:disabled){opacity:.55;cursor:default}
+.touch-source-options input{width:22px;height:22px;flex:none}
+#study-touch-info{color:var(--muted)}
+#study-touch-overlay{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#study-touch-overlay::backdrop{background:transparent}
+#study-touch-overlay[open]{display:block}
+#study-touch-surface{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;outline:none;touch-action:none;cursor:pointer}
+#study-touch-surface:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.study-touch-indicator{position:absolute;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 105px);padding:6px 12px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow);pointer-events:none;text-align:center;line-height:1.3}
+.study-touch-indicator small{display:block;font-size:11px;color:var(--muted)}
+#study-touch-unlock{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));min-width:56px;min-height:48px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);touch-action:none}
+#study-touch-unlock span{font-size:12px}
+body.app.study #study-touch-button{min-width:44px;white-space:nowrap}
+@media(max-width:520px){.touch-button-label{display:none}}
+/* La fila se identifica incluso si una línea de cuatro compases se parte en dos.
+   Solo se reserva el espacio final que realmente necesita el seguimiento. */
+@media screen{
+ body.app.study .scoreline{position:relative}
+ body.app.study .work[style*="--study-follow-tail"]::after{content:"";display:block;height:var(--study-follow-tail,0px);pointer-events:none;order:100}
+}
