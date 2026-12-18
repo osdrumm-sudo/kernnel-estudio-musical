@@ -70,20 +70,24 @@
   return '';
  }
  // Coordinates use the visual viewport, including a mobile keyboard's reduced height.
- function coachLayout(view,target,desiredHeight=220){
+ function coachLayout(view,target,desiredHeight=220,minimumHeight=80){
   const margin=12,gap=34,left=view.left||0,top=view.top||0;
   const right=left+view.width,bottom=top+view.height,width=Math.min(360,view.width-2*margin);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  if(width<120||view.height<2*margin+minimumHeight||!target||
+     target.right<=left||target.left>=right||target.bottom<=top||target.top>=bottom)
+   return {side:'inline',card:null,from:null,to:null};
+  // Nunca inventar espacio: la tarjeta debe caber sin intersectar el control.
   const sides=[
    {side:'bottom',space:bottom-margin-target.bottom-gap},
    {side:'top',space:target.top-top-margin-gap}
   ];
-  if(view.width>=760){
-   if(target.left-left-margin-gap>=width)sides.push({side:'left',space:view.height-2*margin});
-   if(right-margin-target.right-gap>=width)sides.push({side:'right',space:view.height-2*margin});
-  }
-  const chosen=sides.find(s=>s.space>=desiredHeight)||sides.reduce((a,b)=>a.space>b.space?a:b);
-  const height=Math.min(desiredHeight,Math.max(80,chosen.space));
+  if(target.left-left-margin-gap>=width)sides.push({side:'left',space:view.height-2*margin});
+  if(right-margin-target.right-gap>=width)sides.push({side:'right',space:view.height-2*margin});
+  const viable=sides.filter(s=>s.space>=Math.min(desiredHeight,minimumHeight));
+  if(!viable.length)return {side:'inline',card:null,from:null,to:null};
+  const chosen=viable.find(s=>s.space>=desiredHeight)||viable.reduce((a,b)=>a.space>b.space?a:b);
+  const height=Math.min(desiredHeight,chosen.space);
   let x=clamp((target.left+target.right-width)/2,left+margin,right-margin-width);
   let y=chosen.side==='bottom'?target.bottom+gap:target.top-gap-height;
   if(chosen.side==='left'||chosen.side==='right'){
@@ -91,12 +95,13 @@
    y=clamp((target.top+target.bottom-height)/2,top+margin,bottom-margin-height);
   }
   y=clamp(y,top+margin,bottom-margin-height);
-  const card={left:x,top:y,width,height,maxHeight:Math.max(80,chosen.space)};
+  const card={left:x,top:y,width,height,maxHeight:chosen.space};
   let from,to;
-  if(chosen.side==='top'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y+height+3];to=[(target.left+target.right)/2,target.top-8];}
-  else if(chosen.side==='bottom'){from=[clamp((target.left+target.right)/2,x+24,x+width-24),y-3];to=[(target.left+target.right)/2,target.bottom+8];}
-  else if(chosen.side==='left'){from=[x+width+3,y+height/2];to=[target.left-8,(target.top+target.bottom)/2];}
-  else {from=[x-3,y+height/2];to=[target.right+8,(target.top+target.bottom)/2];}
+  const cx=clamp((target.left+target.right)/2,left+margin,right-margin),cy=clamp((target.top+target.bottom)/2,top+margin,bottom-margin);
+  if(chosen.side==='top'){from=[clamp(cx,x+24,x+width-24),y+height+3];to=[cx,target.top-4];}
+  else if(chosen.side==='bottom'){from=[clamp(cx,x+24,x+width-24),y-3];to=[cx,target.bottom+4];}
+  else if(chosen.side==='left'){from=[x+width+3,y+height/2];to=[target.left-4,cy];}
+  else {from=[x-3,y+height/2];to=[target.right+4,cy];}
   return {card,from,to,side:chosen.side};
  }
  const api={clean,merge,same,firstStep,shouldWelcome,Account,inputError,coachLayout};

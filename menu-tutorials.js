@@ -3,7 +3,7 @@
  'use strict';
  const core=window.KernnelMenuTutorialCore,el=id=>document.getElementById(id);
  const profile=new core.Profile({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
- let active=null,intro=null,index=0,pending=null,scheduled=0,busy=false,lastReadonlyValue=null,returnFocus=null;
+ let active=null,intro=null,index=0,pending=null,scheduled=0,busy=false,lastReadonlyValue=null,returnFocus=null,hint=null;
  const card=document.createElement('section');card.id='menu-tutorial-card';card.className='onboarding-panel';card.hidden=true;card.tabIndex=-1;card.setAttribute('role','region');card.setAttribute('aria-labelledby','menu-tutorial-title');
  card.innerHTML='<header><div><p class="onboarding-eyebrow" id="menu-tutorial-count" role="status" aria-live="polite"></p><h2 id="menu-tutorial-title"></h2></div><button type="button" id="menu-tutorial-exit" aria-label="Salir del tutorial">×</button></header><div class="onboarding-body"><p id="menu-tutorial-instruction"></p><p id="menu-tutorial-error" role="alert" hidden></p></div><div class="onboarding-actions" id="menu-tutorial-actions"></div>';
  const spot=new window.KernnelOnboardingSpotlight(card,{instructionId:'menu-tutorial-instruction',errorId:'menu-tutorial-error'});
@@ -12,7 +12,9 @@
  document.body.append(catalog);
  const hub=document.createElement('button');hub.type='button';hub.id='menu-tutorial-hub';hub.className='menu-tutorial-button';hub.textContent='Tutorial paso a paso';hub.disabled=true;hub.setAttribute('aria-haspopup','dialog');el('onboarding-help').after(hub);
  const findCourse=id=>core.courses.find(c=>c.id===id);
- const visible=e=>!!e&&e.getClientRects().length>0;
+ const visible=e=>window.KernnelOnboardingSpotlight.visibleTarget(e);
+ const inline=document.createElement('aside');inline.className='menu-tutorial-hint';inline.hidden=true;inline.setAttribute('role','note');
+ function clearHint(){hint=null;inline.hidden=true;inline.remove();}
  function button(text,fn,primary=false){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=primary?'primary':'';b.onclick=fn;return b;}
  function launch(id){return el('tutorial-'+id);}
  function install(){
@@ -34,16 +36,19 @@
  function currentStep(){return active?.steps[index];}
  function target(){return intro?intro==='prerequisite'?el('nav-home'):intro==='vertical'?hub:launch(intro):currentStep()?resolve(currentStep().target):null;}
  function error(text){el('menu-tutorial-error').hidden=!text;el('menu-tutorial-error').textContent=text;spot.schedule();}
- function close(){active=null;intro=null;pending=null;spot.hide();catalog.close();returnFocus?.focus?.({preventScroll:true});}
+ function close(){active=null;intro=null;pending=null;clearHint();spot.hide();catalog.close();returnFocus?.focus?.({preventScroll:true});}
  function stopOthers(){window.KernnelOnboarding?.stop?.();close();}
- function anotherGuide(){return [...document.querySelectorAll('.onboarding-layer:not([hidden])')].some(layer=>layer!==spot.layer)||!!document.querySelector('dialog[open]');}
+ function anotherGuide(){return [...document.querySelectorAll('.onboarding-layer:not([hidden])')].some(layer=>layer!==spot.layer)||!!document.querySelector('dialog[open],.onboarding-inline:not([hidden])');}
  function introduce(id,force=false){
-  if(!profile.uid||active||intro||anotherGuide()||!visible(id==='vertical'?hub:launch(id))||(!force&&profile.hasSeen(id)))return;
-  returnFocus=document.activeElement;intro=id;profile.seen(id);pending=null;
-  el('menu-tutorial-count').textContent=id==='vertical'?'Ayuda del menú':findCourse(id).title;
-  el('menu-tutorial-title').textContent='Aquí tienes tu tutorial';
-  el('menu-tutorial-instruction').textContent=id==='vertical'?'Toca el botón señalado y elige qué parte del menú quieres aprender. Cada sección tiene también su propio tutorial.':'Toca el botón señalado para ver esta sección paso a paso. Podrás volver a usarlo cuando quieras.';
-  error('');el('menu-tutorial-actions').replaceChildren(button('Ahora no',close));spot.show(target(),{focus:true});
+  const t=id==='vertical'?hub:launch(id);
+  // Los avisos espontáneos viven en Inicio, dentro de Herramientas. Nunca tapan
+  // la partitura, el transporte, otro diálogo ni desplazan el foco.
+  if(!profile.uid||ui.view!=='home'||!ui.homeSidebarOpen||active||intro||anotherGuide()||!window.KernnelOnboardingSpotlight.rendered(t)||(!force&&profile.hasSeen(id)))return;
+  clearHint();hint=id;
+  const message=document.createElement('p');
+  message.textContent=id==='vertical'?'Elige Tutorial paso a paso para aprender a usar las herramientas.':'Puedes aprender esta sección paso a paso con su tutorial.';
+  const dismiss=button('Ahora no',clearHint);dismiss.setAttribute('aria-label','Ocultar aviso del tutorial');
+  inline.replaceChildren(message,dismiss);t.after(inline);inline.hidden=false;profile.seen(id);
  }
  function catalogOpen(){
   stopOthers();returnFocus=hub;const list=el('menu-tutorial-list');list.replaceChildren();
@@ -123,7 +128,7 @@
  }
  function show(focus=false){
   if(!profile.uid||(!active&&!intro))return;
-  const t=target();if(active&&!el(active.details).open){close();return;}
+  const t=target();if(active&&(!el(active.details).open||(t&&!t.closest('dialog[open]')&&!window.KernnelOnboardingSpotlight.rendered(t)))){close();return;}
   if(intro&&intro!=='prerequisite'&&!visible(t)){close();return;}
   spot.show(t,{focus});
  }
@@ -131,9 +136,10 @@
   if(!profile.uid||busy||scheduled)return;
   scheduled=requestAnimationFrame(()=>{
    scheduled=0;install();
-   if(active||intro){show();return;}
-   if(anotherGuide())return;
-   if(!profile.hasSeen('vertical')&&visible(hub)){introduce('vertical');return;}
+   if(active||intro){clearHint();show();return;}
+   if(ui.view!=='home'||!ui.homeSidebarOpen||anotherGuide()){clearHint();pending=null;return;}
+   if(hint){const t=hint==='vertical'?hub:launch(hint);if(!window.KernnelOnboardingSpotlight.rendered(t))clearHint();else return;}
+   if(!profile.hasSeen('vertical')&&window.KernnelOnboardingSpotlight.rendered(hub)){introduce('vertical');return;}
    if(pending){const id=pending;pending=null;if(el(findCourse(id).details).open)introduce(id);}
   });
  }
@@ -163,6 +169,7 @@
   refresh();
  },true);
  document.addEventListener('change',protectedEvent,true);
+ el('sidebar')?.addEventListener('transitionend',refresh);
  document.addEventListener('keydown',event=>{
   if(active&&['Enter',' ','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(event.key))protectedEvent(event);
   if((active||intro)&&event.key==='Escape'&&!document.querySelector('dialog[open]')){event.preventDefault();close();}
@@ -174,7 +181,7 @@
   connect:uid=>{close();profile.connect(uid);hub.disabled=false;refresh();},
   disconnect:()=>{close();profile.disconnect();hub.disabled=true;},
   action:onAction,refresh,stop:close,start,
-  preview:()=>{const uid=profile.uid;confirmLeaveEditV2(()=>{if(profile.uid!==uid)return;stopOthers();setViewV2('home');ui.homeSidebarOpen=true;applyPrefs();install();introduce('vertical',true);});},
+  preview:()=>{const uid=profile.uid;confirmLeaveEditV2(()=>{if(profile.uid!==uid)return;stopOthers();setViewV2('home');ui.homeSidebarOpen=true;applyPrefs();install();hub.scrollIntoView({block:'nearest',inline:'nearest'});requestAnimationFrame(()=>introduce('vertical',true));});},
   resetHint:()=>{if(profile.uid){profile.data.seen=[];profile.write();}}
  });
 })();
