@@ -103,18 +103,18 @@ body.app.study #fullscreen-button{width:44px;min-width:44px;min-height:44px;padd
 
 /* Evita que el desplazamiento programado o el foco queden detrás del transporte. */
 @media screen{
- body.app.study .work{--study-transport-offset:155px}
+ body.app.study .work{--study-transport-offset:var(--ui3-transport-offset,155px)}
  body.app.study .work :is(.scorebox,.measure,#metriqa-mini-editor,.mq-position,.mq-columns){scroll-margin-top:var(--study-transport-offset)}
 }
 @media screen and (max-width:760px){
  body.app.study .shell,body.app.study.mq-amber .shell{padding-bottom:16px}
- body.app.study .work{--study-transport-offset:220px}
+ body.app.study .work{--study-transport-offset:var(--ui3-transport-offset,220px)}
 }
 @media screen and (max-height:450px) and (min-width:560px){
  body.app.study .transport-tempo,body.app.study.mq-amber .transport-tempo{flex-basis:auto}
  body.app.study .transport{padding:5px}
  body.app.study .beatstrip{display:none}
- body.app.study .work{--study-transport-offset:155px}
+ body.app.study .work{--study-transport-offset:var(--ui3-transport-offset,155px)}
 }
 
 /* Restaurar tempo original sin abrir ajustes; conserva la altura táctil. */

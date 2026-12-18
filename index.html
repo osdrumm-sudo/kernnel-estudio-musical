@@ -195,6 +195,7 @@ body.app.metriqa-focus-mode .work{width:100%!important;min-width:0}
 body.app.study .measure[tabindex]{cursor:pointer}
 body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);outline-offset:2px}
 </style>
+<link rel="stylesheet" href="./ui3-layout.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -202,18 +203,18 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <div class="access-card"><h1 id="access-title">Kernnel Estudio musical</h1><p>Tu espacio para practicar y organizar repertorios.</p>
  <p id="access-status" role="status" aria-live="polite">Comprobando sesión…</p>
  <button id="access-google" type="button" class="primary">Continuar con Google</button>
- <button id="access-retry" type="button">Comprobar acceso</button>
+ <button id="access-retry" type="button">Comprobar acceso</button><section id="storage-recovery" hidden role="alert"><h2>Datos protegidos</h2><p>No se ha guardado ni sincronizado nada. Descarga una copia de los datos originales antes de intentar recuperar la biblioteca.</p><button id="storage-recovery-download" type="button">Descargar copia de recuperación</button></section>
  <form id="access-request" hidden><h2>Solicitar acceso</h2><p id="access-email"></p><label>Nombre<input id="access-name" required maxlength="100" autocomplete="name"></label><label>Motivo<textarea id="access-reason" maxlength="1000"></textarea></label><button type="submit">Enviar solicitud</button></form>
  <button id="access-logout" type="button" hidden>Cerrar sesión / cambiar cuenta</button>
  <small>Acceso exclusivo por invitación. El primer ingreso requiere conexión.</small>
  </div>
 </section>
-<nav class="design-rail" aria-label="Accesos rápidos"><span class="rail-brand" aria-label="Metriqa Estudio Musical"><span class="mq-brand-glyph" aria-hidden="true">≋</span><strong>Metriqa<small>Estudio musical</small></strong></span><button type="button" data-rail-view="home" aria-label="Inicio" data-tooltip="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span class="rail-label">Inicio</span></button><button type="button" data-rail-library aria-label="Mis repertorios" data-tooltip="Mis repertorios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span class="rail-label">Repertorios</span></button><button type="button" data-rail-study aria-label="Estudio" data-tooltip="Estudio"><span aria-hidden="true">▷</span><span class="rail-label">Estudio</span></button><button type="button" data-rail-edit aria-label="Edición" data-tooltip="Edición"><span aria-hidden="true">✎</span><span class="rail-label">Edición</span></button><button type="button" data-rail-settings aria-label="Ajustes de práctica y apariencia" data-tooltip="Ajustes"><span aria-hidden="true">⚙</span><span class="rail-label">Ajustes</span></button><a href="https://manual.kernnel.app/#manual" target="_blank" rel="noopener noreferrer" aria-label="Abrir manual" data-tooltip="Abrir manual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 1-2-1H3zM12 6v15"/></svg><span class="rail-label">Manual</span></a><div class="mq-rail-bottom"><strong>✦ Versión Full</strong><small>Interfaz de evaluación</small></div><div class="rail-social" role="group" aria-label="Redes sociales">
+<nav class="design-rail" aria-label="Accesos rápidos"><span class="rail-brand" aria-label="Metriqa Estudio Musical"><span class="mq-brand-glyph" aria-hidden="true">≋</span><strong>Metriqa<small>Estudio musical</small></strong></span><button type="button" data-rail-view="home" aria-label="Inicio" data-tooltip="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span class="rail-label">Inicio</span></button><button type="button" data-rail-library aria-label="Mis repertorios" data-tooltip="Mis repertorios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span class="rail-label">Repertorios</span></button><button type="button" data-rail-study aria-label="Estudio" data-tooltip="Estudio"><span aria-hidden="true">▷</span><span class="rail-label">Estudio</span></button><button type="button" data-rail-edit aria-label="Edición" data-tooltip="Edición"><span aria-hidden="true">✎</span><span class="rail-label">Edición</span></button><button type="button" data-rail-settings aria-label="Ajustes de práctica y apariencia" data-tooltip="Ajustes"><span aria-hidden="true">⚙</span><span class="rail-label">Ajustes</span></button><a href="https://manual.kernnel.app/#manual" target="_blank" rel="noopener noreferrer" aria-label="Abrir manual" data-tooltip="Abrir manual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v16h-7l-2 1-2-1H3zM12 6v15"/></svg><span class="rail-label">Manual</span></a><div class="mq-rail-bottom"><strong>✦ Versión Full</strong><small>Estudio musical</small></div><div class="rail-social" role="group" aria-label="Redes sociales">
  <span role="img" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".85" fill="currentColor" stroke="none"/></svg></span>
  <span role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></span>
  <span role="img" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3.5 21l1.4-4.5A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9 8c-.8-.5-1.6.4-1.5 1.5.2 2.5 3.5 5.7 6 6 .9.1 1.8-.6 1.8-1.4l-2.2-1.2-.8 1a7.7 7.7 0 0 1-2.7-2.7l.8-.8Z" fill="currentColor" stroke="none"/></svg></span>
 </div></nav>
-<header class="top"><div class="brand"><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Metriqa</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span></button><button id="nav-edit" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">Edición</span></button><button id="nav-study" type="button"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Estudio</span></button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-label">Herramientas</span></button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="mq-style-toggle" class="mq-theme-toggle" hidden type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Metriqa</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span></button><button id="nav-edit" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">Edición</span></button><button id="nav-study" type="button"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Estudio</span></button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-label">Herramientas</span></button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><label class="ui3-layout-label" for="ui3-layout">Diseño <select id="ui3-layout" aria-label="Diseño de interfaz"><option value="studio">Studio</option><option value="flow">Flow</option><option value="pro">Pro</option></select></label><button id="mq-style-toggle" class="mq-theme-toggle" hidden type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
 <main class="shell">
 <aside class="sidebar" id="sidebar" aria-label="Menús de la aplicación">
  <div class="sidebar-head"><strong>Herramientas y ajustes</strong><small>Abre solo lo que necesites</small></div>
@@ -277,9 +278,9 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </aside>
 <section class="work" aria-label="Área principal de Kernnel">
  <section id="kernnel-home" class="home-screen" aria-label="Inicio, repertorios y creación de canciones">
-  <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div><span class="pill">Kernnel · Inicio</span></div>
+  <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div></div>
   <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
-   <div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
+   <section id="ui3-overview" aria-label="Resumen de mi biblioteca"></section><div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
   <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><label class="field">BPM original (opcional)<input id="song-new-bpm" type="number" min="30" max="300" step="any" inputmode="decimal" placeholder="Sin definir"></label><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
   <details class="home-whats-new" id="home-whats-new">
     <summary><span class="update-icon" aria-hidden="true">✦</span><span class="update-title"><strong>Novedades de la plataforma</strong><small>Nuevos controles de repertorios y práctica</small></span><time class="update-date" datetime="2026-11-23">23 nov 2026</time></summary>
@@ -371,7 +372,7 @@ const COLORS=['#e5484d','#f08c00','#f2c200','#2f9e44','#1c7ed6'];
 const NOTE4='<svg viewBox="0 0 20 30" aria-hidden="true"><ellipse cx="7" cy="24" rx="6" ry="4.3" transform="rotate(-20 7 24)"/><line x1="12.4" y1="22.5" x2="12.4" y2="3" stroke-width="1.6"/></svg>';
 const NOTE8='<svg viewBox="0 0 20 30" aria-hidden="true"><ellipse cx="7" cy="24" rx="6" ry="4.3" transform="rotate(-20 7 24)"/><path d="M12.4 22.5V3Q23 7 16 14" fill="none" stroke-width="1.7"/></svg>';
 const fresh=()=>({temas:[],sel:null,repertorios:[],papelera:[],prefs:{theme:'system',highContrast:false,bigControls:false,wake:true,reminderDays:14},backupAt:null,updatedAt:Date.now()});
-let D=fresh(),writing=0,delayedSave=null,loadedStorage=false;
+let D=fresh(),writing=0,delayedSave=null,loadedStorage=false,recoveryBlocked=false,loadGeneration=0;
 let ui={query:'',rep:'all',view:'home',study:false,studyMenu:false,mobileMenu:false,sidebarCollapsed:true,beatDraft:null,importDraft:null,originRep:null,homeFocusSong:null,homeOpenReps:[],createReps:[],pendingReps:[],createFromRep:null,creatingSong:false,createExpanded:false};
 const clock={ctx:null,voices:new Set(),timer:null,timeouts:new Set(),token:0,starting:false,playing:false,paused:false,phase:'idle',cursor:null,lastVisual:null,nextTime:0,visualMeasure:0,visualBeat:-1,visualCount:0,playSongId:null,playStart:1,playEnd:1,loop:false,wakeLock:null,musicalPlan:null,audioAnchor:0,pausedElapsed:0,scheduledUntil:0,raf:null,position:null,tickRange:null};
 function uniqueId(prefix='t'){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
@@ -402,14 +403,26 @@ function setting(t){if(!t.estudio||typeof t.estudio!=='object')t.estudio={};cons
  if(![0,1,2,4].includes(x.count))x.count=1;if(typeof x.scroll!=='boolean')x.scroll=true;
  if(!x.last||typeof x.last!=='object')x.last={start:1,end:t.notas.length,loop:false};
  return x}
-function normalize(data){if(!data||typeof data!=='object'||!Array.isArray(data.temas))throw Error('Archivo sin canciones válidas.');
- const o=clone(data);if(o.temas.length>3000)throw Error('Demasiadas canciones.');
+function normalize(data,{allowPendingReferences=false}={}){if(!data||typeof data!=='object'||!Array.isArray(data.temas))throw Error('Archivo sin canciones válidas.');
+ const o=clone(data),songIds=new Set(),repIds=new Set();if(o.temas.length>3000)throw Error('Demasiadas canciones.');
  for(const t of o.temas){if(!t||typeof t.id!=='string'||typeof t.nombre!=='string'||!Array.isArray(t.notas)||t.notas.length<1||t.notas.length>256||!t.notas.every(n=>typeof n==='string'))throw Error('Datos de una canción incorrectos.');
+  if(!t.id.trim()||songIds.has(t.id))throw Error('Identificador de canción vacío o duplicado.');songIds.add(t.id);
   if(t.nombres&&!Array.isArray(t.nombres))throw Error('Nombres de compases incorrectos.');if(t.tiempos&&!Array.isArray(t.tiempos))throw Error('Pulsos incorrectos.');if(t.secciones&&!Array.isArray(t.secciones))throw Error('Secciones incorrectas.');
   for(const s of t.secciones||[])if(!s||typeof s.nombre!=='string'||!Number.isInteger(s.desde)||!Number.isInteger(s.hasta)||s.desde<1||s.hasta>t.notas.length||s.desde>s.hasta||!/^#[0-9a-f]{6}$/i.test(s.color))throw Error('Sección incorrecta.');
   setting(t);
+  if(t.musica!==undefined&&t.musica!==null){
+   const core=window.MetriqaMusicCore;
+   if(!core||!t.musica||typeof t.musica!=='object'||Array.isArray(t.musica))throw Error('Formato musical incompatible.');
+   const issues=core.validate(t);if(issues.length)throw Error('Canción «'+t.nombre+'»: '+issues.join('; '));
+  }
  }
- if(!Array.isArray(o.repertorios))o.repertorios=[];o.repertorios=o.repertorios.filter(r=>r&&typeof r.id==='string'&&typeof r.nombre==='string'&&Array.isArray(r.songs)).map(r=>({...r,songs:r.songs.filter(id=>o.temas.some(t=>t.id===id))}));
+ if(o.repertorios===undefined)o.repertorios=[];
+ if(!Array.isArray(o.repertorios))throw Error('Repertorios inválidos.');
+ for(const r of o.repertorios){
+  if(!r||typeof r.id!=='string'||!r.id.trim()||repIds.has(r.id)||typeof r.nombre!=='string'||!Array.isArray(r.songs))throw Error('Repertorio inválido o identificador duplicado.');
+  repIds.add(r.id);
+  if(r.songs.some(id=>typeof id!=='string'||(!allowPendingReferences&&!songIds.has(id)))||new Set(r.songs).size!==r.songs.length)throw Error('Referencias de repertorio inválidas o duplicadas.');
+ }
  if(!Array.isArray(o.papelera))o.papelera=[];if(o.papelera.length>120)o.papelera=o.papelera.slice(-120);
  o.prefs={...fresh().prefs,...(o.prefs&&typeof o.prefs==='object'?o.prefs:{})};
  if(!['system','light','dark'].includes(o.prefs.theme))o.prefs.theme='system';
@@ -420,9 +433,10 @@ function demoData(){const d=fresh();const a={id:uniqueId(),nombre:'Ejemplo · Ri
  d.temas=[a,b];d.sel=a.id;d.repertorios=[{id:uniqueId('r'),nombre:'Ensayo de ejemplo',songs:[a.id,b.id]},{id:uniqueId('r'),nombre:'Estudio personal',songs:[a.id]}];return d}
 function openDB(cb){try{const req=indexedDB.open(DBNAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv')};req.onsuccess=()=>cb(req.result);req.onerror=()=>cb(null)}catch(e){cb(null)}}
 function idbSave(payload,done){const storageKey=KEY;openDB(db=>{if(!db)return done(false);try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(payload,storageKey);tx.oncomplete=()=>{db.close();done(true)};tx.onerror=()=>{db.close();done(false)}}catch(e){try{db.close()}catch(_){}done(false)}})}
-function idbLoad(done){const storageKey=KEY;openDB(db=>{if(!db)return done(null);try{const req=db.transaction('kv','readonly').objectStore('kv').get(storageKey);req.onsuccess=()=>{const v=req.result||null;db.close();done(v)};req.onerror=()=>{db.close();done(null)}}catch(e){db.close();done(null)}})}
+function idbLoad(done){const storageKey=KEY;openDB(db=>{if(!db)return done(null,'unavailable');try{const req=db.transaction('kv','readonly').objectStore('kv').get(storageKey);req.onsuccess=()=>{const v=req.result??null;db.close();done(v,v===null?'missing':'present')};req.onerror=()=>{db.close();done(null,'unavailable')}}catch(e){db.close();done(null,'unavailable')}})}
 function save(notify=true,onSaved){
  clearTimeout(delayedSave);
+ if(recoveryBlocked){onSaved?.(false);return;}
  if(notify&&loadedStorage)window.dispatchEvent(new Event('kernnel-change'));
  D.updatedAt=Date.now();
  let payload;
@@ -440,19 +454,34 @@ function save(notify=true,onSaved){
   onSaved?.(saved);
  });
 }
-function saveSoon(){if(loadedStorage)window.dispatchEvent(new Event('kernnel-change'));clearTimeout(delayedSave);delayedSave=setTimeout(save,350)}
+function saveSoon(){if(recoveryBlocked)return;if(loadedStorage)window.dispatchEvent(new Event('kernnel-change'));clearTimeout(delayedSave);delayedSave=setTimeout(save,350)}
 function safeLoad(done=()=>{}){
- const loadKey=KEY;
- let local=null;try{const raw=localStorage.getItem(KEY);if(raw)local=normalize(JSON.parse(raw))}catch(e){console.warn('Guardado local ilegible',e)}
- idbLoad(raw=>{
-  if(KEY!==loadKey){done();return;}
-  let remote=null;try{if(raw)remote=normalize(JSON.parse(raw))}catch(e){console.warn('Guardado IndexedDB ilegible',e)}
+ const loadKey=KEY,generation=++loadGeneration;
+ let localRaw=null,local=null,localState='missing';
+ try{localRaw=localStorage.getItem(KEY);if(localRaw!==null){localState='corrupt';local=normalize(JSON.parse(localRaw),{allowPendingReferences:true});localState='valid';}}catch(e){if(localState!=='corrupt')localState='unavailable';}
+ idbLoad((raw,state)=>{
+  if(KEY!==loadKey||generation!==loadGeneration){done(false);return;}
+  let remote=null,remoteState=state==='unavailable'?'unavailable':raw===null?'missing':'corrupt';
+  if(raw!==null)try{remote=normalize(JSON.parse(raw),{allowPendingReferences:true});remoteState='valid';}catch(e){}
+  const panel=$('storage-recovery');
+  // Never replace a corrupt or unknown library by a blank or older snapshot.
+  const blocked=localState==='corrupt'||remoteState==='corrupt'||
+    (!local&&!remote&&(localState!=='missing'||remoteState!=='missing'));
+  recoveryBlocked=blocked;loadedStorage=!blocked;
+  if(panel)panel.hidden=!blocked;
+  if(blocked){
+   $('save-indicator').textContent='⚠ Datos protegidos: guardado suspendido';
+   const download=$('storage-recovery-download');
+   if(download){download.disabled=localRaw===null&&raw===null;download.onclick=()=>downloadJSON({format:'metriqa-local-recovery',localState,remoteState,localRaw,indexedDBRaw:raw},'metriqa-recuperacion-'+new Date().toISOString().slice(0,10)+'.json');}
+   done(false);return;
+  }
+  const download=$('storage-recovery-download');if(download)download.onclick=null;
   D=remote&&(!local||Number(remote.updatedAt)>Number(local.updatedAt))?remote:(local||fresh());
-  loadedStorage=true;initSelection();renderAll();
+  initSelection();renderAll();
   if(!local&&!remote)save();
-  else if(remote&&!local){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-  else if(local&&!remote){idbSave(JSON.stringify(D),()=>{})}
-  $('save-indicator').textContent='✓ Datos cargados';done();
+  else if(remote&&!local&&localState==='missing'){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+  else if(local&&!remote&&remoteState==='missing'){idbSave(JSON.stringify(D),()=>{})}
+  $('save-indicator').textContent='✓ Datos cargados';done(true);
  });
 }
 function initSelection(){const t=current();if(!t){clock.playStart=1;clock.playEnd=1;clock.loop=false;return}const x=setting(t);clock.playStart=bounded(x.last.start,1,t.notas.length,1);clock.playEnd=bounded(x.last.end,clock.playStart,t.notas.length,t.notas.length);clock.loop=!!x.last.loop}
@@ -1543,7 +1572,7 @@ function initEvents(){
  $('beat-cancel').addEventListener('click',()=>$('beat-dialog').close());$('beat-save').addEventListener('click',saveBeatDialog);
  $('import-file').addEventListener('change',async e=>{
   const file=e.target.files?.[0];if(!file)return;if(file.size>25*1024*1024)return toast('El archivo es demasiado grande (máximo 25 MB).');
-  try{const parsed=JSON.parse(await file.text()),normalized=normalize(parsed);ui.importDraft=normalized;
+  try{ui.importDraft=null;const parsed=JSON.parse(await file.text()),normalized=normalize(parsed);ui.importDraft=normalized;
    $('import-description').textContent=`Archivo válido: ${normalized.temas.length} canción(es) y ${normalized.repertorios.length} repertorio(s). Puedes agregarlos como copias o reemplazar toda la biblioteca actual.`;
    $('import-mode').value='merge';$('import-dialog').showModal();
   }catch(error){toast(`No se pudo importar: ${error.message}`)}
@@ -1566,20 +1595,20 @@ function initEvents(){
 // Puente mínimo: el módulo cloud.js nunca accede directamente a las variables internas.
 window.KernnelBridge = Object.freeze({
   selectAccount: async (uid) => {
-    if(loadedStorage)save(); stopMetro(); setStudiedSong(null); clearTimeout(delayedSave); loadedStorage=false;
+    if(loadedStorage)save(); recoveryBlocked=false;const recovery=$('storage-recovery');if(recovery)recovery.hidden=true;const recoveryDownload=$('storage-recovery-download');if(recoveryDownload)recoveryDownload.onclick=null;stopMetro(); setStudiedSong(null); clearTimeout(delayedSave); loadedStorage=false;
     KEY='compases-v1:'+uid; D=fresh(); editCheckpoint=null; ui.sectionDraft=null;
     ui.rep='all';ui.query='';ui.homeOpenReps=[];
     $('song-search').value='';
-    await new Promise(resolve=>safeLoad(resolve));
-    setViewV2('home');
+    const ok=await new Promise(resolve=>safeLoad(resolve));
+    if(ok)setViewV2('home');return ok;
   },
   pause: () => stopMetro(),
   syncTimes: (times) => {D._sync={...(D._sync||{}),times:{...times}};},
-  flushLocal: () => {if(loadedStorage)save(false)},
+  flushLocal: () => {if(loadedStorage&&!recoveryBlocked)save(false)},
   applySync: (raw) => {
     if(!loadedStorage)throw Error("Biblioteca aún no disponible");
     const changed=JSON.stringify([D.temas,D.repertorios])!==JSON.stringify([raw.temas,raw.repertorios]);
-    const next=normalize(raw);
+    const next=normalize(raw,{allowPendingReferences:true});
     if(!changed){next.temas=D.temas;next.repertorios=D.repertorios;}
     if(changed&&editCheckpoint){
       const incoming=next.temas.find(song=>song.id===editCheckpoint.song.id);
@@ -1604,7 +1633,7 @@ window.KernnelBridge = Object.freeze({
     renderAll();
     toast('Biblioteca recuperada desde Google y guardada en el dispositivo.');
   },
-  ready: () => loadedStorage
+  ready: () => loadedStorage&&!recoveryBlocked
 });
 
 </script>
@@ -1719,6 +1748,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./onboarding-ui.js"></script>
 <script src="./menu-tutorials-core.js"></script>
 <script src="./menu-tutorials.js"></script>
+<script src="./ui3-layout.js"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>

@@ -227,6 +227,7 @@ function renderHomeV2(){
     }
     container.append(card);
   });
+  window.MetriqaLayout?.renderOverview();
 }
 function openCreateSongFromRepertoireV2(repId){
   if(!loadedStorage){toast('Espera a que termine la carga de tus datos.');return}

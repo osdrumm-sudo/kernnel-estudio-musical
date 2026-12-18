@@ -8,7 +8,7 @@ function report(e){console.warn('[Kernnel]',e.code||e.message);info(errors[e.cod
 function lock(busy){state.busy=busy;['access-google','cloud-upload','cloud-download','cloud-logout'].forEach(id=>byId(id).disabled=busy);}
 function receipt(){try{return JSON.parse(localStorage.getItem(RECEIPT)||'null')}catch{return null}}
 function forget(){try{localStorage.removeItem(RECEIPT)}catch{}}
-function gate(message){window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
+function gate(message){const recovery=byId('storage-recovery');if(recovery)recovery.hidden=true;const recoveryDownload=byId('storage-recovery-download');if(recoveryDownload)recoveryDownload.onclick=null;window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
 function startProfile(user){
  const profile=window.KernnelProfile;
  if(!profile)return;
@@ -73,7 +73,12 @@ function startOnboarding(user){
 }
 async function grant(user,offline=false){
  const epoch=state.epoch;
- if(state.account!==user.uid){await window.KernnelBridge.selectAccount(user.uid);if(epoch!==state.epoch)return;state.account=user.uid;}
+ if(state.account!==user.uid||!window.KernnelBridge.ready()){
+  const loaded=await window.KernnelBridge.selectAccount(user.uid);
+  if(epoch!==state.epoch)return;
+  if(loaded===false||!window.KernnelBridge.ready()){state.account=null;info('No podemos verificar los datos locales. No se guardará ni sincronizará nada. Descarga una copia de recuperación y vuelve a comprobar.');return;}
+  state.account=user.uid;
+ }
  state.allowed=true;
  byId('access-gate').hidden=true;document.body.classList.remove('auth-locked');
  byId('cloud-signed').hidden=false;byId('cloud-user').textContent=`Cuenta: ${user.email}`;
