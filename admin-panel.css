@@ -42,3 +42,14 @@ html[data-ui3] body.app.mq-amber .topright{max-width:100%}
  html[data-ui3] body.app.mq-amber #access-admin-open{font-size:13px;min-height:44px}
  html[data-ui3] body.app.mq-amber .ui3-layout-label{margin-left:auto}
 }
+
+/* Espacio completo para los tres recorridos; no se superponen avisos ni controles. */
+#admin-onboarding-dialog{width:calc(100% - 16px);max-width:1440px;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;overflow:hidden;background:#11191d;color:#f4f5f3;border:1px solid #36474d;border-radius:16px}
+#admin-onboarding-dialog[open]{display:flex;flex-direction:column}
+#admin-onboarding-dialog::backdrop{background:#0c1526d0}
+#admin-onboarding-dialog .admin-onboarding-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #36474d;background:#1a252a;flex-shrink:0}
+#admin-onboarding-dialog h2{margin:0;font-size:clamp(13px,2vw,17px);line-height:1.35;min-width:0}
+#admin-onboarding-close{background:#26383b;color:#f4f5f3;border:1px solid #76d7c1;min-height:44px;font-size:14px}
+#admin-onboarding-host{flex:1;min-height:0;min-width:0;overflow:hidden}
+#admin-onboarding-host iframe{width:100%;height:100%;border:0;display:block;background:#11191d}
+@media(max-width:600px){#admin-onboarding-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}#admin-onboarding-dialog .admin-onboarding-heading{padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));gap:6px}}

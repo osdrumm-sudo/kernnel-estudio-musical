@@ -10,6 +10,7 @@
   tabs.forEach(el=>{if(el.dataset.adminTab===tab)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
   pages.forEach(el=>{el.hidden=el.dataset.adminPage!==tab});
   const search=$('admin-search-bar');search.hidden=!['users','requests'].includes(tab);
+  $('admin-refresh').hidden=tab==='onboarding';
   $('admin-filter').value='all';$('admin-search').value='';
   const allowed=tab==='users'?['all','active','revoked']:['all','pending','approved','rejected'];
   for(const option of $('admin-filter').options)option.hidden=!allowed.includes(option.value);
@@ -21,10 +22,11 @@
  }
  function revoke(){
   permitted=false;opener.hidden=true;opener.disabled=true;
+  window.MetriqaAdminOnboarding?.revoke();
   if(dialog.open)dialog.close();
   clear();currentTab='users';
  }
- function authorize(){permitted=true;opener.hidden=false;opener.disabled=false;selectTab('users')}
+ function authorize(uid,valid){permitted=true;opener.hidden=false;opener.disabled=false;selectTab('users');window.MetriqaAdminOnboarding?.authorize(uid,valid)}
  function open(){
   if(!permitted)return false;
   selectTab(currentTab);if(!dialog.open)dialog.showModal();return true;

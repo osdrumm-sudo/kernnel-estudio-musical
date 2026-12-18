@@ -30,7 +30,7 @@ function harness(scopePath='/'){
 test('navegar por evaluaciones o API nunca reemplaza la aplicación ni recibe su alternativa offline',async()=>{
  const h=harness();await h.emit('install');await h.emit('fetch',h.request('/'));
  const writes=h.writes.length;
- for(const path of ['/evaluacion','/evaluacion/','/evaluacion/invitado.html','/evaluacion/admin-enlaces','/api/evaluacion/health','/api/evaluacion/shared-session','/manual']){
+ for(const path of ['/evaluacion','/evaluacion/','/evaluacion/invitado.html','/evaluacion/admin-enlaces','/api/evaluacion/health','/api/evaluacion/shared-session','/manual','/admin-onboarding/index.html','/admin-onboarding/hero.webp']){
   assert.equal((await h.emit('fetch',h.request(path))).handled,false);
  }
  assert.equal(h.writes.length,writes);h.setOffline(true);
@@ -56,6 +56,6 @@ test('un documento offline ausente no se recupera de una caché vieja de otra ve
 });
 test('las reglas respetan una instalación bajo subruta, métodos y otros orígenes',async()=>{
  const h=harness('/musica/');await h.emit('install');
- for(const req of [h.request('/'),h.request('/musica/evaluacion/invitado'),h.request('/musica/api/evaluacion/health'),h.request('/musica/','navigate','POST'),{url:'https://otro.test/musica/',mode:'navigate',method:'GET'}])assert.equal((await h.emit('fetch',req)).handled,false);
+ for(const req of [h.request('/'),h.request('/musica/evaluacion/invitado'),h.request('/musica/api/evaluacion/health'),h.request('/musica/admin-onboarding/index.html'),h.request('/musica/','navigate','POST'),{url:'https://otro.test/musica/',mode:'navigate',method:'GET'}])assert.equal((await h.emit('fetch',req)).handled,false);
  h.setOffline(true);assert.equal(await (await h.emit('fetch',h.request('/musica/'))).response.text(),'APP');
 });
