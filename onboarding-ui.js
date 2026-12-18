@@ -43,7 +43,7 @@
  function changed(value){
   last=value;if(!value)return;
   el('onboarding-status').textContent=status();el('onboarding-welcome-status').textContent=status();
-  if(core.shouldWelcome({...value,library:library()})&&!active&&!document.querySelector('dialog[open]')){
+  if(core.shouldWelcome({...value,library:library()})&&!active&&ui.view==='home'&&!document.querySelector('dialog[open],.onboarding-layer:not([hidden]),.onboarding-inline:not([hidden])')){
    returnFocus=document.activeElement;dialog.showModal();account.update({seen:true});
   }else if(value.verified&&value.dataReady&&!value.state.seen&&(library().temas.length||library().repertorios.length))account.update({seen:true});
  }

@@ -1,3 +1,9 @@
+## 2026-12-18 · Avisos de tutorial sin superposición
+
+- Los avisos automáticos de ayuda aparecen en el flujo del menú Herramientas de Inicio, nunca sobre la partitura ni el transporte de Edición o Estudio. No alteran el foco.
+- Las guías que el músico inicia voluntariamente verifican que el control esté realmente visible y no recortado u oculto; si el espacio no basta, la explicación pasa al flujo de la página sin flecha ni oscurecimiento.
+- Se recalcula el espacio visible al desplazar, cambiar de orientación o modificar el tamaño de la ventana. Se actualiza la caché PWA. No se modifican los datos musicales ni los permisos de acceso.
+
 ## 2026-12-18 · Tres diseños exclusivos de administración
 
 - Studio (navegación lateral), Flow (navegación horizontal) y Pro (panel compacto), seleccionables desde la cabecera y Configuración. Preferencia local por UID de administrador; el resto de las cuentas conserva la interfaz anterior.

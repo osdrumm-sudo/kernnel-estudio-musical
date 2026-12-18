@@ -40,3 +40,13 @@
 .menu-tutorial-list{display:grid;gap:10px}
 .menu-tutorial-list button{text-align:left;display:grid;gap:3px;min-height:54px;font-weight:650}
 .menu-tutorial-list button span{display:block;font-size:.875rem;font-weight:400;color:var(--muted)}
+
+/* La ayuda automática es parte del menú, no una ventana encima de la partitura. */
+.menu-tutorial-hint{position:static;display:grid;gap:8px;margin:0 4px 8px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--ink);max-width:100%;min-width:0}
+.menu-tutorial-hint[hidden],body.app:not(.home) .menu-tutorial-hint,body.app.sidebar-collapsed .menu-tutorial-hint{display:none!important}
+.menu-tutorial-hint p{margin:0;font-size:13px;overflow-wrap:anywhere}
+.menu-tutorial-hint button{justify-self:start;min-height:44px}
+/* Si no cabe la tarjeta al lado del objetivo, se reserva su espacio en el flujo. */
+.onboarding-panel.onboarding-inline{position:static;inset:auto;width:100%;max-width:100%;max-height:none;margin:12px 0;padding:14px;box-shadow:none;border-color:var(--border);z-index:auto}
+.onboarding-panel.onboarding-inline .onboarding-body{overflow:visible}
+.onboarding-panel :is(#menu-tutorial-exit,#onboarding-exit){flex:none;min-width:44px;min-height:44px}

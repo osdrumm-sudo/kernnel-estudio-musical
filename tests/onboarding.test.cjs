@@ -92,3 +92,27 @@ test('un control ancho también conserva una explicación separada del área int
  const result=core.coachLayout({width:1360,height:930},{left:100,right:1160,top:420,bottom:475},250);
  assert.ok(result.card.top>=475+30||result.card.top+result.card.height<=420-30);
 });
+
+test('no se dibuja tarjeta ni flecha cuando el objetivo está fuera del viewport o no hay espacio real',()=>{
+ const view={left:0,top:0,width:1024,height:620};
+ for(const target of [
+  {left:-200,right:-3,top:200,bottom:250},
+  {left:1030,right:1180,top:200,bottom:250},
+  {left:20,right:400,top:-120,bottom:-1},
+  {left:10,right:1010,top:160,bottom:470}
+ ])assert.deepEqual(core.coachLayout(view,target,260,140),{side:'inline',card:null,from:null,to:null});
+});
+test('un viewport corto con teclado o en horizontal no fuerza una tarjeta que tape el control',()=>{
+ const view={left:0,top:180,width:375,height:210};
+ assert.equal(core.coachLayout(view,{left:20,right:355,top:223,bottom:345},250,110).side,'inline');
+});
+test('miles de combinaciones visibles conservan el control sin intersección o pasan al flujo',()=>{
+ for(const width of [320,375,768,1024,1366])for(const height of [240,430,650,820])
+ for(const x of [0,width*.25,width*.6])for(const y of [0,height*.25,height*.7])
+ for(const w of [45,width*.65])for(const h of [44,height*.55]){
+  const view={left:0,top:0,width,height},target={left:x,right:Math.min(width,x+w),top:y,bottom:Math.min(height,y+h)};
+  const {card}=core.coachLayout(view,target,240,120);if(!card)continue;
+  assert.ok(card.left>=0&&card.top>=0&&card.left+card.width<=width&&card.top+card.height<=height,JSON.stringify({view,card}));
+  assert.ok(card.left>=target.right||card.left+card.width<=target.left||card.top>=target.bottom||card.top+card.height<=target.top,JSON.stringify({target,card}));
+ }
+});

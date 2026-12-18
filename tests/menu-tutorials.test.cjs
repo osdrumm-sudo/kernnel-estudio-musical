@@ -38,3 +38,11 @@ test('un fallo de almacenamiento no rompe la guía ni afirma haber conservado el
 test('un recorrido repetido incompleto se puede retomar',()=>{const {p}=profile();p.connect('a');p.finish('song');assert.equal(p.start('song'),0);p.position('song',2);assert.equal(p.data.done.includes('song'),false);p.connect('a');assert.equal(p.start('song'),2);});
 
 test('en Respaldos y Google también se protegen otros botones fuera del paso actual',()=>{for(const id of ['data','cloud']){assert.equal(core.protectsPanelControl(id,'BUTTON'),true);assert.equal(core.protectsPanelControl(id,'SELECT'),true);}assert.equal(core.protectsPanelControl('data','INPUT'),false);assert.equal(core.protectsPanelControl('library','BUTTON'),false);});
+
+test('los avisos automáticos sólo se insertan dentro de Herramientas en Inicio y no invocan el foco flotante',()=>{
+ const fs=require('node:fs'),path=require('node:path'),src=fs.readFileSync(path.join(__dirname,'../menu-tutorials.js'),'utf8');
+ const hint=src.slice(src.indexOf('function introduce('),src.indexOf('function catalogOpen('));
+ assert.match(hint,/ui\.view!=='home'\|\|!ui\.homeSidebarOpen/);
+ assert.match(hint,/t\.after\(inline\)/);
+ assert.doesNotMatch(hint,/spot\.show|\.focus\(|scrollIntoView/);
+});
