@@ -196,7 +196,7 @@ body.app.study .measure[tabindex]{cursor:pointer}
 body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
-<link rel="stylesheet" href="./admin-panel.css?v=20261218-admin">
+<link rel="stylesheet" href="./admin-panel.css?v=20261218-onboarding">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -1717,6 +1717,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    <button type="button" data-admin-tab="requests" aria-controls="admin-page-requests"><span aria-hidden="true">✓</span> Solicitudes y autorizaciones</button>
    <button type="button" data-admin-tab="stats" aria-controls="admin-page-stats"><span aria-hidden="true">▥</span> Estadísticas de uso</button>
    <button type="button" data-admin-tab="invitations" aria-controls="admin-page-invitations"><span aria-hidden="true">✉</span> Invitaciones</button>
+   <button type="button" data-admin-tab="onboarding" aria-controls="admin-page-onboarding"><span aria-hidden="true">♫</span> Inicio y encuesta</button>
    <button type="button" data-admin-tab="settings" aria-controls="admin-page-settings"><span aria-hidden="true">⚙</span> Configuración</button>
   </nav>
   <div class="admin-content">
@@ -1740,6 +1741,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <textarea id="admin-invitation" aria-label="Mensaje de invitación" readonly rows="4">Te invito a Metriqa: https://kernnel.app. Ingresa con el correo Google autorizado.</textarea>
     <button id="admin-copy" type="button" class="primary">Copiar invitación</button>
    </section>
+   <section id="admin-page-onboarding" data-admin-page="onboarding" aria-labelledby="admin-onboarding-heading" hidden>
+    <h3 id="admin-onboarding-heading">Inicio y encuesta · Laboratorio V2</h3>
+    <p>Evalúa los modelos de personalización rápida, práctica inmediata e híbrido. Incluye el ejercicio original con metrónomo y el perfil musical editable.</p>
+    <p class="admin-note">Sólo tu sesión administrativa. Las preferencias y repertorios de prueba se guardan por separado en este navegador y no se sincronizan con tu biblioteca real.</p>
+    <button id="admin-onboarding-open" type="button" class="primary" disabled>Abrir laboratorio</button>
+    <p id="admin-onboarding-status" role="status" aria-live="polite"></p>
+   </section>
    <section id="admin-page-settings" data-admin-page="settings" aria-labelledby="admin-settings-heading" hidden>
     <h3 id="admin-settings-heading">Apariencia de tu sesión</h3><p>El diseño se guarda en este dispositivo, sólo para tu sesión de administrador.</p>
     <label class="field">Modelo de interfaz<select id="admin-settings-layout"><option value="studio">Studio · Navegación lateral</option><option value="flow">Flow · Navegación horizontal</option><option value="pro">Pro · Panel compacto</option></select></label>
@@ -1747,6 +1755,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    </section>
   </div>
  </div>
+</dialog>
+<dialog id="admin-onboarding-dialog" aria-labelledby="admin-onboarding-dialog-title">
+ <header class="admin-onboarding-heading"><h2 id="admin-onboarding-dialog-title">Inicio y encuesta · Evaluación administrativa</h2><button id="admin-onboarding-close" type="button" autofocus>Volver a Administración</button></header>
+ <div id="admin-onboarding-host"></div>
 </dialog>
 <dialog id="sync-history"><h2>Historial de canciones y repertorios</h2><p>Hasta 20 versiones por elemento. Recuperar crea una copia adicional.</p><div id="sync-history-list"></div><button id="sync-history-close" type="button">Cerrar</button></dialog>
 <script src="./usage-admin.js"></script>
@@ -1760,7 +1772,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./menu-tutorials-core.js"></script>
 <script src="./menu-tutorials.js"></script>
 <script src="./ui3-layout.js?v=20261218-admin"></script>
-<script src="./admin-panel.js?v=20261218-admin"></script>
+<script src="./admin-onboarding.js?v=20261218-onboarding"></script>
+<script src="./admin-panel.js?v=20261218-onboarding"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>

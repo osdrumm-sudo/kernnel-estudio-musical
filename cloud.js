@@ -81,7 +81,7 @@ async function grant(user,offline=false,verifiedAdmin=false){
  state.adminUid=verifiedAdmin&&!offline&&user.email===ADMIN?user.uid:null;
  const admin=Boolean(state.adminUid);
  byId('access-admin-open').hidden=!admin;
- if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize();}
+ if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize(user.uid,adminSession());}
  else{window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
  window.MetriqaPlayer?.authorize(user.uid,user.email===ADMIN);
  info(offline?'Sin conexión. Los cambios se guardan localmente y se enviarán al reconectar.':'Acceso autorizado. Cargando canciones y repertorios…');
