@@ -1,3 +1,11 @@
+## 2026-12-18 · Tres diseños exclusivos de administración
+
+- Studio (navegación lateral), Flow (navegación horizontal) y Pro (panel compacto), seleccionables desde la cabecera y Configuración. Preferencia local por UID de administrador; el resto de las cuentas conserva la interfaz anterior.
+- Menú independiente de Administración con Usuarios, Solicitudes y autorizaciones, Estadísticas de uso, Invitaciones y Configuración. Reutiliza las operaciones de Firebase existentes, sin ampliar permisos ni consultar contenido musical ajeno.
+- Las herramientas administrativas se habilitan tras verificar la sesión en línea y se cierran y limpian cuando desaparece la autorización. Las consultas asíncronas descartan resultados de una sesión anterior.
+- Se actualiza la caché PWA. Se agregan pruebas de regresión; revisión de navegador con datos ficticios y tamaños de tablet y celular. Pendiente de prueba autenticada real y en iPad físico.
+- Manual, plataforma de evaluación y reglas de Firestore sin cambios. Las correcciones generales de auditoría que estaban en la rama de revisión no se incluyen en esta integración de interfaz.
+
 ## 2026-12-17 · Estudio: controles grandes para ensayo
 
 - Controles del transporte de Estudio con área táctil mínima de 66 px (+50 % frente a 44 px) en ambas apariencias; grupos adaptables a la pantalla.

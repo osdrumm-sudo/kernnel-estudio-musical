@@ -15,16 +15,17 @@ function start(sdk,db,user){stop();const ref=sdk.doc(db,'usageSessions',crypto.r
  s.sdk={...sdk,setDoc:(r,data)=>sdk.setDoc(r,{...data,uid:user.uid})};timer=setInterval(tick,5000);
 }
 function filter(){const q=$('admin-search').value.trim().toLowerCase(),state=$('admin-filter').value;document.querySelectorAll('#admin-requests .access-row,#admin-users .access-row').forEach(row=>{row.hidden=!row.textContent.toLowerCase().includes(q)||(state!=='all'&&row.dataset.status!==state);});}
-async function admin(sdk,db,requests,users){
+async function admin(sdk,db,requests,users,valid=()=>false){
+ if(!valid())return;
  $('admin-metrics').textContent=`Autorizados: ${users.docs.filter(x=>x.data().active).length} · Solicitudes pendientes: ${requests.docs.filter(x=>x.data().status==='pending').length}`;
  $('admin-activity').textContent='Cargando actividad…';
- try{const rows=await sdk.getDocsFromServer(sdk.collection(db,'usageSessions'));const grouped=new Map();for(const row of rows.docs){const d=row.data(),at=d.lastSeen?.toMillis?.()||0;const g=grouped.get(d.uid)||{email:d.email,seconds:0,last:0};g.seconds+=d.seconds||0;g.last=Math.max(g.last,at);grouped.set(d.uid,g);}
+ try{const rows=await sdk.getDocsFromServer(sdk.collection(db,'usageSessions'));if(!valid())return;const grouped=new Map();for(const row of rows.docs){const d=row.data(),at=d.lastSeen?.toMillis?.()||0;const g=grouped.get(d.uid)||{email:d.email,seconds:0,last:0};g.seconds+=d.seconds||0;g.last=Math.max(g.last,at);grouped.set(d.uid,g);}
  const active=[...grouped.values()].filter(x=>Date.now()-x.last<30*86400000).length;$('admin-metrics').textContent+=` · Usuarios activos (30 días): ${active}`;
  const box=$('admin-activity');box.replaceChildren();for(const g of [...grouped.values()].sort((a,b)=>b.last-a.last)){const p=document.createElement('p');p.textContent=`${g.email} · Última actividad: ${new Date(g.last).toLocaleString('es-CL')} · Tiempo activo aproximado: ${Math.floor(g.seconds/60)} min`;box.append(p);}if(!grouped.size)box.textContent='Todavía no hay actividad registrada.';
- }catch(e){$('admin-activity').textContent='Estadísticas no disponibles. Revisa las reglas de Firebase.';}
- filter();
+ }catch(e){if(valid())$('admin-activity').textContent='Estadísticas no disponibles. Revisa las reglas de Firebase.';}
+ if(valid())filter();
 }
-window.KernnelUsage={start,stop,admin};
+window.KernnelUsage={start,stop,admin,filter};
 window.addEventListener('DOMContentLoaded',()=>{
  $('admin-search').oninput=filter;$('admin-filter').onchange=filter;
  $('admin-refresh').onclick=()=>window.KernnelAdminRefresh().catch(()=>{$('admin-status').textContent='No se pudo actualizar.';});

@@ -1,14 +1,14 @@
 /* Google + autorización Firestore. Las reglas del servidor son la autoridad. */
 const byId=id=>document.getElementById(id);
 const ADMIN='ols.bds@gmail.com', RECEIPT='kernnel-authorized-session-v1';
-const state={auth:null,db:null,sdk:null,user:null,busy:false,allowed:false,bootPromise:null,account:null,epoch:0,unsubscribe:null};
+const state={auth:null,db:null,sdk:null,user:null,busy:false,allowed:false,bootPromise:null,account:null,epoch:0,unsubscribe:null,adminUid:null};
 const info=message=>{byId('cloud-status').textContent=message;byId('access-status').textContent=message;};
 const errors={'auth/popup-blocked':'Permite la ventana de Google e inténtalo de nuevo.','auth/popup-closed-by-user':'Se cerró el ingreso. Puedes intentarlo nuevamente.','auth/unauthorized-domain':'Este dominio aún no está autorizado en Firebase.','auth/operation-not-allowed':'Habilita Google en Firebase Authentication.','permission-denied':'La cuenta no tiene permiso para esta operación.','unavailable':'No se pudo conectar. Revisa tu conexión y vuelve a intentar.'};
 function report(e){console.warn('[Kernnel]',e.code||e.message);info(errors[e.code]||'No se pudo completar la operación. Inténtalo nuevamente.');}
 function lock(busy){state.busy=busy;['access-google','cloud-upload','cloud-download','cloud-logout'].forEach(id=>byId(id).disabled=busy);}
 function receipt(){try{return JSON.parse(localStorage.getItem(RECEIPT)||'null')}catch{return null}}
 function forget(){try{localStorage.removeItem(RECEIPT)}catch{}}
-function gate(message){window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
+function gate(message){state.adminUid=null;window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
 function startProfile(user){
  const profile=window.KernnelProfile;
  if(!profile)return;
@@ -71,13 +71,18 @@ function startOnboarding(user){
  const store=new window.KernnelOnboardingStore(state.sdk,state.db,uid,valid);
  window.KernnelOnboarding.connect(uid,store);
 }
-async function grant(user,offline=false){
+async function grant(user,offline=false,verifiedAdmin=false){
  const epoch=state.epoch;
  if(state.account!==user.uid){await window.KernnelBridge.selectAccount(user.uid);if(epoch!==state.epoch)return;state.account=user.uid;}
  state.allowed=true;
  byId('access-gate').hidden=true;document.body.classList.remove('auth-locked');
  byId('cloud-signed').hidden=false;byId('cloud-user').textContent=`Cuenta: ${user.email}`;
- byId('access-admin-open').hidden=offline||user.email!==ADMIN;
+ // Only an online Google-verified session can enable the private UI.
+ state.adminUid=verifiedAdmin&&!offline&&user.email===ADMIN?user.uid:null;
+ const admin=Boolean(state.adminUid);
+ byId('access-admin-open').hidden=!admin;
+ if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize();}
+ else{window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
  window.MetriqaPlayer?.authorize(user.uid,user.email===ADMIN);
  info(offline?'Sin conexión. Los cambios se guardan localmente y se enviarán al reconectar.':'Acceso autorizado. Cargando canciones y repertorios…');
  if(!offline){try{localStorage.setItem(RECEIPT,JSON.stringify({uid:user.uid,email:user.email}))}catch{}}
@@ -98,7 +103,7 @@ async function checkAccess(){
  if(token.signInProvider!=='google.com'||!token.claims.email_verified){forget();byId('access-google').hidden=false;return info('Ingresa con Google para continuar.');}
  const doc=await state.sdk.getDocFromServer(state.sdk.doc(state.db,'authorizedEmails',user.email));
  if(epoch!==state.epoch)return;
- if(user.email===ADMIN||(doc.exists()&&doc.data().active===true)){byId('access-request').hidden=true;await grant(user);return;}
+ if(user.email===ADMIN||(doc.exists()&&doc.data().active===true)){byId('access-request').hidden=true;await grant(user,false,user.email===ADMIN);return;}
  forget();byId('access-request').hidden=false;byId('access-email').textContent=user.email;byId('access-name').value=user.displayName||'';
  info('Tu cuenta aún no está autorizada. Puedes solicitar acceso.');
  const request=await state.sdk.getDocFromServer(state.sdk.doc(state.db,'accessRequests',user.uid));
@@ -141,24 +146,46 @@ async function requestAccess(event){
  const submit=event.target.querySelector('button');submit.disabled=true;
  try{await state.sdk.setDoc(state.sdk.doc(state.db,'accessRequests',state.user.uid),{email:state.user.email,name:byId('access-name').value.trim(),reason:byId('access-reason').value.trim(),status:'pending',createdAt:state.sdk.serverTimestamp()});byId('access-request').hidden=true;info('Solicitud enviada. Vuelve a comprobar el acceso después de la aprobación.');}catch(e){report(e)}finally{submit.disabled=false}
 }
-function adminButton(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=async()=>{b.disabled=true;try{await fn();await loadAdmin()}catch(e){byId('admin-status').textContent=errors[e.code]||'No se pudo completar el cambio.'}finally{b.disabled=false}};return b}
-async function authorize(email,active){await state.sdk.setDoc(state.sdk.doc(state.db,'authorizedEmails',email),{active});}
+// UI privilege is session-bound; Firestore rules independently enforce every read/write.
+function canAdmin(){return Boolean(state.allowed&&state.adminUid&&state.user?.uid===state.adminUid&&state.user?.email===ADMIN&&navigator.onLine&&state.sdk&&state.db);}
+function adminSession(){
+ const epoch=state.epoch,uid=state.adminUid;
+ return ()=>canAdmin()&&state.epoch===epoch&&state.adminUid===uid;
+}
+function requireAdmin(valid=canAdmin){if(!valid())throw Object.assign(Error('Sin acceso administrativo'),{code:'permission-denied'});}
+function adminButton(text,fn,valid){
+ const b=document.createElement('button');b.type='button';b.textContent=text;
+ b.onclick=async()=>{if(!valid())return;b.disabled=true;try{await fn();if(valid())await loadAdmin()}catch(e){if(valid())byId('admin-status').textContent=errors[e.code]||'No se pudo completar el cambio.'}finally{if(valid())b.disabled=false}};
+ return b;
+}
+async function authorize(email,active,valid=canAdmin){requireAdmin(valid);await state.sdk.setDoc(state.sdk.doc(state.db,'authorizedEmails',email),{active});}
+let adminLoadGeneration=0;
 async function loadAdmin(){
- if(!state.allowed||state.user?.email!==ADMIN||!navigator.onLine)throw Error('Sin acceso administrativo');
- const sdk=state.sdk;
- const [requests,users]=await Promise.all([sdk.getDocsFromServer(sdk.collection(state.db,'accessRequests')),sdk.getDocsFromServer(sdk.collection(state.db,'authorizedEmails'))]);
- byId('admin-status').textContent='Solo tú puedes autorizar o revocar accesos.';
- window.KernnelUsage?.admin(state.sdk,state.db,requests,users);
+ const valid=adminSession();requireAdmin(valid);
+ const generation=++adminLoadGeneration,sdk=state.sdk,db=state.db;
+ const latest=()=>valid()&&generation===adminLoadGeneration;
+ byId('admin-status').textContent='Cargando accesos…';
+ const [requests,users]=await Promise.all([sdk.getDocsFromServer(sdk.collection(db,'accessRequests')),sdk.getDocsFromServer(sdk.collection(db,'authorizedEmails'))]);
+ if(!latest())return;
+ byId('admin-status').textContent='Accesos actualizados.';
  for(const [id,list] of [['admin-requests',requests],['admin-users',users]]){
- const box=byId(id);box.replaceChildren();
- if(list.empty){box.textContent='Sin registros.';continue;}
- list.forEach(snap=>{const data=snap.data(),row=document.createElement('div');row.className='access-row';const text=document.createElement('p');
- if(id==='admin-requests'){
- text.textContent=`${data.name} · ${data.email} · ${data.reason||'Sin motivo'} · ${data.status}`;
- row.append(text);if(data.status==='pending')row.append(adminButton('Aprobar',async()=>{await authorize(data.email,true);await sdk.updateDoc(snap.ref,{status:'approved'})}),adminButton('Rechazar solicitud',()=>sdk.updateDoc(snap.ref,{status:'rejected'})));
- }else{ text.textContent=`${snap.id} · ${data.active?'Autorizado':'Revocado'}`;row.append(text,adminButton(data.active?'Revocar':'Autorizar',async()=>{if(data.active&&!confirm(`¿Revocar el acceso de ${snap.id}? Se aplicará al conectarse.`))return;await authorize(snap.id,!data.active)}));}
- row.dataset.status=id==='admin-requests'?data.status:(data.active?'active':'revoked');box.append(row);});
+  const box=byId(id);box.replaceChildren();
+  if(list.empty){box.textContent='Sin registros.';continue;}
+  list.forEach(snap=>{
+   const data=snap.data(),row=document.createElement('div');row.className='access-row';const text=document.createElement('p');
+   if(id==='admin-requests'){
+    text.textContent=`${data.name} · ${data.email} · ${data.reason||'Sin motivo'} · ${data.status}`;
+    row.append(text);
+    if(data.status==='pending')row.append(adminButton('Aprobar',async()=>{await authorize(data.email,true,valid);requireAdmin(valid);await sdk.updateDoc(snap.ref,{status:'approved'})},valid),adminButton('Rechazar solicitud',()=>{requireAdmin(valid);return sdk.updateDoc(snap.ref,{status:'rejected'})},valid));
+   }else{
+    text.textContent=`${snap.id} · ${data.active?'Autorizado':'Revocado'}`;
+    row.append(text,adminButton(data.active?'Revocar':'Autorizar',async()=>{requireAdmin(valid);if(data.active&&!confirm(`¿Revocar el acceso de ${snap.id}? Se aplicará al conectarse.`))return;await authorize(snap.id,!data.active,valid)},valid));
+   }
+   row.dataset.status=id==='admin-requests'?data.status:(data.active?'active':'revoked');box.append(row);
+  });
  }
+ window.KernnelUsage?.filter?.();
+ await window.KernnelUsage?.admin(sdk,db,requests,users,latest);
 }
 window.KernnelAdminRefresh=()=>loadAdmin();
 let syncEngine=null,syncWatch=null;
@@ -200,9 +227,24 @@ byId('access-logout').onclick=logout;byId('cloud-logout').onclick=logout;
 byId('cloud-upload').onclick=upload;byId('cloud-download').onclick=download;
 byId('access-request').onsubmit=requestAccess;
 byId('admin-close').onclick=()=>byId('access-admin').close();
-byId('access-admin-open').onclick=async()=>{byId('access-admin').showModal();try{await loadAdmin()}catch(e){byId('admin-status').textContent='No se pudo cargar. Revisa tu conexión.'}};
-byId('admin-invite').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{await authorize(byId('admin-email').value.trim().toLowerCase(),true);byId('admin-email').value='';await loadAdmin()}catch(error){byId('admin-status').textContent='No se pudo autorizar el correo.'}finally{button.disabled=false}};
+byId('access-admin-open').onclick=async()=>{
+ if(!canAdmin())return;
+ const valid=adminSession();
+ if(window.MetriqaAdminPanel){if(!window.MetriqaAdminPanel.open())return;}else byId('access-admin').showModal();
+ try{await loadAdmin()}catch(e){if(valid())byId('admin-status').textContent='No se pudo cargar. Revisa tu conexión.'}
+};
+byId('admin-invite').onsubmit=async e=>{
+ e.preventDefault();if(!canAdmin())return;
+ const valid=adminSession(),button=e.target.querySelector('button');button.disabled=true;
+ try{await authorize(byId('admin-email').value.trim().toLowerCase(),true,valid);if(valid()){byId('admin-email').value='';await loadAdmin()}}
+ catch(error){if(valid())byId('admin-status').textContent='No se pudo autorizar el correo.'}
+ finally{button.disabled=false}
+};
 window.addEventListener('online',()=>{gate('Revalidando acceso al recuperar conexión…');if(state.sdk&&state.user)checkAccess().catch(report);else boot().catch(report)});
-window.addEventListener('offline',()=>{if(state.allowed)info('Sin conexión. Tus cambios se guardan en este equipo.');});
+window.addEventListener('offline',()=>{
+ if(state.allowed)info('Sin conexión. Tus cambios se guardan en este equipo.');
+ // The already-verified layout can remain for practice, but administration needs network.
+ byId('access-admin-open').hidden=true;window.MetriqaAdminPanel?.revoke();byId('access-admin').close();
+});
 if(navigator.onLine)boot().catch(report);
 else{const saved=receipt();if(saved?.uid&&saved?.email){state.user=saved;byId('access-logout').hidden=false;grant(saved,true).catch(report)}else gate('Conéctate a Internet para iniciar sesión por primera vez.');}
