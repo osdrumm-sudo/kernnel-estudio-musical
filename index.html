@@ -12,7 +12,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Metriqa">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Kernnel Estudio musical</title>
+<title>Metriqa Estudio musical</title>
+<script id="welcome-entry">
+(()=>{
+ const here=new URL(location.href);
+ if(here.hash==='#entrar'){
+  here.hash='';
+  try{history.replaceState(history.state,'',here.href)}catch{}
+  return;
+ }
+ let skip=false;
+ try{skip=localStorage.getItem('metriqa.skipWelcome.v1')==='1'}catch{}
+ if(!skip){
+  const page=new URL('./bienvenida.html',here);
+  document.documentElement.style.visibility='hidden';
+  location.replace(page.href);
+ }
+})();
+</script>
 <style>
 :root{--bg:#f4f6f8;--panel:#fff;--panel2:#f8fafb;--ink:#172332;--muted:#607085;--border:#dbe2e9;--accent:#126a79;--accent-ink:#fff;--active:#0c8672;--soft:#e5f3f1;--danger:#bc3541;--gold:#bc861e;--staff:#d6dee4;--shadow:0 8px 28px #1622350a;--zoom:1;--button-h:36px;color-scheme:light}
 :root[data-theme="dark"]{--bg:#111a24;--panel:#1a2633;--panel2:#202f3d;--ink:#e9f1f7;--muted:#a7b5c5;--border:#384856;--accent:#67c7d2;--accent-ink:#10242b;--active:#70dbc2;--soft:#183d3a;--danger:#ff8895;--gold:#f2c66c;--staff:#415061;--shadow:0 10px 30px #0003;color-scheme:dark}
@@ -201,12 +218,13 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
 <section id="access-gate" role="region" aria-labelledby="access-title">
- <div class="access-card"><h1 id="access-title">Kernnel Estudio musical</h1><p>Tu espacio para practicar y organizar repertorios.</p>
+ <div class="access-card"><h1 id="access-title">Metriqa Estudio musical</h1><p>Tu espacio para practicar y organizar repertorios.</p>
  <p id="access-status" role="status" aria-live="polite">Comprobando sesión…</p>
  <button id="access-google" type="button" class="primary">Continuar con Google</button>
  <button id="access-retry" type="button">Comprobar acceso</button>
  <form id="access-request" hidden><h2>Solicitar acceso</h2><p id="access-email"></p><label>Nombre<input id="access-name" required maxlength="100" autocomplete="name"></label><label>Motivo<textarea id="access-reason" maxlength="1000"></textarea></label><button type="submit">Enviar solicitud</button></form>
  <button id="access-logout" type="button" hidden>Cerrar sesión / cambiar cuenta</button>
+ <a href="./bienvenida.html">Ver portada de Metriqa</a>
  <small>Acceso exclusivo por invitación. El primer ingreso requiere conexión.</small>
  </div>
 </section>
@@ -1660,6 +1678,8 @@ window.KernnelBridge = Object.freeze({
   <h2 id="profile-title">Nombre del perfil</h2>
   <label for="profile-name">Nombre para mostrar</label>
   <input id="profile-name" type="text" maxlength="60" autocomplete="nickname" required autofocus>
+  <label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="show-welcome" style="width:22px;height:22px">Mostrar la portada al abrir Metriqa en este dispositivo</label>
+  <small id="welcome-notice" role="status"></small>
   <p id="profile-status" role="status"></p>
   <div class="dialog-actions">
    <button id="profile-cancel" type="button">Cancelar</button>
@@ -1667,6 +1687,16 @@ window.KernnelBridge = Object.freeze({
   </div>
  </form>
 </dialog>
+<script>
+(()=>{
+ const box=document.getElementById('show-welcome'),notice=document.getElementById('welcome-notice');
+ const key='metriqa.skipWelcome.v1';
+ function read(){try{box.checked=localStorage.getItem(key)!=='1'}catch{box.disabled=true;notice.textContent='No se pueden guardar preferencias en este navegador.'}}
+ read();
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key){notice.textContent='';read()}});
+ box.onchange=()=>{try{if(box.checked)localStorage.removeItem(key);else localStorage.setItem(key,'1');notice.textContent='Preferencia guardada para la próxima apertura.'}catch{read();notice.textContent='No se pudo guardar la preferencia.'}};
+})();
+</script>
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
 <script src="./study-touch.js"></script>

@@ -59,3 +59,12 @@ test('las reglas respetan una instalación bajo subruta, métodos y otros oríge
  for(const req of [h.request('/'),h.request('/musica/evaluacion/invitado'),h.request('/musica/api/evaluacion/health'),h.request('/musica/admin-onboarding/index.html'),h.request('/musica/','navigate','POST'),{url:'https://otro.test/musica/',mode:'navigate',method:'GET'}])assert.equal((await h.emit('fetch',req)).handled,false);
  h.setOffline(true);assert.equal(await (await h.emit('fetch',h.request('/musica/'))).response.text(),'APP');
 });
+test('portada y aplicación conservan copias offline distintas en PWA y subruta',async()=>{
+ for(const base of ['/','/proyecto/']){
+  const h=harness(base);await h.emit('install');h.setOffline(true);
+  for(const file of ['bienvenida.html','portada.js','portada-demo.js','index.html']){
+   const response=await h.emit('fetch',h.request(base+file,file.endsWith('js')?'cors':'navigate'));
+   assert.equal(await response.response.text(),file==='index.html'?'APP':file);
+  }
+ }
+});

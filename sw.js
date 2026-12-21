@@ -1,7 +1,7 @@
 /* Kernnel Estudio musical · recursos para uso sin conexión · OSS/26 */
 importScripts('./device-capabilities.js');
-const CACHE_NAME = 'kernnel-shell-2026-12-21-admin-plans-v01';
-const SHELL = ['./admin-plans.js?v=20261221', './ui3-layout.css?v=20261218-admin', './ui3-layout.js?v=20261218-admin', './admin-panel.css?v=20261221-plans', './admin-panel.js?v=20261221-plans', './admin-onboarding.js?v=20261218-onboarding', './menu-tutorials-core.js', './menu-tutorials.js', './onboarding-spotlight.js', './onboarding.css', './onboarding-core.js', './onboarding-store.js', './onboarding-ui.js', './', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js?v=20261206', './metronome-audio.js', './music-core.js', './music-clock.js', './device-capabilities.js', './metriqa-amber.css', './mobile-usability.css', './study-mode.css?v=20261217-touch-large', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './study-touch.js', './manifest.webmanifest', './cloud.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE_NAME = 'kernnel-shell-2026-12-21-portada-studio-v01';
+const SHELL = ['./bienvenida.html', './portada.js', './portada-demo.js', './admin-plans.js?v=20261221', './ui3-layout.css?v=20261218-admin', './ui3-layout.js?v=20261218-admin', './admin-panel.css?v=20261221-plans', './admin-panel.js?v=20261221-plans', './admin-onboarding.js?v=20261218-onboarding', './menu-tutorials-core.js', './menu-tutorials.js', './onboarding-spotlight.js', './onboarding.css', './onboarding-core.js', './onboarding-store.js', './onboarding-ui.js', './', './index.html', './ui-v2.css', './ui-v2.js', './metriqa-amber.js?v=20261206', './metronome-audio.js', './music-core.js', './music-clock.js', './device-capabilities.js', './metriqa-amber.css', './mobile-usability.css', './study-mode.css?v=20261217-touch-large', './design-theme.css', './design-layout.css', './design-theme.js', './display-profile.js', './study-comments.js', './study-touch.js', './manifest.webmanifest', './cloud.js', './usage-admin.js', './sync-core.js', './sync-engine.js', './sync-store.js', './access.css', './firebase-config.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const ADVANCED = ['./music-editor.js', './metriqa-player-bridge.js', './metriqa-player-v02.html', './music-editor.css'];
 if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED);
 const SCOPE = new URL(self.registration.scope);
@@ -28,6 +28,11 @@ self.addEventListener('fetch', event => {
   if (relativePath === 'admin-onboarding' || relativePath.startsWith('admin-onboarding/')) return;
   if (relativePath === 'evaluacion' || relativePath.startsWith('evaluacion/') || relativePath === 'api' || relativePath.startsWith('api/')) return;
   if (request.mode === 'navigate') {
+    if (relativePath === 'bienvenida.html') {
+      const welcome=new URL('./bienvenida.html',SCOPE).href;
+      event.respondWith(fetch(request).catch(async()=> (await (await caches.open(CACHE_NAME)).match(welcome)) || Response.error()));
+      return;
+    }
     if (!APP_ENTRIES.has(url.pathname)) return;
     // Solo el documento de la aplicación puede reemplazar su copia sin conexión.
     event.respondWith(fetch(request).then(response => {
