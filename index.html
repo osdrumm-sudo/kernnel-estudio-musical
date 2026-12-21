@@ -214,6 +214,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
+<link rel="stylesheet" href="./study-score.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -357,7 +358,8 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <div class="transport-tempo" role="group" aria-label="Métrica y tempos">
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog" aria-label="Editar BPM de práctica" title="Pulsa para introducir los BPM de práctica">— BPM actual</button><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
- </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div></section>
+ </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
+ <div id="study-sections" hidden><div id="study-tabs" role="group" aria-label="Secciones de la canción"></div><button type="button" id="study-repeat" aria-label="Repetir sección">↻</button></div></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
@@ -999,14 +1001,15 @@ function renderScore(){
  const x=setting(t);el.style.setProperty('--zoom',x.zoom==='auto'?'1':String(x.zoom));
  const per=beatsPerMeasure(x), eighth=x.meter.endsWith('/8');
  const measureClock=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm??120):null;
+ const staves=ui.study&&measureClock?window.MetriqaMusic?.studyStaves?.(t,measureClock):null;
  for(let i=0;i<t.notas.length;i+=4){
   const line=mk('div',{class:'scoreline'+(i+4>=t.notas.length?' last':'')});
   const ts=mk('div',{class:'time-signature'});ts.innerHTML=`${esc(x.meter.split('/')[0])}<br>${esc(x.meter.split('/')[1])}`;line.append(ts);
   for(let j=i;j<Math.min(i+4,t.notas.length);j++){
    const n=j+1;const m=mk('div',{class:'measure'+(n===t.notas.length?' last-in-song':''),'data-measure':n});
    if(ui.study){
-    const selectMeasure=()=>{if(!clock.playing&&!clock.starting)goToMeasure(n)};
-    m.setAttribute('tabindex','0');m.setAttribute('aria-label','Seleccionar compás '+n);
+    const selectMeasure=()=>window.MetriqaStudyScore.jump(n);
+    m.setAttribute('tabindex','0');m.setAttribute('aria-label','Reproducir desde el compás '+n);
     m.addEventListener('click',e=>{if(!e.target.closest('button,a,input,textarea,select,summary'))selectMeasure()});
     m.addEventListener('keydown',e=>{if(e.target===m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();selectMeasure()}});
    }
@@ -1031,6 +1034,7 @@ function renderScore(){
    const bars=mk('div',{class:'sectionbars'});(t.secciones||[]).filter(s=>n>=s.desde&&n<=s.hasta).forEach(s=>{
     bars.append(mk('div',{style:`background:${s.color}`}),mk('span',{class:'section-name',text:s.nombre,style:`background:${s.color}25;color:var(--ink)`}));
    });m.append(bars);
+   if(staves?.has(j))m.append(staves.get(j));
    const beatrow=mk('div',{class:'beats'});
    for(let k=0;k<measurePulseCount;k++){
     const data=(t.tiempos||[])[j]?.[k]||null;
@@ -1095,6 +1099,7 @@ function markMeasureStudied(measure,number){
  measure.setAttribute('aria-label',`Compás ${number} ejecutado`);
 }
 function renderTransport(){
+ window.MetriqaStudyScore?.render();
  syncSectionEditorAvailability();
  const t=current(),x=t?setting(t):null,enabled=!!t;
  ['prev-measure','loop-button','play-button','next-measure','stop-button','bpm-plus','bpm-minus','study-touch-button'].forEach(id=>$(id).disabled=!enabled);
@@ -1119,6 +1124,7 @@ function renderTransport(){
  window.updateStudioAmber?.();
 }
 function visualUpdate(){
+ window.MetriqaStudyScore?.update();
  const t=current();if(!t){studyComments.reset();return}
  document.querySelectorAll('.measure.playing,.beat.playing').forEach(e=>e.classList.remove('playing'));
  const measure=clock.visualMeasure?document.querySelector(`.measure[data-measure="${clock.visualMeasure}"]`):null;
@@ -1154,6 +1160,7 @@ function stopMetro(){
  clock.cursor=null;clock.musicalPlan=null;clock.position=null;
  clock.pausedElapsed=0;clock.scheduledUntil=0;clock.visualBeat=-1;clock.visualMeasure=null;
  if(clock.ctx){for(const v of clock.voices){try{v.stop()}catch(e){}}clock.voices.clear()}
+ window.MetriqaStudyScore?.frame(null);
  window.MetriqaMusic?.updatePlayback?.(current(),null);
  visualUpdate();renderTransport();setPlaybackStatus('Listo para practicar');
 }
@@ -1325,6 +1332,7 @@ function displayClockFrame(){
   if(ui.study&&position.phase==='play'&&x.scroll)followStudyMeasure(measure);
   else if(!x.scroll)clock.followRow=null;
  }
+ window.MetriqaStudyScore?.frame(position,clock.musicalPlan);
  window.MetriqaMusic?.updatePlayback?.(current(),position);
  clock.raf=requestAnimationFrame(displayClockFrame);
 }
@@ -1700,6 +1708,7 @@ window.KernnelBridge = Object.freeze({
 <script src="./display-profile.js"></script>
 <script src="./study-comments.js"></script>
 <script src="./study-touch.js"></script>
+<script src="./study-score.js"></script>
 <script src="./ui-v2.js"></script>
 <script src="./metriqa-amber.js?v=20261206"></script>
 <script src="./metronome-audio.js"></script>

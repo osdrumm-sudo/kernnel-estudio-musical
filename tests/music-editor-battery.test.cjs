@@ -129,3 +129,18 @@ test('salir, volver y reabrir cierran el minieditor conservando notas y guardado
  h.api.collapse();assert.equal(h.host.querySelector('.mqm-content').hidden,true);
  assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,0);
 });
+test('Estudio usa solo golpes guardados y no abre ni modifica Sketch',()=>{
+ const h=harness('percussion',false);
+ hit(h.t,h.f,0,'hihat',2,480);
+ h.f.events=h.f.events.filter(e=>e.measureId!==h.t.musica.measures[2].id);
+ const before=JSON.stringify(h.t);
+ const staves=h.api.studyStaves(h.t,C.timeline(h.t));
+ assert.equal(staves.size,3);
+ assert.equal(staves.has(2),false);
+ assert.equal(staves.get(0).children.length,2);
+ assert.equal(staves.get(0).children[1].style.left,'12.5%');
+ assert.equal(h.host.querySelector('.mqm-content').hidden,true);
+ assert.equal(JSON.stringify(h.t),before);
+ const melody=harness('melody',false);
+ assert.equal(melody.api.studyStaves(melody.t,C.timeline(melody.t)).size,0);
+});

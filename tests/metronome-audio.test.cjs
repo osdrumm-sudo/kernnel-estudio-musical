@@ -120,7 +120,7 @@ test('opción C: el BPM de práctica se conserva al abrir y restaurar actualiza 
  const e=h.clock.musicalPlan.eventsBetween(0,1);assert.ok(Math.abs(e[1].seconds-e[0].seconds-60/140)<1e-9);
 });
 
-test('tocar un compás detenido lo prepara; Play emite una cuenta de un compás a los BPM elegidos',async()=>{
+test('seleccionar prepara sin sonar y tocar el compás inicia directamente con una cuenta de un compás a los BPM elegidos',async()=>{
  const h=harness(),settings={bpm:86,practiceBpm:86,sound:'click',volume:.55,count:0,meter:'4/4',accents:[1]};
  const song={id:'ficticia',notas:Array(16).fill(''),estudio:settings};
  h.context.current=()=>song;h.context.setting=()=>settings;
@@ -130,7 +130,11 @@ test('tocar un compás detenido lo prepara; Play emite una cuenta de un compás 
  h.clock.playEnd=16;h.clock.loop=false;
  vm.runInContext(html.slice(html.indexOf('function goToMeasure('),html.indexOf('function stepMeasure(')),h.context);
  h.context.goToMeasure(9);assert.equal(h.clock.playing,false);assert.equal(h.clock.playStart,9);
- await h.context.startMetro();const plan=h.clock.musicalPlan;
+ h.context.sectionWritePending=()=>false;
+ vm.runInContext(fs.readFileSync(require.resolve('../study-score.js'),'utf8'),h.context);
+ await h.context.window.MetriqaStudyScore.jump(9);
+ assert.equal(h.clock.playing,true);
+ const plan=h.clock.musicalPlan;
  assert.equal(plan.bpm,86);assert.equal(plan.positionAt(plan.countSeconds).measureIndex,8);
  assert.equal(plan.eventsBetween(0,plan.countSeconds).filter(e=>e.phase==='count').length,4);
 });

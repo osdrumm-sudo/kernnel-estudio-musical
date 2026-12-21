@@ -506,7 +506,29 @@
     scorebox.parentElement.insertBefore(host,scorebox);
     render();
   }
-  root.MetriqaMusic = {init,render,updatePlayback,collapse:()=>{state.expanded=false;render()},hasScore:t=>Boolean(t?.musica?.fragments?.length),
+  function studyStaves(t,measures){
+    const result=new Map(),byId=new Map(measures.map(m=>[m.id,m]));
+    for(const f of t.musica?.fragments||[]){
+      if(f.mode!=='percussion')continue;
+      for(const e of f.events||[]){
+        const m=byId.get(e.measureId);
+        if(!m)continue;
+        if(!result.has(m.index)){
+          const staff=h('div','study-staff');
+          staff.setAttribute('role','img');
+          staff.setAttribute('aria-label','Batería · compás '+m.displayNumber);
+          result.set(m.index,staff);
+        }
+        const note=drumSymbol(e);
+        const step=e.kind==='rest'?(e.voice===2?6:2):(drumPosition(e.instrumentId)?.step??3);
+        note.style.left=100*e.tick/m.durationTicks+'%';
+        note.style.top=(32+step*4)+'px';
+        result.get(m.index).append(note);
+      }
+    }
+    return result;
+  }
+  root.MetriqaMusic = {studyStaves,init,render,updatePlayback,collapse:()=>{state.expanded=false;render()},hasScore:t=>Boolean(t?.musica?.fragments?.length),
     hasEventsOnLastMeasure:t=>Boolean(t?.musica?.fragments?.some(f=>{
       const id=t.musica.measures[t.musica.measures.length-1]?.id;
       return f.start?.measureId===id || f.end?.measureId===id || f.events?.some(e=>e.measureId===id);
