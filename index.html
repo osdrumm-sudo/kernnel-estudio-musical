@@ -196,7 +196,7 @@ body.app.study .measure[tabindex]{cursor:pointer}
 body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
-<link rel="stylesheet" href="./admin-panel.css?v=20261218-onboarding">
+<link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -1718,6 +1718,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    <button type="button" data-admin-tab="stats" aria-controls="admin-page-stats"><span aria-hidden="true">▥</span> Estadísticas de uso</button>
    <button type="button" data-admin-tab="invitations" aria-controls="admin-page-invitations"><span aria-hidden="true">✉</span> Invitaciones</button>
    <button type="button" data-admin-tab="onboarding" aria-controls="admin-page-onboarding"><span aria-hidden="true">♫</span> Inicio y encuesta</button>
+   <button type="button" data-admin-tab="plans" aria-controls="admin-page-plans"><span aria-hidden="true">◫</span> Planes y suscripciones</button>
    <button type="button" data-admin-tab="settings" aria-controls="admin-page-settings"><span aria-hidden="true">⚙</span> Configuración</button>
   </nav>
   <div class="admin-content">
@@ -1748,6 +1749,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <button id="admin-onboarding-open" type="button" class="primary" disabled>Abrir laboratorio</button>
     <p id="admin-onboarding-status" role="status" aria-live="polite"></p>
    </section>
+   <section id="admin-page-plans" data-admin-page="plans" aria-label="Planes y suscripciones" hidden></section>
    <section id="admin-page-settings" data-admin-page="settings" aria-labelledby="admin-settings-heading" hidden>
     <h3 id="admin-settings-heading">Apariencia de tu sesión</h3><p>El diseño se guarda en este dispositivo, sólo para tu sesión de administrador.</p>
     <label class="field">Modelo de interfaz<select id="admin-settings-layout"><option value="studio">Studio · Navegación lateral</option><option value="flow">Flow · Navegación horizontal</option><option value="pro">Pro · Panel compacto</option></select></label>
@@ -1773,7 +1775,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./menu-tutorials.js"></script>
 <script src="./ui3-layout.js?v=20261218-admin"></script>
 <script src="./admin-onboarding.js?v=20261218-onboarding"></script>
-<script src="./admin-panel.js?v=20261218-onboarding"></script>
+<script src="./admin-plans.js?v=20261221"></script>
+<script src="./admin-panel.js?v=20261221-plans"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>
