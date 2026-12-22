@@ -7,9 +7,9 @@ const vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 function element(){return {attrs:{},children:[],style:{setProperty(k,v){this[k]=v}},classList:{values:new Set(),add(k){this.values.add(k)}},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]??null},append(x){this.children.push(x)}};}
 function harness(){
- const t={id:'ficticia',tiempos:[[{txt:'Entrada',color:'#1c7ed6',img:null},{txt:'Mantener',color:'#2f9e44',img:null}]]};
+ const t={id:'ficticia',notas:[4],tiempos:[[{txt:'Entrada',color:'#1c7ed6',img:null},{txt:'Mantener',color:'#2f9e44',img:null}]]};
  const dialog={closed:false,close(){this.closed=true}},comment={value:'Entrada'},saved=[];
- const context={ui:{study:false,beatDraft:{measure:0,beat:0,color:'#e5484d',img:null}},current:()=>t,
+ const context={ui:{study:false,beatDraft:{songId:'ficticia',measure:0,beat:0,color:'#e5484d',img:null}},current:()=>t,
   $:id=>id==='beat-comment'?comment:dialog,measureBeat:(song,i)=>song.tiempos[i],save:()=>saved.push(JSON.stringify(t)),renderScore(){},toast(){},
   mk:(tag,attrs)=>Object.assign(element(),{tag,...attrs})};
  const code=html.slice(html.indexOf('function pulseColorName('),html.indexOf('function renderBeatColors('))+'\n'+html.slice(html.indexOf('function saveBeatDialog('),html.indexOf('function previewImageFile('));
@@ -34,11 +34,15 @@ test('selección de color se guarda por pulso y conserva las otras anotaciones a
 test('quitar un color no deja una marca anterior y Estudio no permite editar datos',()=>{
  const h=harness();h.context.ui.beatDraft.color='';h.context.saveBeatDialog();
  const beat=element();h.context.applyPulseColor(beat,h.t.tiempos[0][0].color);assert.equal(beat.children.length,0);
- const before=JSON.stringify(h.t);h.context.ui.study=true;h.context.ui.beatDraft={measure:0,beat:0,color:'#f2c200'};h.context.saveBeatDialog();
+ const before=JSON.stringify(h.t);h.context.ui.study=true;h.context.ui.beatDraft={songId:'ficticia',measure:0,beat:0,color:'#f2c200'};h.context.saveBeatDialog();
  assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,1);
 });
 test('un valor de color inválido no se convierte en estilo',()=>{
  const h=harness();for(const color of [undefined,'red','#abc','url(https://ejemplo.invalid)',';display:none']){
   const beat=element();h.context.applyPulseColor(beat,color);assert.equal(beat.children.length,0);assert.deepEqual(beat.attrs,{});
  }
+});
+test('un borrador de otra canción no modifica la canción actual',()=>{
+ const h=harness(),before=JSON.stringify(h.t);h.context.ui.beatDraft.songId='otra';h.context.saveBeatDialog();
+ assert.equal(JSON.stringify(h.t),before);assert.equal(h.saved.length,0);
 });
