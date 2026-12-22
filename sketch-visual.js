@@ -73,9 +73,10 @@ function board(s,editing=false,cursor=false){
  const b=bounds(s),count=b.count*s.division,step=b.pulse/s.division;
  const scroll=mk('div','mqsv-scroll'), grid=mk('div','mqsv-board'+(editing?' editing':' compact'));
  grid.style.setProperty('--cols',count);
+ const focus=editing&&Number.isInteger(opening?.pulse)?opening.pulse:null;
  const head=mk('div','mqsv-row'), hcells=mk('div','mqsv-cells');
  head.append(mk('span','mqsv-label','Pulso'));
- for(let i=0;i<count;i++){const pos=i%s.division,lab=pos===0?String(1+Math.floor(i/s.division)):s.division===4?['','e','+','a'][pos]:s.division===2?'+':'·';hcells.append(mk('span','mqsv-tick'+(pos===0?' beat':''),lab))}
+ for(let i=0;i<count;i++){const pos=i%s.division,lab=pos===0?String(1+Math.floor(i/s.division)):s.division===4?['','e','+','a'][pos]:s.division===2?'+':'·';const tick=mk('span','mqsv-tick'+(pos===0?' beat':''),lab);if(focus===Math.floor(i/s.division)){tick.classList.add('pulse-focus');if(pos===0)tick.setAttribute('aria-label','Pulso seleccionado '+(focus+1))}hcells.append(tick)}
  head.append(hcells);grid.append(head);
  let rs=rowsFor(s,!editing&&pitch(s));
  if(!editing){const used=new Set(s.events.map(e=>e.row)),visible=rs.filter(r=>used.has(r.id));rs=visible.length?visible:rs.slice(0,3)}
@@ -85,7 +86,8 @@ function board(s,editing=false,cursor=false){
   for(let i=0;i<count;i++){
    const p=editing?btn('',()=>add(r.id,i*step),'mqsv-cell'):mk('span','mqsv-cell');
    if(i%s.division===0)p.classList.add('beat');
-   if(editing)p.setAttribute('aria-label',r.name+' · subdivisión '+(i+1));cells.append(p);
+   if(focus===Math.floor(i/s.division))p.classList.add('pulse-focus');
+   if(editing)p.setAttribute('aria-label',r.name+' · pulso '+(1+Math.floor(i/s.division))+' · subdivisión '+(1+i%s.division));cells.append(p);
   }
   for(const e of s.events.filter(e=>e.row===r.id)){
    const txt=e.style==='silence'?'—':e.label|| (e.style==='accent'?'>':'');
@@ -127,26 +129,33 @@ function frame(position,plan){
 function reset(){manual=null;dismissed='';lastFrame=null;lastPlan=null;lastSong=null;hideContext()}
 function header(song,n,study){
  if(!enabled()||!song)return null;
- const s=get(song,n);if(study&&!s)return null;
- const b=btn(s?'▦ SV':'+ SV',()=>{
+ const s=get(song,n);if(!s)return null;
+ const b=btn('▦ SV',()=>{
   if(!enabled()||song!==current())return;
   if(study){if(playing()){toast('Detén el metrónomo para consultar otro Sketch.');return}manual=manual===n?null:n;dismissed='';contextKey='';frame(null,null)}
   else open(song,n)
  },'mqsv-measure'+(s?' has':''));
- b.title=s?'Sketch · '+title(s):'Añadir Sketch Visual';b.setAttribute('aria-label',(s?'Consultar o editar':'Crear')+' Sketch del compás '+n);return b
+ b.title='Sketch · '+title(s);b.setAttribute('aria-label',(study?'Consultar':'Editar')+' Sketch del compás '+n);return b
 }
 function canEdit(){return enabled()&&ui.view==='edit'&&opening&&current()?.id===opening.song&&KEY===opening.key&&!playing()&&!sectionWritePending(current())&&!editCheckpoint?.saving}
-function open(song,n){
- if(!active()||ui.view!=='edit'||song!==current()||sectionWritePending(song)||editCheckpoint?.saving)return;
+function openPulse(song,n,pulse){
+ if(!enabled()||ui.view!=='edit'||song!==current())return false;
+ open(song,n,pulse);return true;
+}
+function open(song,n,pulse=null){
+ if(!active()||ui.view!=='edit'||song!==current()||sectionWritePending(song)||editCheckpoint?.saving||$('mqsv-dialog').open)return;
  if(playing())stopMetro();
  let m;try{m=measureAt(song,n-1)}catch{toast('No se pudo leer la métrica del compás.');return}
  if(!m)return;
  const existing=stored(song,n),s=get(song,n);
  if(existing&&!s){toast('Sketch no reconocido. Se conservará sin modificar.');return}
  if(s&&s.meter!==meterOf(m)){toast('La métrica del Sketch no coincide con este compás. Se conserva sin modificar.');return}
- opening={song:song.id,key:KEY,n,meter:meterOf(m),original:JSON.stringify(existing)};
+ opening={song:song.id,key:KEY,n,meter:meterOf(m),pulse:Number.isInteger(pulse)&&pulse>=0&&pulse<m.pulseCount?pulse:null,original:JSON.stringify(existing)};
  draft=clone(s||base(m));undo=[];selected=null;dirty=false;duration=1;style='normal';fret=3;blockText='';busy=false;
- $('mqsv-dialog').querySelectorAll('button,input,select').forEach(e=>e.disabled=false);renderEditor();$('mqsv-dialog').showModal();say(s?'Sketch existente.':'Toca las casillas para construir tu ayuda memoria.')
+ $('mqsv-dialog').querySelectorAll('button,input,select').forEach(e=>e.disabled=false);$('mqsv-edit-board').replaceChildren();renderEditor();$('mqsv-dialog').showModal();
+ const pulseStart=opening.pulse!==null?'Pulso '+(opening.pulse+1)+' seleccionado. ':'';say(pulseStart+(s?'Sketch existente.':'Toca las casillas para construir tu ayuda memoria.'));
+ // Mantener visible la columna del pulso en cuadrículas anchas, sin insertar bloques.
+ const origin=opening;if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(opening!==origin||origin.pulse===null)return;const scroll=$('mqsv-edit-board').querySelector('.mqsv-scroll'),target=scroll?.querySelector('.pulse-focus');if(!scroll||!target)return;const a=scroll.getBoundingClientRect(),b=target.getBoundingClientRect();if(b.right>a.right||b.left<a.left)scroll.scrollLeft+=b.left-a.left-Math.min(95,a.width/3)});
 }
 function close(force=false){if(busy&&!force)return false;if(!force&&dirty&&!confirm('¿Descartar los cambios sin guardar del Sketch?'))return false;const d=$('mqsv-dialog');if(d?.open)d.close();draft=null;opening=null;undo=[];dirty=false;busy=false;return true}
 function remember(){undo.push(clone(draft));if(undo.length>30)undo.shift();dirty=true}
@@ -159,7 +168,7 @@ function applySelected(move=0){const e=draft.events.find(x=>x.id===selected);if(
 function updateDirty(){dirty=true;$('mqsv-draft-status').textContent='Cambios sin guardar';refreshCopy()}
 function renderEditor(){
  if(!draft||!opening)return;
- $('mqsv-editor-title').textContent='Sketch Visual · Compás '+opening.n+' · '+draft.meter;
+ $('mqsv-editor-title').textContent='Sketch Visual · Compás '+opening.n+(opening.pulse!==null?' · Pulso '+(opening.pulse+1):'')+' · '+draft.meter;
  $('mqsv-draft-status').textContent=dirty?'Cambios sin guardar':'Ayuda memoria gráfica · sin sonido instrumental';
  const host=$('mqsv-editor-controls');host.replaceChildren();
  const titleInput=input(draft.title,60,v=>{draft.title=v;updateDirty()}),note=input(draft.note,160,v=>{draft.note=v;updateDirty()});
@@ -183,7 +192,7 @@ function renderEditor(){
   for(const r of draft.rows){const l=mk('div','mqsv-row-setting'),i=input(r.name,20,v=>{if(v.trim()){r.name=v;updateDirty()}});i.onchange=()=>renderEditor();l.append(i);if(!frets(draft)){const remove=btn('×',()=>{if(draft.rows.length===1||draft.events.some(e=>e.row===r.id)){say('Elimina los bloques de esta fila primero.');return}change(()=>draft.rows=draft.rows.filter(x=>x!==r))});remove.setAttribute('aria-label','Quitar '+r.name);l.append(remove)}layout.append(l)}
   details.append(layout);if(!frets(draft)&&draft.rows.length<12)details.append(btn('+ Fila',()=>change(()=>draft.rows.push(row('r'+uid(),'Fila '+(draft.rows.length+1),draft.rows.length)))));rowEditor.append(details)
  }
- $('mqsv-edit-board').replaceChildren(board(draft,true));
+ const editBoard=$('mqsv-edit-board'),oldScroll=editBoard.querySelector('.mqsv-scroll')?.scrollLeft||0;editBoard.replaceChildren(board(draft,true));const newScroll=editBoard.querySelector('.mqsv-scroll');if(newScroll)newScroll.scrollLeft=oldScroll;
  const e=draft.events.find(x=>x.id===selected);$('mqsv-selected').textContent=e?'Bloque seleccionado · pulso '+(1+e.tick/bounds(draft).pulse).toFixed(2):'Toca una casilla para agregar; toca un bloque para modificar.';
  for(const id of ['apply','left','right','remove'])$('mqsv-'+id).disabled=!e;
  $('mqsv-undo').disabled=!undo.length;$('mqsv-delete').disabled=!get(current(),opening.n);
@@ -228,7 +237,7 @@ function init(){
  $('mqsv-dismiss').onclick=()=>{dismissed=contextKey;const k=contextKey;manual=null;hideContext();contextKey=k};
 }
 function authorize(id){if(typeof id!=='string'||KEY!=='compases-v1:'+id)return;account=id;document.documentElement.dataset.sketchVisual='admin';reset();renderScore();root.MetriqaMusic?.render?.()}
-function revoke(){account=null;delete document.documentElement.dataset.sketchVisual;close(true);reset();document.querySelectorAll('.mqsv-measure').forEach(e=>e.remove());root.MetriqaMusic?.render?.()}
+function revoke(){const wasAdmin=account!==null;account=null;delete document.documentElement.dataset.sketchVisual;close(true);reset();document.querySelectorAll('.mqsv-measure,.mqsv-annotate').forEach(e=>e.remove());if(wasAdmin&&loadedStorage)renderScore();root.MetriqaMusic?.render?.()}
 init();
-root.MetriqaSketchVisual=Object.freeze({authorize,revoke,enabled,header,frame,reset,trim,hasSketches:t=>!!t?.sketchVisual&&Object.keys(t.sketchVisual).length>0});
+root.MetriqaSketchVisual=Object.freeze({authorize,revoke,enabled,header,openPulse,frame,reset,trim,hasSketches:t=>!!t?.sketchVisual&&Object.keys(t.sketchVisual).length>0});
 })(typeof globalThis!=='undefined'?globalThis:this);
