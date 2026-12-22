@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict');
+const C=require('../music-core.js'),Clock=require('../music-clock.js'),S=require('../sketch-visual.js');
+let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++},ok=a=>{assert.ok(a);checks++};
+const song={id:'demo',notas:Array(12).fill(''),estudio:{meter:'4/4',practiceBpm:100,accents:[1]},sketchVisual:{}};
+let m=Clock.measuresFor(song,100)[0];
+const make=(n,type='drums')=>song.sketchVisual[n]=S.base(m,type);
+const add=(s,row,tick,length,label='',style='normal')=>s.events.push({id:'e'+s.events.length,row,tick,length,label,style});
+const a=make(5);a.title='Remate';for(let i=0;i<16;i++){add(a,'d6',i*240,240);if(i%2===0)add(a,'d3',i*240,240);}
+ok(S.valid(a));eq(a.events.length,24);ok(!S.fits(a,{row:'d6',tick:0,length:240}));ok(!S.fits(a,{row:'d1',tick:3840,length:240}));ok(S.fits(a,{row:'d1',tick:0,length:240}));
+const b=make(6,'guitar');add(b,'s5',0,1920,'0');add(b,'s4',0,1920,'2');add(b,'s3',0,1920,'2');ok(S.valid(b));add(b,'s2',0,240,'25');ok(!S.valid(b));b.events.pop();
+const p=make(1,'piano');add(p,'p48',0,960);add(p,'p60',0,960);ok(S.valid(p));eq(S.rowsFor(p,true).length,72);
+const q=make(11,'custom');add(q,'r0',240,240,'Corte');ok(S.valid(q));q.rows[0].name='Corte';ok(S.valid(q));
+const plan=Clock.createPlan(song,{bpm:100,startMeasureIndex:3,endMeasureIndex:6,countInMeasures:1,loop:true});
+const pos=i=>plan.positionAt(plan.countSeconds+i*2.4+.001);
+const out=(p,pl=plan)=>S.contextItems(song,p,pl).map(x=>[x.n,x.role]);
+eq(out(plan.positionAt(0)),[]);eq(out(pos(0)),[[5,'next']]);eq(out(pos(1)),[[5,'current'],[6,'next']]);eq(out(pos(2)),[[6,'current']]);eq(out(pos(3)),[]);eq(out(pos(4)),[[5,'next']]);
+const first=Clock.createPlan(song,{bpm:100,startMeasureIndex:0,endMeasureIndex:4,countInMeasures:1,loop:true});
+eq(out(first.positionAt(0),first),[[1,'count']]);
+eq(out(first.positionAt(first.countSeconds+4*2.4+.001),first),[[5,'current'],[1,'next']]);
+const limited=Clock.createPlan(song,{bpm:100,startMeasureIndex:3,endMeasureIndex:4,countInMeasures:0,loop:false});
+eq(out(limited.positionAt(2.401),limited),[[5,'current']]);eq(out(limited.positionAt(limited.totalSeconds),limited),[]);
+const mid=Clock.createPlan(song,{bpm:100,startTick:4*3840+480,endTick:5*3840+480,loop:true,countInMeasures:1});
+eq(out(mid.positionAt(0),mid),[[5,'count']]);eq(out(mid.positionAt(mid.countSeconds+2.2),mid),[[6,'current'],[5,'next']]);
+const mixed={notas:['','',''],estudio:{meter:'6/8'}};const mm=Clock.measuresFor(mixed,120)[0];const d=S.base(mm);eq(S.bounds(d),{len:2880,pulse:480,count:6});add(d,'d6',2760,120);ok(S.valid(d));add(d,'d3',2880,120);ok(!S.valid(d));
+const wrong={...a,meter:'3/4'};ok(!S.valid(wrong));const invalid={...a,events:[null]};ok(!S.valid(invalid));ok(!S.valid({...a,instrument:'constructor'}));ok(!S.valid({...a,rows:[{id:'x',name:'bad',color:'red'}]}));
+S.trim(song,6);eq(Object.keys(song.sketchVisual),['1','5','6']);ok(S.valid(song.sketchVisual[5]));ok(!song.musica);
+console.log(checks+' verificaciones del modelo y reloj musical OK');

@@ -440,7 +440,8 @@
     const t = song();
     const view = typeof ui === 'object' ? ui.view : 'home';
     if(state.lastView!==view){state.lastView=view;state.expanded=false;}
-    host.hidden = !t || (view !== 'edit' && view !== 'study');
+    const visualPilot=root.MetriqaSketchVisual?.enabled?.()===true;
+    host.hidden = !t || (view !== 'edit' && view !== 'study') || (visualPilot&&!t.musica?.fragments?.length);
     if (host.hidden) return;
     if (state.lastSong !== t.id) {
       state.expanded=false;state.lastSong = t.id; state.fragmentId = t.musica?.fragments?.[0]?.id || null;
@@ -448,7 +449,7 @@
     }
     host.replaceChildren();
     host.classList.toggle('mqm-collapsed',!state.expanded);
-    const toggle=button(state.expanded?'Cerrar minieditor':'Abrir minieditor',()=>{state.expanded=!state.expanded;render()},'mqm-toggle mqm-study-nav');
+    const toggle=button(state.expanded?'Cerrar minieditor':visualPilot?'Fragmentos anteriores':'Abrir minieditor',()=>{state.expanded=!state.expanded;render()},'mqm-toggle mqm-study-nav');
     toggle.setAttribute('aria-expanded',String(state.expanded));toggle.setAttribute('aria-controls','mqm-content');host.append(toggle);
     const content=h('div','mqm-content');content.id='mqm-content';content.hidden=!state.expanded;host.append(content);
     if(!state.expanded)return;

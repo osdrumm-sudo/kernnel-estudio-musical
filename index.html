@@ -214,6 +214,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
+<link rel="stylesheet" href="./sketch-visual.css?v=20261222">
 <link rel="stylesheet" href="./study-score.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
@@ -359,7 +360,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog" aria-label="Editar BPM de práctica" title="Pulsa para introducir los BPM de práctica">— BPM actual</button><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
  </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
- <div id="study-sections" hidden><div id="study-tabs" role="group" aria-label="Secciones de la canción"></div><button type="button" id="study-repeat" aria-label="Repetir sección">↻</button></div></section>
+ <div id="study-sections" hidden><div id="study-tabs" role="group" aria-label="Secciones de la canción"></div><button type="button" id="study-repeat" aria-label="Repetir sección">↻</button></div><section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
@@ -379,6 +380,13 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
   <span class="study-touch-indicator"><strong id="study-touch-action" aria-hidden="true">▶ PLAY</strong><span id="study-touch-status" role="status"></span><small>Toca cualquier lugar · Mantén 0,7 s para reiniciar</small></span>
  </button>
  <button id="study-touch-unlock" type="button" title="Mantén 1 segundo para desbloquear" aria-label="Desbloquear: mantener 1 segundo o pulsar con teclado">🔒 <span>1 s</span></button>
+</dialog>
+<dialog id="mqsv-dialog" aria-labelledby="mqsv-editor-title">
+ <header class="mqsv-dialog-head"><div><h2 id="mqsv-editor-title">Sketch Visual</h2><p id="mqsv-draft-status"></p></div><button id="mqsv-close" type="button">Cerrar</button></header>
+ <div id="mqsv-editor-controls"></div><div id="mqsv-rows"></div><div id="mqsv-edit-board"></div>
+ <p id="mqsv-selected"></p><div class="mqsv-actions"><button id="mqsv-apply" type="button">Aplicar</button><button id="mqsv-left" type="button" aria-label="Mover bloque a la izquierda">←</button><button id="mqsv-right" type="button" aria-label="Mover bloque a la derecha">→</button><button id="mqsv-remove" type="button">Quitar bloque</button><button id="mqsv-undo" type="button">Deshacer</button><button id="mqsv-clear" type="button">Limpiar</button></div>
+ <div class="mqsv-actions"><select id="mqsv-dest" aria-label="Compás de destino"></select><button id="mqsv-copy" type="button">Copiar</button><button id="mqsv-move" type="button">Mover</button><button id="mqsv-delete" type="button" class="danger">Eliminar Sketch</button><button id="mqsv-save" type="button" class="primary">Guardar Sketch</button></div>
+ <p id="mqsv-status" role="status" aria-live="polite"></p>
 </dialog>
 <dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
 <dialog id="import-dialog"><h2>Revisar importación</h2><p id="import-description"></p><label class="field">Cómo importar<select id="import-mode"><option value="merge">Agregar sin sobrescribir (copias si hay coincidencias)</option><option value="replace">Reemplazar todos los datos actuales</option></select></label><div class="dialog-actions"><button id="import-cancel" type="button">Cancelar</button><button id="import-confirm" class="primary" type="button">Importar archivo</button></div></dialog>
@@ -802,7 +810,7 @@ function renderSongEditor(){
  if(!t){box.append(info('Crea o selecciona una canción en «Biblioteca y repertorios».'));return}
  if(!ui.study){
    const x=setting(t);box.append(title('Estructura de la canción'));
-   box.append(label('Métrica',sel(METERS.map(m=>[m,m]),x.meter,v=>{if(t.musica){toast('La edición de métrica de canciones con fragmentos se habilitará en una siguiente entrega.');renderSongEditor();return;}stopMetro();x.meter=v;save();renderAll()})));
+   box.append(label('Métrica',sel(METERS.map(m=>[m,m]),x.meter,v=>{if(t.musica||Object.keys(t.sketchVisual||{}).length){toast('La edición de métrica de canciones con fragmentos o Sketch se habilitará en una siguiente entrega.');renderSongEditor();return;}stopMetro();x.meter=v;save();renderAll()})));
    box.append(label('BPM original',number(x.bpm,30,300,setOriginalBpm)));
    box.append(mk('div',{class:'notice',text:`Compases actuales: ${t.notas.length}. Las anotaciones se editan directamente debajo de cada compás.`}));
    const count=mk('input',{type:'number',min:1,max:256,step:1,value:t.notas.length});
@@ -850,6 +858,7 @@ function resizeSongMeasures(song,total){
  if(total===before)return;
  const next=clone(song), settings=setting(next), removed=[];
  next.notas=Array.from({length:total},(_,i)=>song.notas[i]??'');
+ if(next.sketchVisual&&typeof next.sketchVisual==='object'&&!Array.isArray(next.sketchVisual))for(const n of Object.keys(next.sketchVisual))if(Number(n)>total)delete next.sketchVisual[n];
  for(const key of ['nombres','tiempos'])if(Array.isArray(next[key]))next[key]=next[key].slice(0,total);
  if(next.musica){
    try{
@@ -1026,6 +1035,7 @@ function renderScore(){
     header.append(mk('input',{value:caption,placeholder:'Nombre',maxLength:80,title:'Nombre del compás',on:{input:e=>{if(!Array.isArray(t.nombres))t.nombres=[];t.nombres[j]=e.target.value;saveSoon()}}}));
     header.append(button(star?'★':'☆',()=>{if(star)x.marcadores=x.marcadores.filter(v=>v!==n);else x.marcadores.push(n);save();renderScore();renderPractice()},'mark'+(star?' on':''),{'aria-label':star?'Desmarcar compás difícil':'Marcar compás difícil',title:'Marcar compás difícil'}));
    }
+   const sketchButton=window.MetriqaSketchVisual?.header(t,n,ui.study);if(sketchButton)header.append(sketchButton);
    m.append(header);
    if(measureClock&&measureClock[j]&&(measureClock[j].numerator+'/'+measureClock[j].denominator)!==x.meter){
      header.append(mk('small',{class:'measure-meter',text:measureClock[j].numerator+'/'+measureClock[j].denominator}));
@@ -1124,6 +1134,7 @@ function renderTransport(){
  window.updateStudioAmber?.();
 }
 function visualUpdate(){
+ window.MetriqaSketchVisual?.frame(clock.position,clock.musicalPlan);
  window.MetriqaStudyScore?.update();
  const t=current();if(!t){studyComments.reset();return}
  document.querySelectorAll('.measure.playing,.beat.playing').forEach(e=>e.classList.remove('playing'));
@@ -1154,6 +1165,7 @@ function pressTransportStop(){
  }
 }
 function stopMetro(){
+ window.MetriqaSketchVisual?.reset();
  clock.stopArmed=null;clock.selectedMeasureStart=false;clock.followRow=null;
  clock.token++;clearMetronomeTimers();
  clock.starting=false;clock.playing=false;clock.paused=false;clock.phase='idle';
@@ -1332,6 +1344,7 @@ function displayClockFrame(){
   if(ui.study&&position.phase==='play'&&x.scroll)followStudyMeasure(measure);
   else if(!x.scroll)clock.followRow=null;
  }
+ window.MetriqaSketchVisual?.frame(position,clock.musicalPlan);
  window.MetriqaStudyScore?.frame(position,clock.musicalPlan);
  window.MetriqaMusic?.updatePlayback?.(current(),position);
  clock.raf=requestAnimationFrame(displayClockFrame);
@@ -1594,6 +1607,7 @@ function initEvents(){
 // Puente mínimo: el módulo cloud.js nunca accede directamente a las variables internas.
 window.KernnelBridge = Object.freeze({
   selectAccount: async (uid) => {
+    window.MetriqaSketchVisual?.revoke();
     if(loadedStorage)save(); stopMetro(); setStudiedSong(null); clearTimeout(delayedSave); loadedStorage=false;
     KEY='compases-v1:'+uid; D=fresh(); editCheckpoint=null; ui.sectionDraft=null;
     ui.rep='all';ui.query='';ui.homeOpenReps=[];
@@ -1816,6 +1830,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./admin-onboarding.js?v=20261218-onboarding"></script>
 <script src="./admin-plans.js?v=20261221"></script>
 <script src="./admin-panel.js?v=20261221-plans"></script>
+<script src="./sketch-visual.js?v=20261222"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>
