@@ -25,6 +25,13 @@ const studyComments = (() => {
     const margin = 8;
     const anchor = visibleImage ? null : manual?.anchor ?? (!touch.matches ? visible.at(-1) : null);
     const bounds = anchor?.getBoundingClientRect();
+    // El piloto Sketch reserva espacio dentro del transporte; no colocar
+    // comentarios de texto encima de ese panel. Las imágenes manuales conservan su vista.
+    const sketch = document.getElementById('mqsv-context');
+    const floor = sketch && !sketch.hidden && !visibleImage
+      ? Math.max(margin, transport.getBoundingClientRect().bottom + margin) : margin;
+    const remaining = innerHeight - floor - margin;
+    popup.style.maxHeight = floor > margin && remaining > 30 ? Math.min(remaining, innerHeight * .45) + 'px' : '';
     const width = popup.offsetWidth, height = popup.offsetHeight;
     let left = (innerWidth - width) / 2;
     let top = visibleImage ? (innerHeight - height) / 2 : innerHeight - height - margin;
@@ -36,7 +43,7 @@ const studyComments = (() => {
       top = transport.getBoundingClientRect().top - height - margin;
     }
     popup.style.left = `${Math.max(margin, Math.min(left, innerWidth - width - margin))}px`;
-    popup.style.top = `${Math.max(margin, Math.min(top, innerHeight - height - margin))}px`;
+    popup.style.top = `${Math.max(remaining > 30 ? floor : margin, Math.min(top, innerHeight - height - margin))}px`;
   }
 
   function render() {
@@ -143,6 +150,7 @@ const studyComments = (() => {
   window.addEventListener('scroll', position, { capture: true, passive: true });
 
   return {
+    reposition: position,
     update(measure, beat, stationary) {
       const annotatedBeat = beat?.dataset.studyNote ? beat : null;
       playback = measure && (touch.matches || stationary)
