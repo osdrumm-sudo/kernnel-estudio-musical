@@ -8,7 +8,7 @@ function report(e){console.warn('[Kernnel]',e.code||e.message);info(errors[e.cod
 function lock(busy){state.busy=busy;['access-google','cloud-upload','cloud-download','cloud-logout'].forEach(id=>byId(id).disabled=busy);}
 function receipt(){try{return JSON.parse(localStorage.getItem(RECEIPT)||'null')}catch{return null}}
 function forget(){try{localStorage.removeItem(RECEIPT)}catch{}}
-function gate(message){state.adminUid=null;window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
+function gate(message){state.adminUid=null;window.MetriqaSketchVisual?.revoke();window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();window.MetriqaPlayer?.revoke();window.KernnelOnboarding?.disconnect();window.KernnelUsage?.stop();window.KernnelProfile?.disconnect();stopSync();state.allowed=false;document.body.classList.add('auth-locked');byId('access-gate').hidden=false;window.KernnelBridge.pause();if(message)info(message);byId('access-admin-open').hidden=true;byId('access-admin').close();}
 function startProfile(user){
  const profile=window.KernnelProfile;
  if(!profile)return;
@@ -81,8 +81,8 @@ async function grant(user,offline=false,verifiedAdmin=false){
  state.adminUid=verifiedAdmin&&!offline&&user.email===ADMIN?user.uid:null;
  const admin=Boolean(state.adminUid);
  byId('access-admin-open').hidden=!admin;
- if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize(user.uid,adminSession());}
- else{window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
+ if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize(user.uid,adminSession());window.MetriqaSketchVisual?.authorize(user.uid);}
+ else{window.MetriqaSketchVisual?.revoke();window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
  window.MetriqaPlayer?.authorize(user.uid,user.email===ADMIN);
  info(offline?'Sin conexión. Los cambios se guardan localmente y se enviarán al reconectar.':'Acceso autorizado. Cargando canciones y repertorios…');
  if(!offline){try{localStorage.setItem(RECEIPT,JSON.stringify({uid:user.uid,email:user.email}))}catch{}}
