@@ -15,7 +15,8 @@ window.MetriqaStudyScore=(()=>{
    clock.playEnd=clock.loop?next.hasta:t.notas.length;
    clock.playStart=n;
   }
-  goToMeasure(n);
+  window.MetriqaMinimalInterface?.close();
+  goToMeasure(n,{scroll:!window.MetriqaMinimalInterface?.followsMeasures()});
   return startMetro();
  }
  function toggle(){
@@ -50,6 +51,7 @@ window.MetriqaStudyScore=(()=>{
    sections=(t?.secciones||[]).filter(s=>Number.isInteger(s.desde)&&Number.isInteger(s.hasta)&&
     s.desde>=1&&s.hasta>=s.desde&&s.hasta<=t.notas.length).sort((a,b)=>a.desde-b.desde);
    host.hidden=!sections.length;
+   if(!sections.length)window.MetriqaMinimalInterface?.close();
    const row=$('study-tabs');row.replaceChildren();
    for(const s of sections){
     const label=s.nombre+' · '+s.desde+'–'+s.hasta;
@@ -67,6 +69,7 @@ window.MetriqaStudyScore=(()=>{
   const repeat=$('study-repeat');
   repeat.disabled=!s||clock.starting||clock.position?.phase==='count';
   repeat.setAttribute('aria-pressed',String(repeats(s)));
+  repeat.textContent=repeats(s)?'↻ Dejar de repetir':'↻ Repetir sección';
   repeat.title=s?(repeats(s)?'Dejar de repetir ':'Repetir ')+s.nombre:'Selecciona una sección';
   repeat.setAttribute('aria-label',repeat.title);
   if(active===s)return;

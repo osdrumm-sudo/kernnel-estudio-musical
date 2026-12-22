@@ -75,20 +75,20 @@ test('vista ámbar conserva código clásico oculto y CSS válido',()=>{
   assert.match(css,/data-contrast="true"/);
   assert.match(file('sw.js'),/metriqa-amber\.(css|js)/);
 });
-test('renderiza canción, sección actual y posición sin crear el módulo de estructura',()=>{
+test('renderiza canción, sección actual y compases sin barra de posición',()=>{
   const h=harness();
   assert.equal(h.nodes['mq-song-name'].textContent,'Tema de prueba');
   assert.equal(h.nodes['mq-song-select'].children.length,1);
   assert.equal(h.nodes['mq-section-buttons'].children.length,0);
   assert.equal(h.nodes['mq-measure-strip'].children.length,4);
-  assert.equal(h.nodes['mq-seek'].max,'4');
-  assert.equal(h.nodes['mq-position-label'].textContent,'Compás 1 de 4');
+  assert.doesNotMatch(html,/id="mq-seek"/);
+  assert.equal(h.nodes['mq-measure-strip'].children[0].attributes['aria-current'],'true');
   assert.equal(h.nodes['mq-attachments'].children.length,1);
 });
 test('navegar por compases conserva sección actual y anotaciones',()=>{
   const h=harness();
   h.nodes['mq-measure-strip'].children[2].click();
-  assert.equal(h.nodes['mq-position-label'].textContent,'Compás 3 de 4');
+  assert.equal(h.nodes['mq-measure-strip'].children[2].attributes['aria-current'],'true');
   assert.equal(h.nodes['mq-section-name'].textContent,'Coro');
   assert.equal(h.nodes['mq-note-list'].children.length,2);
   assert.equal(h.nodes['mq-note-list'].children[0].children[1].textContent,'Acentuar el 3');

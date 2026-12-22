@@ -1,3 +1,10 @@
+## 2026-12-22 · Interfaz definitiva de Estudio e Inicio (todos los planes)
+
+- Menús de Estudio y secciones en dos iconos flotantes independientes. Se elimina la barra de posición y se centra el cuadro de compases al reproducir o reanudar; el transporte sigue visible y la partitura conserva su seguimiento al seleccionarla.
+- El selector de diseño aparece solo en Inicio para cuentas autorizadas. Administración está dentro de Herramientas; el buscador solo filtra por título.
+- Los repertorios de Inicio contienen sus propios controles de organización, orden, incorporación y retirada de canciones. Sin cambios en permisos, planes ni formato de datos.
+- Caché offline y tutorial interno actualizados. Suite Node: 236 pruebas superadas, comprobación física en iPad y despliegue pendientes.
+
 ## 2026-12-18 · Tres diseños exclusivos de administración
 
 - Studio (navegación lateral), Flow (navegación horizontal) y Pro (panel compacto), seleccionables desde la cabecera y Configuración. Preferencia local por UID de administrador; el resto de las cuentas conserva la interfaz anterior.

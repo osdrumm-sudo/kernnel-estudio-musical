@@ -3,15 +3,18 @@
 (function(){
  'use strict';
  const prefix='metriqa-admin-ui3-v1:', layouts=['studio','flow','pro'];
- const select=document.getElementById('ui3-layout'), settings=document.getElementById('admin-settings-layout'), root=document.documentElement;
+ const select=document.getElementById('ui3-layout'), root=document.documentElement;
  const control=document.getElementById('ui3-layout-control'), container=document.getElementById('ui3-overview');
  let sessionUid=null, selected=null;
- function setLayout(value){
+ function home(){return typeof ui==='undefined'||ui.view==='home'}
+ function refreshControl(){control.hidden=!sessionUid||!home()}
+ function applyLayout(value){
   if(!sessionUid||!layouts.includes(value))return false;
-  selected=value;root.dataset.ui3=value;select.value=value;settings.value=value;
+  selected=value;root.dataset.ui3=value;select.value=value;
   try{localStorage.setItem(prefix+sessionUid,value)}catch(e){}
   measureTransport();return true;
  }
+ function setLayout(value){return home()&&applyLayout(value)}
  function measureTransport(){
   if(!sessionUid)return;
   const bar=document.querySelector('.transport'), h=bar?.getBoundingClientRect().height;
@@ -33,19 +36,18 @@
  function revoke(){
   sessionUid=null;selected=null;delete root.dataset.ui3;
   root.style.removeProperty('--ui3-transport-offset');control.hidden=true;container.hidden=true;container.replaceChildren();
-  select.value='studio';settings.value='studio';
+  select.value='studio';
  }
  function authorize(uid){
   if(typeof uid!=='string'||!uid)return false;
   sessionUid=uid;let value='studio';
   try{value=localStorage.getItem(prefix+uid)||value}catch(e){}
   if(!layouts.includes(value))value='studio';
-  control.hidden=false;container.hidden=false;setLayout(value);renderOverview();return true;
+  refreshControl();container.hidden=false;applyLayout(value);renderOverview();return true;
  }
  revoke();
  select.addEventListener('change',()=>setLayout(select.value));
- settings.addEventListener('change',()=>setLayout(settings.value));
  if(typeof ResizeObserver==='function')new ResizeObserver(measureTransport).observe(document.querySelector('.transport'));
  window.addEventListener('resize',measureTransport);
- window.MetriqaLayout=Object.freeze({authorize,revoke,setLayout,renderOverview,measureTransport,enabled:()=>sessionUid!==null,selected:()=>selected});
+ window.MetriqaLayout=Object.freeze({authorize,revoke,setLayout,refreshControl,renderOverview,measureTransport,enabled:()=>sessionUid!==null,selected:()=>selected});
 })();
