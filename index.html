@@ -214,7 +214,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
-<link rel="stylesheet" href="./sketch-visual.css?v=20261222">
+<link rel="stylesheet" href="./sketch-visual.css?v=20261222-pulse">
 <link rel="stylesheet" href="./study-score.css">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
@@ -388,7 +388,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <div class="mqsv-actions"><select id="mqsv-dest" aria-label="Compás de destino"></select><button id="mqsv-copy" type="button">Copiar</button><button id="mqsv-move" type="button">Mover</button><button id="mqsv-delete" type="button" class="danger">Eliminar Sketch</button><button id="mqsv-save" type="button" class="primary">Guardar Sketch</button></div>
  <p id="mqsv-status" role="status" aria-live="polite"></p>
 </dialog>
-<dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
+<dialog id="beat-dialog"><h2 id="beat-dialog-title">Anotación del pulso</h2><label class="field" id="beat-pulse-field" hidden>Pulso<select id="beat-pulse-select" aria-label="Pulso para anotar"></select></label><label class="field">Comentario<textarea id="beat-comment" rows="3" placeholder="Comentario o indicación musical"></textarea></label><div class="field">Color del pulso<div class="colors" id="beat-colors"></div></div><label class="field">Imagen adjunta<input id="beat-image" type="file" accept="image/*"></label><img id="beat-preview" class="dialog-preview" alt="Imagen adjunta" hidden><div class="dialog-actions"><button id="beat-remove-image" class="danger" type="button">Quitar imagen</button><button id="beat-cancel" type="button">Cancelar</button><button id="beat-save" class="primary" type="button">Guardar</button></div></dialog>
 <dialog id="import-dialog"><h2>Revisar importación</h2><p id="import-description"></p><label class="field">Cómo importar<select id="import-mode"><option value="merge">Agregar sin sobrescribir (copias si hay coincidencias)</option><option value="replace">Reemplazar todos los datos actuales</option></select></label><div class="dialog-actions"><button id="import-cancel" type="button">Cancelar</button><button id="import-confirm" class="primary" type="button">Importar archivo</button></div></dialog>
 <input id="import-file" type="file" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1009,6 +1009,7 @@ function renderScore(){
  const t=current(),el=$('score');setStudiedSong(ui.study?t?.id??null:null);studyComments.reset();el.replaceChildren();if(!t){el.append(mk('div',{class:'empty',text:'Crea o selecciona una canción desde «Biblioteca y repertorios». '}));return}
  const x=setting(t);el.style.setProperty('--zoom',x.zoom==='auto'?'1':String(x.zoom));
  const per=beatsPerMeasure(x), eighth=x.meter.endsWith('/8');
+ const sketchEdit=!ui.study&&window.MetriqaSketchVisual?.enabled?.()&&typeof window.MetriqaSketchVisual.openPulse==='function';
  const measureClock=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm??120):null;
  const staves=ui.study&&measureClock?window.MetriqaMusic?.studyStaves?.(t,measureClock):null;
  for(let i=0;i<t.notas.length;i+=4){
@@ -1050,7 +1051,10 @@ function renderScore(){
     const data=(t.tiempos||[])[j]?.[k]||null;
     const comment=typeof data?.txt==='string'&&data.txt.trim()?data.txt:'';
     const beatProps={class:'beat','data-beat':k};
-    if(!ui.study)Object.assign(beatProps,{type:'button',title:'Editar comentario, color e imagen del pulso '+(k+1),'aria-label':`Editar pulso ${k+1} del compás ${n}`,on:{click:()=>openBeatDialog(j,k)}});
+    if(!ui.study)Object.assign(beatProps,{type:'button',
+     title:sketchEdit?'Abrir Sketch Visual en el pulso '+(k+1):'Editar comentario, color e imagen del pulso '+(k+1),
+     'aria-label':sketchEdit?`Abrir Sketch de compás ${n}, pulso ${k+1}`:`Editar pulso ${k+1} del compás ${n}`,
+     on:{click:()=>{if(current()!==t||ui.study)return;if(sketchEdit&&window.MetriqaSketchVisual?.openPulse?.(t,n,k))return;openBeatDialog(j,k)}}});
     else if(comment||data?.img){
      const annotation=comment&&data?.img?'comentario e imagen':comment?'comentario':'imagen';
      Object.assign(beatProps,{type:'button','aria-label':`Ver ${annotation} del pulso ${k+1} del compás ${n}`,'data-study-note':comment});
@@ -1062,17 +1066,35 @@ function renderScore(){
     if(data?.img){const img=mk('img',{src:data.img,alt:'Imagen del pulso '+(k+1)});beat.append(img)}
     beatrow.append(beat);
    }m.append(beatrow);
+   if(sketchEdit)m.append(button('✎ Anotar pulso',()=>{if(current()===t&&!ui.study&&window.MetriqaSketchVisual?.enabled?.())openBeatDialog(j,0,measurePulseCount)},'mqsv-annotate',{'aria-label':`Editar anotaciones de texto, color e imagen del compás ${n}`}));
    if(!ui.study)m.append(mk('textarea',{class:'measure-note',rows:4,value:t.notas[j],placeholder:'Notas del compás…',title:`Anotaciones del compás ${n}`,'aria-label':`Anotaciones del compás ${n}`,on:{input:e=>{t.notas[j]=e.target.value;saveSoon()}}}));
    line.append(m);
   }el.append(line)
  }
  visualUpdate();
 }
-function openBeatDialog(measure,beat){
- const t=current();if(!t||ui.study)return;const data=(t.tiempos||[])[measure]?.[beat]||{};
- ui.beatDraft={measure,beat,txt:data.txt||'',color:data.color||'',img:data.img||null};
+function loadBeatDraft(t,measure,beat){
+ const data=(t.tiempos||[])[measure]?.[beat]||{};
+ ui.beatDraft={songId:t.id,measure,beat,txt:data.txt||'',color:data.color||'',img:data.img||null};
  $('beat-dialog-title').textContent=`Compás ${measure+1} · Pulso ${beat+1}`;
  $('beat-comment').value=ui.beatDraft.txt;$('beat-image').value='';updateBeatPreview();renderBeatColors();
+}
+function openBeatDialog(measure,beat,pulseCount=0){
+ const t=current();if(!t||ui.study||$('beat-dialog').open||!Number.isInteger(measure)||measure<0||measure>=t.notas.length)return;
+ const chooser=$('beat-pulse-select'),field=$('beat-pulse-field');
+ field.hidden=!(pulseCount>0);chooser.replaceChildren();
+ if(pulseCount>0){
+  for(let i=0;i<pulseCount;i++)chooser.append(mk('option',{value:i,text:'Pulso '+(i+1)}));
+  chooser.value=String(beat);
+  chooser.onchange=()=>{
+   const d=ui.beatDraft,next=Number(chooser.value);
+   if(current()!==t||ui.study||!window.MetriqaSketchVisual?.enabled?.()||!d||d.songId!==t.id||!Number.isInteger(next)||next<0||next>=pulseCount)return;
+   const stored=(t.tiempos||[])[measure]?.[d.beat]||{};
+   if(($('beat-comment').value!==(stored.txt||'')||d.color!==(stored.color||'')||d.img!==(stored.img||null)||$('beat-image').files?.length)&&!confirm('¿Descartar los cambios de este pulso y cambiar de pulso?')){chooser.value=String(d.beat);return}
+   loadBeatDraft(t,measure,next);
+  };
+ }else chooser.onchange=null;
+ loadBeatDraft(t,measure,beat);
  $('beat-dialog').showModal();
 }
 function pulseColorName(color){return ({'#e5484d':'Rojo','#f08c00':'Naranjo','#f2c200':'Amarillo','#2f9e44':'Verde','#1c7ed6':'Azul'})[String(color).toLowerCase()]||String(color)}
@@ -1092,7 +1114,7 @@ function renderBeatColors(){const el=$('beat-colors');el.replaceChildren();
 }
 function updateBeatPreview(){const image=$('beat-preview'),src=ui.beatDraft?.img;image.hidden=!src;image.removeAttribute('src');if(src)image.src=src}
 function saveBeatDialog(){
- const d=ui.beatDraft,t=current();if(!d||!t||ui.study)return;
+ const d=ui.beatDraft,t=current();if(!d||!t||ui.study||d.songId!==t.id||d.measure>=t.notas.length)return;
  const list=measureBeat(t,d.measure);const txt=$('beat-comment').value.trim();
  list[d.beat]=txt||d.color||d.img?{txt,color:d.color||'',img:d.img||null}:null;
  $('beat-dialog').close();ui.beatDraft=null;save();renderScore();toast('Anotación del pulso guardada.')
@@ -1100,7 +1122,7 @@ function saveBeatDialog(){
 function previewImageFile(file){
  if(!file)return;if(!file.type.startsWith('image/'))return toast('Selecciona una imagen.');
  if(file.size>4*1024*1024)return toast('La imagen excede 4 MB. Reduce su tamaño antes de adjuntarla.');
- const r=new FileReader();r.onload=()=>{if(!ui.beatDraft)return;ui.beatDraft.img=r.result;updateBeatPreview()};r.onerror=()=>toast('No fue posible leer la imagen.');r.readAsDataURL(file)
+ const d=ui.beatDraft,r=new FileReader();r.onload=()=>{if(!d||ui.beatDraft!==d||!$('beat-dialog').open)return;d.img=r.result;updateBeatPreview()};r.onerror=()=>toast('No fue posible leer la imagen.');r.readAsDataURL(file)
 }
 function markMeasureStudied(measure,number){
  if(!measure)return;
@@ -1830,7 +1852,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./admin-onboarding.js?v=20261218-onboarding"></script>
 <script src="./admin-plans.js?v=20261221"></script>
 <script src="./admin-panel.js?v=20261221-plans"></script>
-<script src="./sketch-visual.js?v=20261222"></script>
+<script src="./sketch-visual.js?v=20261222-pulse"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>

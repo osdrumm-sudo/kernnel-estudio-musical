@@ -55,3 +55,10 @@ button.mqsv-cell:hover{background:#465368}
 #mqsv-status{min-height:17px}
 @media(max-width:900px){.mqsv-board.compact{--label-width:61px;--cell-width:14px}.mqsv-cards{max-height:31vh}.mqsv-card{padding:4px}.mqsv-card-head{font-size:10px}}
 @media(max-width:620px){.mqsv-cards{flex-direction:column}.mqsv-card{width:100%}}
+
+/* El acceso a anotaciones tradicionales queda separado del editor visual. */
+#beat-pulse-field[hidden]{display:none!important}
+.mqsv-annotate{align-self:flex-end;min-height:30px!important;padding:3px 7px!important;font-size:11px!important;line-height:1.25;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin:3px 0}
+.mqsv-board.editing .mqsv-tick.pulse-focus{color:#ffde9f;background:#523b28;font-weight:800;border:1px solid #c89b55}
+.mqsv-board.editing .mqsv-cell.pulse-focus{background:#38362d;border-color:#806b48}
+.mqsv-board.editing button.mqsv-cell.pulse-focus:hover{background:#524939}
