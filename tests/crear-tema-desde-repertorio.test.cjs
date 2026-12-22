@@ -218,3 +218,21 @@ test('crear tema acepta BPM opcional, mantiene el valor elegido y rechaza valore
   assert.equal(h.$('song-new-bpm').value,'');
  }
 });
+
+test('orden en Inicio: sólo modifica el repertorio seleccionado y conserva las canciones',()=>{
+  const h=harness();
+  h.D.temas.push(...['a','b','c'].map(id=>({id,nombre:id,notas:[''],estudio:{}})));
+  h.D.repertorios[0].songs=['a','b','c'];
+  h.D.repertorios[1].songs=['a','b'];
+  h.context.renderHomeV2();
+  const toggle=all(h.$('home-repertories').children[0]).find(n=>n.textContent==='Organizar temas');
+  toggle.click();
+  const down=all(h.$('home-repertories').children[0]).find(n=>n.attributes['aria-label']==='Bajar a');
+  down.click();
+  assert.equal(h.D.repertorios[0].songs.join(','),'b,a,c');
+  assert.equal(h.D.repertorios[1].songs.join(','),'a,b');
+  assert.equal(h.D.temas.length,3);
+  assert.equal(h.context.changeRepertoireOrderV2('r1','b',-1),false);
+  h.ui.view='study';
+  assert.equal(h.context.changeRepertoireOrderV2('r1','a',1),false);
+});

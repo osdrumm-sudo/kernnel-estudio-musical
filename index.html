@@ -216,6 +216,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
 <link rel="stylesheet" href="./sketch-visual.css?v=20261222-pulse">
 <link rel="stylesheet" href="./study-score.css">
+<link rel="stylesheet" href="./minimal-interface.css?v=20261222">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -235,23 +236,22 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <span role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></span>
  <span role="img" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3.5 21l1.4-4.5A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9 8c-.8-.5-1.6.4-1.5 1.5.2 2.5 3.5 5.7 6 6 .9.1 1.8-.6 1.8-1.4l-2.2-1.2-.8 1a7.7 7.7 0 0 1-2.7-2.7l.8-.8Z" fill="currentColor" stroke="none"/></svg></span>
 </div></nav>
-<header class="top"><div class="brand"><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Metriqa</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span></button><button id="nav-edit" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">Edición</span></button><button id="nav-study" type="button"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Estudio</span></button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-label">Herramientas</span></button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><button id="access-admin-open" class="admin-menu-button" type="button" aria-haspopup="dialog" aria-controls="access-admin" hidden><span aria-hidden="true">⚙</span> Administración</button><label id="ui3-layout-control" class="ui3-layout-label" for="ui3-layout" hidden>Diseño <select id="ui3-layout" aria-label="Diseño de interfaz"><option value="studio">Studio</option><option value="flow">Flow</option><option value="pro">Pro</option></select></label><button id="mq-style-toggle" class="mq-theme-toggle" hidden type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
+<header class="top"><div class="brand"><div class="brandmark" id="app-logo-slot" aria-hidden="true" title="Espacio reservado para el logo definitivo">♫</div><div><h1>Metriqa</h1><small>Partituras · Metrónomo · Estudio</small></div></div><nav class="view-nav" aria-label="Navegación principal"><button id="nav-home" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span></button><button id="nav-edit" type="button"><span class="nav-icon" aria-hidden="true">✎</span><span class="nav-label">Edición</span></button><button id="nav-study" type="button"><span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Estudio</span></button><button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Mostrar herramientas e instrucciones" aria-controls="sidebar" aria-expanded="false" title="Mostrar herramientas e instrucciones"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span class="nav-label">Herramientas</span></button><button id="nav-repertoires" class="nav-repertoires" type="button" aria-haspopup="dialog" aria-controls="repertoire-picker" hidden>▤ Repertorios</button></nav><div class="topright"><label id="ui3-layout-control" class="ui3-layout-label" for="ui3-layout" hidden>Diseño <select id="ui3-layout" aria-label="Diseño de interfaz"><option value="studio">Studio</option><option value="flow">Flow</option><option value="pro">Pro</option></select></label><button id="mq-style-toggle" class="mq-theme-toggle" hidden type="button" aria-pressed="true" title="Volver al diseño anterior">◐ Vista clásica</button><button id="profile-button" type="button" aria-haspopup="dialog" hidden>Elegir nombre</button><span class="pill" id="sync-indicator" role="status">Nube: esperando sesión</span><span class="pill" id="save-indicator" role="status">Cargando datos…</span><button id="toggle-study" class="primary" type="button">◫ Modo estudio</button></div></header>
 <main class="shell">
 <aside class="sidebar" id="sidebar" aria-label="Menús de la aplicación">
  <div class="sidebar-head"><strong>Herramientas y ajustes</strong><small>Abre solo lo que necesites</small></div>
  <button class="mobile-menu-button" id="mobile-menu" type="button" aria-expanded="false" aria-controls="sidebar">☰ Herramientas y ajustes ▾</button>
  <div class="sidebar-group">Contenido y organización</div>
+ <button id="access-admin-open" class="admin-menu-button" type="button" aria-haspopup="dialog" aria-controls="access-admin" hidden><span aria-hidden="true">⚙</span> Administración</button>
  <div class="menu-unit menu-library">
- <details class="accordion" id="menu-library"><summary><span class="icon" aria-hidden="true" title="Biblioteca y repertorios">▤</span> Biblioteca y repertorios</summary><div class="panelbody">
+ <details class="accordion" id="menu-library"><summary><span class="icon" aria-hidden="true" title="Buscar canción">⌕</span> Buscar canción</summary><div class="panelbody">
   <label class="field">Buscar canción<input id="song-search" type="search" placeholder="Escribe parte del nombre…"></label>
-  <label class="field">Mostrar repertorio<select id="repertoire-filter"><option value="all">Todas las canciones</option></select></label>
   <div class="stack" id="song-list"></div>
 
-  <div class="divider"></div><h3>Repertorios</h3><form id="create-repertoire" class="flex"><input id="repertoire-name" aria-label="Nombre del repertorio" placeholder="Nombre del repertorio" maxlength="120" required style="flex:1"><button type="submit">+ Crear</button></form>
-  <div class="stack" id="repertoire-list"></div><div id="repertoire-members" class="stack"></div>
+
  </div></details>
- <button class="menu-help-toggle" type="button" title="Ayuda: Biblioteca y repertorios" aria-label="¿Para qué sirve Biblioteca y repertorios?" aria-controls="help-library" aria-expanded="false">?</button>
- <div class="menu-help-card" id="help-library" role="region" aria-label="Ayuda de Biblioteca y repertorios" hidden><strong>¿Para qué sirve esta sección?</strong><p>Aquí buscas canciones existentes, las filtras por repertorio y organizas tus listas. Una canción puede pertenecer a varios repertorios sin duplicarse. Para crear una canción nueva utiliza la sección superior «Crear canción».</p></div>
+ <button class="menu-help-toggle" type="button" title="Ayuda: Buscar canción" aria-label="¿Para qué sirve Buscar canción?" aria-controls="help-library" aria-expanded="false">?</button>
+ <div class="menu-help-card" id="help-library" role="region" aria-label="Ayuda de Buscar canción" hidden><strong>¿Para qué sirve esta sección?</strong><p>Busca por nombre en toda tu biblioteca. En Inicio puedes crear, organizar y ordenar las canciones dentro de cada repertorio.</p></div>
 </div>
  <div class="menu-unit menu-song">
  <details class="accordion edit-section" id="menu-song"><summary><span class="icon" aria-hidden="true" title="Canción y compases">♬</span> Canción y compases</summary><div class="panelbody" id="song-editor">
@@ -320,28 +320,24 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
     </div>
   </details>
  </section>
- <div class="study-exits" aria-label="Salir del modo estudio"><button id="study-to-edit" type="button">✎ Modo edición</button><button id="study-to-repertoire" type="button">▤ Ir al repertorio</button></div>
 
  <section id="mq-studio" class="mq-studio" aria-label="Práctica musical guiada">
  <div class="mq-stage mq-panel">
   <div class="mq-song-icon" aria-hidden="true">♫</div>
   <div class="mq-song-meta"><h2 id="mq-song-name">Canción</h2><p id="mq-song-details">Compases · BPM</p><label class="mq-song-change">Cambiar canción<select id="mq-song-select" aria-label="Elegir canción para estudiar"></select></label></div>
-  <div class="mq-study-actions" role="group" aria-label="Opciones de estudio">
-   <button id="mq-show-score" class="mq-score-toggle" type="button" aria-label="Ocultar partitura completa" title="Ocultar partitura completa" aria-controls="score" aria-expanded="true">Partitura</button>
-   <button id="mq-open-settings" class="mq-open-settings" type="button" aria-label="Ajustes de metrónomo y acentos" title="Ajustes de metrónomo y acentos" aria-controls="sidebar"><span aria-hidden="true">⚙</span></button>
-  </div>
+
  </div>
- <div class="mq-position"><span id="mq-position-label">Compás 1</span><input id="mq-seek" type="range" min="1" max="1" value="1" aria-label="Navegar a un compás"><span>Posición en compases</span></div>
+
  <div class="mq-columns">
 
-  <section class="mq-center mq-panel" aria-label="Posición y recursos del tema">
+  <div class="mq-center-slot"><section class="mq-center mq-panel" aria-label="Posición y recursos del tema">
    <div class="mq-section-head"><span class="mq-section-marker" aria-hidden="true"></span><div><h3 id="mq-section-name">Sección actual</h3><p id="mq-section-range">Compases</p></div><span class="mq-meter" id="mq-meter">4/4</span></div>
    <div id="mq-measure-strip" class="mq-measure-strip" role="group" aria-label="Saltar a un compás"></div>
    <div class="mq-extract">
     <div class="mq-extract-title"><h4>Extractos adjuntos del compás</h4></div>
     <div id="mq-attachments" class="mq-attachments"></div>
    </div>
-  </section>
+  </section></div>
   <aside class="mq-right mq-panel" aria-label="Anotaciones de estudio">
    <div class="mq-tabs" role="tablist" aria-label="Tipo de anotaciones"><button class="mq-tab" type="button" data-tab="comments" aria-selected="true" role="tab">Comentarios</button><button class="mq-tab" type="button" data-tab="notes" aria-selected="false" role="tab">Notas</button></div>
    <div id="mq-note-list" class="mq-note-list" aria-live="polite"></div>
@@ -351,7 +347,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </section>
 <div class="hero edit-only"><div><h2 id="current-title">Selecciona una canción</h2><small id="current-meta">Tu biblioteca musical</small></div><div class="hero-side"><div class="song-edit-actions" role="group" aria-label="Cambios de la canción"><button id="save-song-edits" class="primary" type="button" disabled>Guardar</button><button id="cancel-song-edits" type="button" title="Deshacer cambios desde el último guardado manual" disabled>Cancelar</button></div><button id="rename-song" type="button" disabled>Renombrar</button><button id="exit-edit" type="button" title="Volver al repertorio">Salir</button><button class="danger" id="delete-song" type="button" disabled>Eliminar canción</button></div></div>
  <section class="transport" aria-label="Controles de reproducción"><div class="transport-row"><button id="prev-measure" class="edit-only" title="Compás anterior" aria-label="Compás anterior" type="button">⏮ Compás</button><button id="play-button" class="primary" type="button">▶ Reproducir</button><button id="stop-button" type="button" aria-label="Detener" title="Detener"><span aria-hidden="true">■</span><span class="transport-control-label"> Detener</span></button><button id="next-measure" class="edit-only" title="Compás siguiente" aria-label="Compás siguiente" type="button">Compás ⏭</button>
- <button id="study-touch-button" class="study-only" type="button" aria-haspopup="dialog" aria-controls="study-touch-choice" aria-label="Bloqueo táctil" title="Bloqueo táctil">🔒 <span class="touch-button-label">Táctil</span></button>
+
  <div class="transport-loop study-only" role="group" aria-label="Repetición">
   <button id="loop-button" type="button" aria-haspopup="dialog" aria-controls="loop-dialog">Loop</button>
   <button id="clear-loop" type="button" aria-label="Desactivar loop" title="Desactivar loop y volver a la canción completa" hidden>×</button>
@@ -359,8 +355,29 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <div class="transport-tempo" role="group" aria-label="Métrica y tempos">
   <span class="tempo-reference"><span id="original-bpm">— BPM original</span><span id="toolbar-meter" aria-label="Métrica">—</span></span>
   <span class="tempo-adjustment"><button id="bpm-minus" aria-label="Reducir BPM de práctica" title="Reducir BPM en 1" type="button">−</button><button class="bpm" id="toolbar-bpm" type="button" aria-haspopup="dialog" aria-controls="bpm-dialog" aria-label="Editar BPM de práctica" title="Pulsa para introducir los BPM de práctica">— BPM actual</button><button id="bpm-plus" aria-label="Aumentar BPM de práctica" title="Aumentar BPM en 1" type="button">+</button><button id="bpm-reset" class="study-only" type="button" aria-label="Restablecer BPM original" title="Restablecer BPM original">↺ Original</button></span>
- </div></div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
- <div id="study-sections" hidden><div id="study-tabs" role="group" aria-label="Secciones de la canción"></div><button type="button" id="study-repeat" aria-label="Repetir sección">↻</button></div><section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
+ </div>
+ <div id="study-quick-actions" class="study-only">
+  <button id="study-menu-toggle" type="button" aria-label="Menú de estudio" title="Menú de estudio" aria-expanded="false" aria-controls="study-menu-panel">☰</button>
+  <div id="study-menu-panel" class="study-floating-panel" aria-label="Menú de estudio" hidden>
+   <button id="study-to-repertoire" type="button">⌂ Inicio / repertorio</button>
+   <button id="study-to-edit" type="button">✎ Modo edición</button>
+   <button id="study-other-repertoire" type="button">▤ Cambiar repertorio</button>
+   <button id="study-measure-focus" type="button">▦ Cuadro de compases</button>
+   <button id="study-score-focus" type="button">♫ Partitura completa</button>
+   <button id="mq-show-score" type="button" aria-controls="score" aria-expanded="true">Partitura</button>
+   <button id="mq-open-settings" type="button" aria-label="Herramientas de estudio" aria-expanded="false" aria-controls="sidebar">⚙ Herramientas</button>
+   <button id="study-touch-button" class="study-only" type="button" aria-haspopup="dialog" aria-controls="study-touch-choice" aria-label="Bloqueo táctil" title="Bloqueo táctil">🔒 <span class="touch-button-label">Táctil</span></button>
+   <button id="study-fullscreen" type="button">⛶ Pantalla completa</button>
+  </div>
+ </div>
+ <div id="study-sections" class="study-only" hidden>
+  <button id="study-sections-toggle" type="button" aria-label="Secciones del tema" title="Secciones del tema" aria-expanded="false" aria-controls="study-sections-panel">▤</button>
+  <div id="study-sections-panel" class="study-floating-panel" aria-label="Secciones del tema" hidden>
+   <div id="study-tabs" role="group" aria-label="Secciones de la canción"></div><button type="button" id="study-repeat" aria-label="Repetir sección">↻ Repetir sección</button>
+  </div>
+ </div>
+ </div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
+ <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
@@ -503,7 +520,7 @@ function applyPracticeRange(start,end,loop){
  renderPractice();
 }
 function persistRange(){const t=current();if(!t)return;const x=setting(t);x.last={start:clock.playStart,end:clock.playEnd,loop:clock.loop};saveSoon()}
-function chooseSong(id){chooseSongV2(id,'edit',ui.rep==='all'?undefined:ui.rep)}
+function chooseSong(id){chooseSongV2(id,'edit')}
 function syncSidebarToggle(){
  const visible=ui.view==='home'?!!ui.homeSidebarOpen:ui.study?ui.studyMenu:!ui.sidebarCollapsed;
  ui.mobileMenu=visible;
@@ -513,6 +530,8 @@ function syncSidebarToggle(){
  const btn=$('sidebar-toggle');
  const nav=$('nav-repertoires'),target=ui.view==='edit'?document.querySelector('.transport-row'):nav.parentNode;
  if(btn.parentNode!==target){if(ui.view==='edit')target.appendChild(btn);else target.insertBefore(btn,nav);}
+ const studySettings=$('mq-open-settings');
+ if(studySettings){studySettings.setAttribute('aria-expanded',String(visible));studySettings.textContent=visible?'⚙ Cerrar herramientas':'⚙ Herramientas';}
  const message=visible?'Ocultar herramientas e instrucciones':'Mostrar herramientas e instrucciones';
  btn.setAttribute('aria-expanded',String(visible));
  btn.setAttribute('aria-label',message);
@@ -585,39 +604,17 @@ function newSong(name,count,meter,bpm=null){
 }
 function persistUpdate(){saveSoon();renderTitle()}
 function renderLibrary(){
- const reps=$('repertoire-filter'), old=ui.rep;
- reps.replaceChildren(mk('option',{value:'all',text:'Todas las canciones'}));
- D.repertorios.forEach(r=>reps.appendChild(mk('option',{value:r.id,text:r.nombre})));
- if(old!=='all'&&!D.repertorios.some(r=>r.id===old))ui.rep='all';reps.value=ui.rep;
- const filtered=D.temas.filter(t=>t.nombre.toLocaleLowerCase('es').includes(ui.query.toLocaleLowerCase('es'))&&(ui.rep==='all'||D.repertorios.some(r=>r.id===ui.rep&&r.songs.includes(t.id))));
+ const query=ui.query.trim().toLocaleLowerCase('es');
  const list=$('song-list');list.replaceChildren();
- if(!filtered.length)list.appendChild(info(ui.query?'No hay canciones con ese nombre.':'No hay canciones en esta selección.'));
+ if(!query)return;
+ const filtered=D.temas.filter(t=>t.nombre.toLocaleLowerCase('es').includes(query));
+ if(!filtered.length)list.appendChild(info('No hay canciones con ese nombre.'));
  filtered.forEach(t=>{
   const row=mk('div',{class:'rowitem'+(D.sel===t.id?' selected':'')});
   const open=button(t.nombre,()=>{chooseSong(t.id);$('menu-library').open=true},'ghost',{title:'Abrir '+t.nombre,style:'flex:1;text-align:left;min-width:0;overflow-wrap:anywhere;'});
   row.append(open,mk('span',{class:'tag',text:`${t.notas.length} c.`}));list.appendChild(row);
  });
- const rl=$('repertoire-list');rl.replaceChildren();
- if(!D.repertorios.length)rl.appendChild(info('Aún no tienes repertorios.'));
- D.repertorios.forEach(r=>{
-  const row=mk('div',{class:'rowitem'+(ui.rep===r.id?' selected':'')});
-  row.append(button(r.nombre,()=>{ui.rep=r.id;renderLibrary()},'ghost',{style:'flex:1;text-align:left;min-width:0;'}),mk('span',{class:'tag',text:String(r.songs.length)}));
-  row.appendChild(button('✕',()=>{if(!confirm(`¿Eliminar el repertorio «${r.nombre}»? Las canciones se conservarán.`))return;D.papelera.push({id:uniqueId('trash'),type:'repertoire',value:clone(r),at:Date.now()});D.repertorios=D.repertorios.filter(x=>x.id!==r.id);if(ui.rep===r.id)ui.rep='all';save();renderAll();toast('Repertorio movido a la papelera.');},'danger compact',{title:'Eliminar repertorio'}));rl.appendChild(row);
- });
- const members=$('repertoire-members');members.replaceChildren();
- const active=D.repertorios.find(r=>r.id===ui.rep);
- if(!active){members.appendChild(info('Selecciona un repertorio para administrar sus canciones y su orden.'));return}
- members.append(title('Orden del repertorio'),info('Agrega canciones existentes y cambia el orden usando las flechas.'));
- const choices=sel([['','Agregar canción…'],...D.temas.filter(t=>!active.songs.includes(t.id)).map(t=>[t.id,t.nombre])],'',id=>{if(!id)return;active.songs.push(id);save();renderLibrary()});members.appendChild(choices);
- active.songs.forEach((id,index)=>{
-  const t=D.temas.find(s=>s.id===id);if(!t)return;
-  const row=mk('div',{class:'rowitem'});row.append(mk('span',{text:`${index+1}. ${t.nombre}`}));
-  row.append(button('↑',()=>moveRepSong(active,index,-1),'compact',{title:'Subir canción',disabled:index===0}));
-  row.append(button('↓',()=>moveRepSong(active,index,1),'compact',{title:'Bajar canción',disabled:index===active.songs.length-1}));
-  row.append(button('✕',()=>{active.songs.splice(index,1);save();renderLibrary()},'danger compact',{title:'Quitar del repertorio (no elimina la canción)'}));members.appendChild(row);
- });
 }
-function moveRepSong(r,i,offset){let j=i+offset;if(j<0||j>=r.songs.length)return;[r.songs[i],r.songs[j]]=[r.songs[j],r.songs[i]];save();renderLibrary()}
 function setOriginalBpm(value){
  const t=current();if(!t)return;
  const x=setting(t),bpm=bounded(value,30,300,x.bpm);
@@ -1309,6 +1306,7 @@ async function startMetro(){
  clock.nextTime=clock.audioAnchor;
  clock.timer=setInterval(scheduleTick,25);
  scheduleTick();displayClockFrame();renderTransport();
+ window.MetriqaMinimalInterface?.onStart();
  window.KernnelOnboarding?.action('metro-started',{songId:t.id,accountKey});
 }
 function pauseMetro(){
@@ -1363,7 +1361,8 @@ function displayClockFrame(){
    }
   }
   visualUpdate();
-  if(ui.study&&position.phase==='play'&&x.scroll)followStudyMeasure(measure);
+  if(ui.study&&position.phase==='play'&&window.MetriqaMinimalInterface?.followsMeasures())window.MetriqaMinimalInterface.onMeasure(measure);
+  else if(ui.study&&position.phase==='play'&&x.scroll)followStudyMeasure(measure);
   else if(!x.scroll)clock.followRow=null;
  }
  window.MetriqaSketchVisual?.frame(position,clock.musicalPlan);
@@ -1538,13 +1537,7 @@ function initEvents(){
  });
  $('menu-library').open=true;
  $('song-search').addEventListener('input',e=>{ui.query=e.target.value;renderLibrary()});
- $('repertoire-filter').addEventListener('change',e=>{ui.rep=e.target.value;renderLibrary()});
  $('create-song').addEventListener('submit',onCreateSongV2);
- $('create-repertoire').addEventListener('submit',e=>{
-  e.preventDefault();
-  const input=$('repertoire-name');
-  if(createRepertoireV2(input.value))input.value='';
- });
  $('save-song-edits').addEventListener('click',()=>saveSongEdits());
  $('cancel-song-edits').addEventListener('click',cancelSongEdits);
  $('rename-song').addEventListener('click',()=>{const t=current();if(!t)return;const name=prompt('Nuevo título de la canción:',t.nombre);if(name===null)return;if(!name.trim())return toast('El título no puede estar vacío.');t.nombre=name.trim().slice(0,150);save();renderAll()});
@@ -1632,7 +1625,7 @@ window.KernnelBridge = Object.freeze({
     window.MetriqaSketchVisual?.revoke();
     if(loadedStorage)save(); stopMetro(); setStudiedSong(null); clearTimeout(delayedSave); loadedStorage=false;
     KEY='compases-v1:'+uid; D=fresh(); editCheckpoint=null; ui.sectionDraft=null;
-    ui.rep='all';ui.query='';ui.homeOpenReps=[];
+    ui.rep='all';ui.query='';ui.homeOpenReps=[];ui.homeOrganizeReps=[];
     $('song-search').value='';
     await new Promise(resolve=>safeLoad(resolve));
     setViewV2('home');
@@ -1745,6 +1738,7 @@ window.KernnelBridge = Object.freeze({
 <script src="./study-comments.js"></script>
 <script src="./study-touch.js"></script>
 <script src="./study-score.js"></script>
+<script src="./minimal-interface.js?v=20261222"></script>
 <script src="./ui-v2.js"></script>
 <script src="./metriqa-amber.js?v=20261206"></script>
 <script src="./metronome-audio.js"></script>
@@ -1827,7 +1821,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
    <section id="admin-page-plans" data-admin-page="plans" aria-label="Planes y suscripciones" hidden></section>
    <section id="admin-page-settings" data-admin-page="settings" aria-labelledby="admin-settings-heading" hidden>
     <h3 id="admin-settings-heading">Apariencia de tu sesión</h3><p>El diseño se guarda en este dispositivo, sólo para tu sesión de administrador.</p>
-    <label class="field">Modelo de interfaz<select id="admin-settings-layout"><option value="studio">Studio · Navegación lateral</option><option value="flow">Flow · Navegación horizontal</option><option value="pro">Pro · Panel compacto</option></select></label>
+    <p>El diseño de interfaz se selecciona únicamente desde Inicio.</p>
     <p class="admin-note">Las demás cuentas siguen utilizando la interfaz actual. Cambiar de modelo no modifica los datos musicales.</p>
    </section>
   </div>

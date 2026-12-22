@@ -1,0 +1,68 @@
+/* Ajustes definitivos compartidos por Free, Full y cualquier diseño autorizado. */
+body.app:not(.home) #ui3-layout-control,
+body.app:not(.home) #access-admin-open,
+body.app.study .top,
+body.app.study .study-exits,
+body.app.study .mq-position,
+body.app.study .score-heading #fullscreen-button,
+body.app.study .score-heading #study-settings-button {display:none!important}
+body.app.home #access-admin-open:not([hidden]){width:100%;min-height:44px;text-align:left;justify-content:flex-start}
+body.app #access-admin-open[hidden],body.app #ui3-layout-control[hidden]{display:none!important}
+body.app.study #study-quick-actions,
+body.app.study #study-sections:not([hidden]) {display:flex;position:relative;flex:0 0 auto;width:auto;min-width:0;margin:0;align-self:stretch;align-items:center;grid-column:auto}
+body.app.study :is(#study-menu-toggle,#study-sections-toggle){min-width:48px;width:48px;padding:0;font-size:24px;line-height:1}
+body.app.study .study-floating-panel{
+ position:fixed;z-index:82;
+ display:grid;gap:6px;width:min(290px,calc(100vw - 36px));
+ max-height:min(53vh,440px);overflow:auto;overscroll-behavior:contain;
+ padding:10px;border:1px solid var(--border);border-radius:12px;
+ background:var(--panel);color:var(--ink);box-shadow:0 10px 30px #0005
+}
+body.app.study .study-floating-panel[hidden]{display:none!important}
+body.app.study .study-floating-panel button{display:block;width:100%;min-width:0;min-height:44px;text-align:left;padding:9px 11px;font-size:15px;white-space:normal;overflow-wrap:anywhere}
+body.app.study #study-menu-panel #study-touch-button{display:block;width:100%;min-height:44px;font-size:15px}
+body.app.study #study-menu-panel #mq-open-settings{display:block;width:100%;min-height:44px;text-align:left;font-size:15px}
+body.app.study #study-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow:visible}
+body.app.study #study-tabs button{width:100%;max-width:none;white-space:normal;text-align:left}
+body.app.study #study-repeat{padding:8px 11px;font-size:15px;text-align:left}
+body.app.study #study-repeat[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+/* El transporte sigue visible. Los compases ya no compiten con las notas a su derecha. */
+body.app.study.mq-amber .mq-columns,
+html[data-ui3] body.app.study.mq-amber .mq-columns {display:contents}
+body.app.study.mq-amber .mq-stage,
+html[data-ui3] body.app.study.mq-amber .mq-stage {order:0;display:block;padding:8px 12px;text-align:center}
+body.app.study .mq-stage h2 {font-size:1.1rem;margin:0;overflow-wrap:anywhere}
+body.app.study .mq-stage p {margin:2px 0 0}
+body.app.study .mq-center-slot{order:2;width:100%;display:grid;place-items:center;min-width:0}
+body.app.study .mq-center-slot>.mq-center{width:min(100%,920px);min-width:0}
+body.app.study.study-measures-focus .mq-center-slot{min-height:max(0px,calc(100vh - 250px));min-height:max(0px,calc(100dvh - 250px))}
+body.app.study .mq-right,html[data-ui3] body.app.study .mq-right{order:5;width:min(100%,920px);align-self:center}
+body.app.study .scorebox,html[data-ui3] body.app.study .scorebox{order:3}
+body.app.study #metriqa-mini-editor{order:4}
+body.app.study .transport{overflow:visible}
+.home-rep-organize{display:grid;gap:8px;padding:8px;border-top:1px solid var(--border);margin-top:5px;min-width:0}
+.home-rep-organize > button{justify-self:start;min-height:44px}
+.home-rep-order-panel{display:grid;gap:6px;min-width:0}
+.home-rep-order-panel .rowitem{display:flex;flex-wrap:wrap;gap:5px}
+.home-rep-order-panel .rowitem>span{min-width:min(125px,100%);overflow-wrap:anywhere;flex:1}
+.home-rep-order-panel .rowitem button{min-width:44px;min-height:44px;padding:5px}
+.home-rep-order-panel select{max-width:100%;min-height:44px}
+@media(max-width:760px){
+ body.app.study.mq-amber .transport-row{--study-control-size:48px}
+ body.app.study.mq-amber #play-button{min-height:48px}
+ body.app.study.mq-amber .transport-row button{font-size:1rem;padding:6px 9px}
+ body.app.study.mq-amber :is(#study-menu-toggle,#study-sections-toggle){font-size:24px;padding:0}
+ body.app.study .mq-center-slot>.mq-center{padding:10px;gap:9px}
+ body.app.study.study-measures-focus .mq-center-slot{min-height:max(0px,calc(100vh - 300px));min-height:max(0px,calc(100dvh - 300px))}
+}
+@media(max-height:450px){
+ body.app.study .study-floating-panel{max-height:40vh}
+ body.app.study.study-measures-focus .mq-center-slot{min-height:0}
+}
+@media print{.study-floating-panel,#study-quick-actions,#study-sections,.home-rep-organize{display:none!important}}
+/* En el teléfono, los iconos comparten la primera fila y el tempo queda debajo. */
+@media(max-width:760px){
+ body.app.study.mq-amber .transport-tempo{order:5}
+ body.app.study.mq-amber #play-button{min-width:110px}
+}
+html[data-ui3] body.app.study.mq-amber .study-floating-panel button{min-height:44px;min-width:0;font-size:15px;padding:9px 11px}

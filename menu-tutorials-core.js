@@ -8,13 +8,12 @@
  const b=(panel,button)=>({panel,button});
  const h=(panel,heading)=>({panel,heading});
  const courses=[
-  {id:'library',details:'menu-library',title:'Biblioteca y repertorios',view:'home',steps:[
-   field('Busca una canción','Escribe parte del título en esta casilla. Déjala vacía para ver todas y pulsa Continuar.','#song-search',{event:'input',optionalValue:true}),
-   field('Filtra por repertorio','Abre esta lista para mostrar un repertorio o todas las canciones. Después pulsa Continuar.','#repertoire-filter'),
-   explain('Selecciona una canción','Estos botones abren tus canciones. En esta explicación puedes continuar sin cambiar de canción.','#song-list'),
-   field('Pon nombre a un repertorio','Para practicar su creación, escribe un nombre nuevo. Si no lo necesitas, puedes omitir la creación.','#repertoire-name',{nameLimit:120,skipToEnd:true}),
-   action('Pulsa Crear','Toca este botón para guardar el repertorio. La guía avanzará después del guardado.','#create-repertoire button[type="submit"]','repertoire-created'),
-   explain('Aquí se organizan los repertorios','Desde esta lista eliges el repertorio y administras sus canciones. Ya puedes finalizar esta guía.','#repertoire-list')
+  {id:'library',details:'menu-library',title:'Buscar canción',view:'home',steps:[
+   field('Busca una canción','Escribe parte del título en esta casilla. Los resultados aparecen al escribir. Pulsa Continuar.','#song-search',{event:'input',optionalValue:true}),
+   explain('Selecciona una canción','Toca un resultado para abrir esa canción. En esta explicación puedes continuar sin cambiar de canción.','#song-search'),
+   field('Pon nombre a un repertorio','Para practicar su creación, escribe un nombre nuevo. Si no lo necesitas, puedes omitir la creación.','#home-repertoire-name',{nameLimit:120,skipToEnd:true}),
+   action('Pulsa Crear','Toca este botón para guardar el repertorio. La guía avanzará después del guardado.','#home-create-repertoire button[type="submit"]','repertoire-created'),
+   explain('Aquí se organizan los repertorios','Despliega un repertorio en Inicio y usa Organizar temas para ordenar o gestionar las canciones. Ya puedes finalizar esta guía.','#home-repertories')
   ]},
   {id:'song',details:'menu-song',title:'Canción y compases',view:'edit',needsSong:true,steps:[
    field('Revisa la métrica','Elige la métrica de la canción. No hace falta cambiarla para continuar.',at('song-editor','Métrica')),

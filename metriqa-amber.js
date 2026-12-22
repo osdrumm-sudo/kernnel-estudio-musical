@@ -20,7 +20,7 @@
     score?.classList.toggle('mq-score-open',state.enabled&&state.showScore);
     const scoreToggle=$a('mq-show-score');
     if(scoreToggle){
-      scoreToggle.textContent='Partitura';
+      scoreToggle.textContent=state.showScore?'Ocultar partitura':'Mostrar partitura';
       const action=state.showScore?'Ocultar partitura completa':'Ver partitura completa';
       scoreToggle.setAttribute('aria-label',action);scoreToggle.title=action;
       scoreToggle.setAttribute('aria-expanded',String(state.showScore));
@@ -44,7 +44,7 @@
   function selectMeasure(n){
     const t=current();if(!t||clock.playing||clock.starting)return;
     state.measure=Math.max(1,Math.min(t.notas.length,Number(n)||1));
-    goToMeasure(state.measure);
+    goToMeasure(state.measure,{scroll:false});
     renderStudioAmber();
   }
   function addButton(text,onClick,className,attributes={}){
@@ -152,8 +152,6 @@
     if(n!==state.measure){
       state.measure=n;renderStudioAmber();return;
     }
-    setText('mq-position-label','Compás '+n+' de '+t.notas.length);
-    const range=$a('mq-seek');if(range){range.min='1';range.max=String(t.notas.length);range.value=String(n);range.style.setProperty('--position',(100*(n-1)/Math.max(1,t.notas.length-1)).toFixed(2)+'%')}
     document.querySelectorAll('.mq-measure-card').forEach(btn=>btn.classList.toggle('is-now',Number(btn.firstChild?.textContent)===n));
   }
   function editCurrentMeasure(){
@@ -173,7 +171,8 @@
   }
   function toggleScore(){
     state.showScore=!state.showScore;applyPalette();
-    if(state.showScore)requestAnimationFrame(()=>document.querySelector('.scorebox')?.scrollIntoView({behavior:'smooth',block:'start'}));
+    window.MetriqaMinimalInterface?.setFocus(state.showScore?'score':'measures');
+    if(state.showScore&&!window.MetriqaMinimalInterface)requestAnimationFrame(()=>document.querySelector('.scorebox')?.scrollIntoView({behavior:'smooth',block:'start'}));
   }
   function openPracticeSettings(){
     if(ui.view!=='study')return;
@@ -186,8 +185,7 @@
     requestAnimationFrame(()=>metro?.scrollIntoView({block:'nearest',behavior:'smooth'}));
   }
   $a('mq-style-toggle')?.addEventListener('click',()=>setEnabled(!state.enabled));
-  $a('mq-open-settings')?.addEventListener('click',openPracticeSettings);
-  $a('mq-seek')?.addEventListener('change',event=>selectMeasure(event.target.value));
+  $a('mq-open-settings')?.addEventListener('click',()=>{if(ui.studyMenu)$a('study-settings-button')?.click();else openPracticeSettings()});
   $a('mq-song-select')?.addEventListener('change',event=>chooseSongV2(event.target.value,'study'));
   $a('mq-show-score')?.addEventListener('click',toggleScore);
   $a('mq-add-note')?.addEventListener('click',editCurrentMeasure);
@@ -214,7 +212,7 @@
   });
   window.renderStudioAmber=renderStudioAmber;
   window.updateStudioAmber=updateStudioAmber;
-  window.MetriqaPalette=Object.freeze({enabled:()=>state.enabled,setEnabled,render:renderStudioAmber});
+  window.MetriqaPalette=Object.freeze({enabled:()=>state.enabled,setEnabled,showScore:()=>{state.showScore=true;applyPalette()},render:renderStudioAmber});
   applyPalette();
   renderStudioAmber();
 })();

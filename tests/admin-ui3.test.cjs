@@ -65,6 +65,8 @@ test('UI3 controller ignores stored preference until authorized and revokes on e
  vm.runInContext(fs.readFileSync('ui3-layout.js','utf8'),ctx);const api=ctx.window.MetriqaLayout;
  assert.equal(api.enabled(),false);assert.equal(root.dataset.ui3,undefined);assert.equal(api.setLayout('flow'),false);
  api.authorize('u');assert.equal(root.dataset.ui3,'pro');assert.equal(el('ui3-layout-control').hidden,false);
- api.setLayout('flow');assert.equal(storage.get('metriqa-admin-ui3-v1:u'),'flow');assert.equal(el('admin-settings-layout').value,'flow');
+ api.setLayout('flow');assert.equal(storage.get('metriqa-admin-ui3-v1:u'),'flow');assert.equal(el('ui3-layout').value,'flow');
+ ctx.ui={view:'study'};api.refreshControl();assert.equal(el('ui3-layout-control').hidden,true);assert.equal(api.setLayout('studio'),false);assert.equal(root.dataset.ui3,'flow');
+ ctx.ui.view='home';api.refreshControl();assert.equal(el('ui3-layout-control').hidden,false);
  api.revoke();assert.equal(root.dataset.ui3,undefined);assert.equal(el('ui3-overview').hidden,true);assert.equal(el('ui3-overview').children.length,0);assert.equal(api.setLayout('studio'),false);
 });
