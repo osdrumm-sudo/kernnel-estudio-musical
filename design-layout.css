@@ -151,3 +151,27 @@ body.app .home-song{min-width:0}
 body.app .home-song-name{flex:1 1 100%;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;padding:8px 0}
 
 @media(min-width:761px) and (max-width:1150px){.app.home:not(.sidebar-collapsed) .home-repertories{grid-template-columns:1fr}}
+
+/* Las paletas UI3 fijan sus propios tonos; no deben heredar fondos oscuros del sistema
+   cuando el diseño activo (Flow o Studio) utiliza texto oscuro. */
+html[data-ui3][data-metriqa-palette]:not([data-contrast="true"]) body.app .menu-unit .accordion{
+ background:color-mix(in srgb,var(--module-bg) 12%,var(--panel));color:var(--ink)
+}
+html[data-ui3][data-metriqa-palette]:not([data-contrast="true"]) body.app .menu-unit .accordion>summary{
+ background:color-mix(in srgb,var(--module-bg) 18%,var(--panel));color:var(--ink)
+}
+html[data-ui3][data-metriqa-palette]:not([data-contrast="true"]) body.app .menu-unit .accordion>summary:hover,
+html[data-ui3][data-metriqa-palette]:not([data-contrast="true"]) body.app .menu-unit .accordion[open]>summary{
+ background:color-mix(in srgb,var(--module-bg) 28%,var(--panel));color:var(--ink)
+}
+.home-rep-organize{display:grid;gap:8px;padding:4px 0 8px;border-bottom:1px solid var(--border)}
+.home-rep-organize>.home-order-toggle{justify-self:start;min-height:44px;padding:8px 12px;font-weight:700;color:var(--ink);background:var(--panel2);border-color:var(--border)}
+.home-order-toggle[aria-expanded="true"]{background:var(--soft);border-color:var(--accent)}
+.home-rep-order-panel{display:grid;gap:10px;min-width:0;padding:4px 0}
+.home-rep-order-panel select{width:100%;min-width:0;min-height:44px}
+.home-order-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.home-order-list .home-order-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--border);min-width:0}
+.home-order-row>span{min-width:0;overflow-wrap:anywhere;color:var(--ink);font-weight:650}
+.home-order-row>button{min-width:44px;min-height:44px;padding:4px;font-size:18px;border-color:var(--border)}
+.home-rep-order-panel>.danger{justify-self:start;min-height:44px}
+@media(max-width:360px){.home-order-list .home-order-row{gap:3px;grid-template-columns:minmax(0,1fr) repeat(3,44px)}}
