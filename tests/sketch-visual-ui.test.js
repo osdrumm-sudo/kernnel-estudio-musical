@@ -31,6 +31,14 @@ g.ui={view:'study',study:true};eq(S.openPulse(song,5,0),false);ok(!dialog.open);
 const plan=Clock.createPlan(song,{bpm:120,startMeasureIndex:3,endMeasureIndex:6,countInMeasures:0});
 g.clock.playing=true;S.frame(plan.positionAt(.01),plan);ok(!context.hidden);eq(cards.children.length,1);ok(cards.children[0].classList.contains('next'));S.frame(plan.positionAt(2.01),plan);eq(cards.children.length,2);ok(cards.children[0].classList.contains('current'));ok(cards.children[1].classList.contains('next'));g.clock.playing=false;g.clock.paused=true;S.frame(plan.positionAt(2.01),plan);eq(cards.children.length,2);g.clock.paused=false;S.reset();ok(context.hidden);
 S.header(song,5,true).onclick();ok(!context.hidden);get('mqsv-dismiss').onclick();ok(context.hidden);
+g.MetriqaStudyAids=require('../study-aids.js');
+g.MetriqaStudyAids.set(song,'measure',5,'sketch',false);S.reset();
+eq(S.header(song,5,true),null);ok(S.header(song,5,false));
+g.clock.playing=true;S.frame(plan.positionAt(2.01),plan);ok(!context.hidden);eq(cards.children.length,1);ok(cards.children[0].classList.contains('next'));
+g.MetriqaStudyAids.set(song,'song',5,'sketch',false);S.reset();S.frame(plan.positionAt(2.01),plan);ok(context.hidden);
+g.MetriqaStudyAids.set(song,'song',5,'sketch',true);S.reset();S.frame(plan.positionAt(2.01),plan);eq(cards.children.length,2);
+g.clock.playing=false;S.reset();
+
 S.revoke();ok(!S.enabled());eq(S.header(song,5,true),null);ok(context.hidden);g.ui={view:'edit',study:false};eq(S.openPulse(song,5,0),false);ok(!dialog.open);g.KEY='compases-v1:other';S.authorize('admin');ok(!S.enabled());
 // Ejecutar el renderizado real de la partitura y el selector de anotaciones.
 const app=fs.readFileSync(require.resolve('../index.html'),'utf8');

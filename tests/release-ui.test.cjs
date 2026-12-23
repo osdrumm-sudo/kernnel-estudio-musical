@@ -32,11 +32,11 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-22-minimal-ui/);
+  assert.match(sw, /kernnel-shell-2026-12-22-score-aids/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
-  assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261222-pulse'/);
-  assert.ok(html.includes('./sketch-visual.js?v=20261222-pulse'));
+  assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261222-score'/);
+  assert.ok(html.includes('./sketch-visual.js?v=20261222-score'));
   assert.ok(html.includes('./sketch-visual.css?v=20261222-pulse'));
   assert.ok(sw.includes('./sketch-visual.css?v=20261222-pulse'));
   for (const name of ['music-core.js','music-clock.js','music-editor.js','music-editor.css','metriqa-player-bridge.js','metriqa-player-v02.html']) {
@@ -75,7 +75,7 @@ test('Herramientas es la cuarta opción, conserva su controlador y Repertorios',
  assert.match(html,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
  assert.match(html,/\#mq-style-toggle\[hidden\]\{display:none!important\}/);
  assert.match(html,/id="mq-style-toggle" class="mq-theme-toggle" hidden/);
- assert.match(html,/metriqa-amber\.js\?v=20261206/);
+ assert.match(html,/metriqa-amber\.js\?v=20261222-score/);
 });
 
 test('herramientas compactas en Edición y novedades al final de Inicio',()=>{

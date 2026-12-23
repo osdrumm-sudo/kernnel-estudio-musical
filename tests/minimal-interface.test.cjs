@@ -36,15 +36,13 @@ test('Estudio tiene dos iconos independientes, una sola apertura, cierre por Esc
  assert.equal(prevented,true);assert.equal(el('study-sections-panel').hidden,true);assert.equal(el('study-sections-toggle').focused,true);
  el('study-menu-toggle').click();h.events.click({target:{}});assert.equal(el('study-menu-panel').hidden,true);
 });
-test('al iniciar centra el cuadro entre el transporte y Player, no cada pulso, y permite elegir partitura',()=>{
- const h=harness();
- h.api.onStart();h.flush();assert.equal(h.scrolls[0].top,-144);
- h.api.onMeasure(2);h.flush();assert.equal(h.scrolls.length,2);
- h.api.onMeasure(2);h.flush();assert.equal(h.scrolls.length,2);
- h.api.setFocus('score');h.flush();assert.equal(h.api.followsMeasures(),false);
- assert.equal(h.el('.scorebox').scrolled,true);
- h.api.onStart();h.flush();assert.equal(h.scrolls.length,2);
- h.song.id='otro';h.api.refresh();assert.equal(h.api.followsMeasures(),true);
+test('al iniciar cierra el menú y delega el seguimiento únicamente en la partitura',()=>{
+ const h=harness();h.el('study-menu-toggle').click();h.api.onStart();
+ assert.equal(h.el('study-menu-panel').hidden,true);h.flush();assert.equal(h.scrolls.length,0);
+ assert.equal(h.api.followsMeasures,undefined);
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/if\(ui.study&&position.phase==='play'&&x.scroll\)followStudyMeasure\(measure\)/);
+ assert.doesNotMatch(html,/id="study-measure-focus"/);
 });
 test('la barra lateral ya no gestiona repertorios, administración queda dentro de herramientas y diseño solo en Inicio',()=>{
  const html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('minimal-interface.css','utf8');

@@ -54,24 +54,19 @@ html[data-ui3] body.app.mq-amber .design-rail {background:var(--rail);color:var(
 html[data-ui3] body.app.mq-amber .design-rail :is(a,button,.rail-brand,.rail-brand small,.mq-brand-glyph){color:var(--rail-ink)}
 html[data-ui3] body.app.mq-amber .design-rail :is(a,button):hover,html[data-ui3] body.app.mq-amber .design-rail :is(.is-current,[aria-current="page"]){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 html[data-ui3] body.app.mq-amber .mq-rail-bottom{display:none}
-html[data-ui3] body.app.mq-amber :is(.mq-stage,.mq-panel,.mq-position,.mq-center,.mq-right,.mq-measure-card,.mq-extract,.mq-tabs,.mq-meter){background:var(--panel);color:var(--ink);border-color:var(--border);box-shadow:none}
-html[data-ui3] body.app.mq-amber .mq-measure-card.is-now{background:var(--soft);border-color:var(--accent);color:var(--ink)}
-html[data-ui3] body.app.mq-amber .mq-song-meta p,html[data-ui3] body.app.mq-amber .mq-section-head p{color:var(--muted)}
+html[data-ui3] body.app.mq-amber :is(.mq-stage,.mq-panel){background:var(--panel);color:var(--ink);border-color:var(--border);box-shadow:none}
+html[data-ui3] body.app.mq-amber .mq-song-meta p{color:var(--muted)}
 html[data-ui3] body.app.study.mq-amber .transport{background:var(--panel);border-color:var(--border);box-shadow:0 5px 16px #0002}
 html[data-ui3] body.app.study.mq-amber .transport-row{gap:6px;justify-content:center}
 html[data-ui3] body.app.edit.mq-amber .transport{position:sticky;inset:auto;top:max(0px,env(safe-area-inset-top,0px));z-index:65;width:100%;max-height:none;overflow:visible}
 html[data-ui3] body.app.mq-amber .home-song .modification-date:not(.home-song-study-info){display:none}
 html[data-ui3] body.app.mq-amber .home-rep-card>.modification-date{display:none}
 html[data-ui3] body.app.mq-amber .home-repertories{align-items:start}
-html[data-ui3] body.app.mq-amber .mq-measure-card{color:var(--ink)}
 html[data-ui3] body.app.mq-amber .mq-stage .mq-open-settings{color:var(--ink);background:var(--panel2)}
-html[data-ui3] body.app.mq-amber .mq-measure-strip{background:var(--panel2);border-color:var(--border)}
-html[data-ui3] body.app.mq-amber .mq-tab[aria-selected="true"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 html[data-ui3] body.app.mq-amber .home-rep-label small{color:var(--muted)}
 html[data-ui3] body.app.study.mq-amber #play-button{min-height:66px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:12px;flex:1;min-width:120px}
 html[data-ui3] body.app.study.mq-amber :is(#stop-button,#loop-button,.transport-tempo,.transport-loop){background:var(--panel2);border-color:var(--border);color:var(--ink)}
 
-html[data-ui3] body.app.study.mq-amber .mq-position{border-radius:10px}
 html[data-ui3] body.app.mq-amber .measure{background:var(--panel);color:var(--ink)}
 html[data-ui3] body.app.mq-amber .measure.playing{background:var(--soft);outline-color:var(--accent)}
 html[data-ui3] body.app.mq-amber :is(#toolbar-bpm,.home-song-delete,.home-rep-create-song){border-radius:10px}
@@ -109,13 +104,6 @@ html[data-ui3] body.app.mq-amber .app-credits{color:var(--muted)}
 html[data-ui3="flow"] #ui3-overview{grid-template-columns:minmax(0,1fr);gap:10px}
 html[data-ui3="flow"] .ui3-continue{background:var(--soft);color:var(--ink);border:1px solid var(--border)}
 html[data-ui3="flow"] .ui3-stat{flex-direction:row;align-items:center;justify-content:space-between}
-html[data-ui3="flow"] body.app.study .mq-position{order:1}
-html[data-ui3="flow"] body.app.study .mq-columns{display:contents}
-html[data-ui3="flow"] body.app.study .mq-center{order:2}
-html[data-ui3="flow"] body.app.study .mq-right{order:5}
-html[data-ui3="flow"] body.app.study .mq-center{padding:10px}
-html[data-ui3="flow"] body.app.study .mq-extract:has(.mq-attachments:empty){display:none}
-html[data-ui3="flow"] body.app.study .mq-columns{grid-template-columns:minmax(0,1fr)}
 html[data-ui3="flow"] body.app.study .scorebox{order:3}
 html[data-ui3="pro"] #ui3-overview{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 html[data-ui3="pro"] .ui3-continue{background:var(--panel);color:var(--ink);border:1px solid var(--border)}
@@ -158,6 +146,3 @@ html[data-ui3="pro"] body.app.mq-amber .home-intro h2{font-size:30px}
 }
 @media print{html[data-ui3] #ui3-overview,html[data-ui3] .ui3-layout-label{display:none!important}}
 html[data-ui3] body.app.study.mq-amber .transport{position:sticky;inset:auto;top:max(0px,env(safe-area-inset-top,0px));width:100%;max-height:none;overflow:visible}
-html[data-ui3] body.app.study.mq-amber .mq-note-card{background:var(--panel2);color:var(--ink);border-color:var(--border)}
-html[data-ui3] body.app.study.mq-amber .mq-note-card strong{color:var(--accent)}
-html[data-ui3] body.app.study.mq-amber .mq-add-note{background:var(--soft);color:var(--ink);border-color:var(--border)}

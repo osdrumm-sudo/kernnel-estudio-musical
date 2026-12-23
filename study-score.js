@@ -16,7 +16,7 @@ window.MetriqaStudyScore=(()=>{
    clock.playStart=n;
   }
   window.MetriqaMinimalInterface?.close();
-  goToMeasure(n,{scroll:!window.MetriqaMinimalInterface?.followsMeasures()});
+  goToMeasure(n);
   return startMetro();
  }
  function toggle(){
