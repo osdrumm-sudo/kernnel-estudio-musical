@@ -32,11 +32,15 @@ function harness({saved=true,loaded=true}={}){
       addEventListener(k,fn){listeners[k]=fn},
       focus(){events.push('focus '+(this.id||tag))},
       scrollIntoView(){events.push('scroll '+(this.id||tag))},
+      querySelectorAll(selector){return all(this).slice(1).filter(n=>selector==='[data-order-song]'?!!n.dataset.orderSong:selector.startsWith('.')&&n.className.split(' ').includes(selector.slice(1)))},
+      querySelector(selector){return this.querySelectorAll(selector)[0]||null},
       click(){listeners.click?.({preventDefault(){}})},
       showModal(){events.push('modal')},
       close(){events.push('close')},
     };
     if(props['data-repertoire-id'])e.dataset.repertoireId=props['data-repertoire-id'];
+    if(props['data-order-song'])e.dataset.orderSong=props['data-order-song'];
+    if(props['data-order-offset'])e.dataset.orderOffset=props['data-order-offset'];
     if(props['aria-label'])e.attributes['aria-label']=props['aria-label'];
     if(props.id)e.id=props.id;
     e.append(...children);
@@ -225,7 +229,7 @@ test('orden en Inicio: sólo modifica el repertorio seleccionado y conserva las 
   h.D.repertorios[0].songs=['a','b','c'];
   h.D.repertorios[1].songs=['a','b'];
   h.context.renderHomeV2();
-  const toggle=all(h.$('home-repertories').children[0]).find(n=>n.textContent==='Organizar temas');
+  const toggle=all(h.$('home-repertories').children[0]).find(n=>n.textContent==='↕ Ordenar canciones');
   toggle.click();
   const down=all(h.$('home-repertories').children[0]).find(n=>n.attributes['aria-label']==='Bajar a');
   down.click();
