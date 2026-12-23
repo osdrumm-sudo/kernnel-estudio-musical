@@ -32,9 +32,13 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-2026-12-22-study-demo/);
+  assert.match(sw, /kernnel-shell-20261223-flow-order/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
+  for(const resource of ['ui-v2.js','design-layout.css']){
+    assert.ok(html.includes('./'+resource+'?v=20261223-flow-order'));
+    assert.ok(sw.includes('./'+resource+'?v=20261223-flow-order'));
+  }
   assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261222-score'/);
   assert.ok(html.includes('./sketch-visual.js?v=20261222-score'));
   assert.ok(html.includes('./sketch-visual.css?v=20261222-pulse'));
