@@ -13,3 +13,8 @@ La regla por compás se almacena en `estudio.studyAids`, se incluye en el mecani
 ## Verificación
 - Pruebas Node de preferencias, independencia por canción, alcances, recuperación, persistencia JSON, ausencia del módulo redundante, permisos, Sketch actual/anticipado, navegación, reloj y caché.
 - La comprobación visual real en Safari/iPad y Cloudflare queda pendiente (el binario Chromium local no está instalado).
+
+## Ajuste aprobado tras la evaluación en iPad (22/12/2026)
+- Menú de Estudio: título continuo, área desplazable sin recortes y posición dentro del viewport visual.
+- Anotaciones: desaparece el botón «Nota». Mostrar las ayudas despliega el texto íntegro debajo de los pulsos del compás de origen; los comentarios de pulsos llevan su número. El compás crece según el contenido, sin truncar texto. Ocultar la ayuda no borra datos y sigue aplicando el alcance guardado anteriormente.
+- Se conserva SV, el acceso a la ampliación manual de imágenes, el cursor musical (limitado ahora a las figuras cuando no hay pentagrama), el metrónomo y los loops. El texto ya no aparece como ventana flotante automática.

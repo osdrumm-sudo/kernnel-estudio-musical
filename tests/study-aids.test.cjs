@@ -36,8 +36,8 @@ test('persistencia JSON, reducción de compases y datos antiguos',()=>{
 test('partitura y sketch respetan visibilidad, sin eliminar notación ni rutas de edición',()=>{
  const html=fs.readFileSync('index.html','utf8'),sketch=fs.readFileSync('sketch-visual.js','utf8');
  assert.match(html,/showNotes=!ui.study\|\|window.MetriqaStudyAids\?\.visible/);
- assert.match(html,/if\(showNotes&&t.notas\[j\].trim\(\)\)/);
- assert.match(html,/else if\(showNotes&&\(comment\|\|data\?\.img\)\)/);
+ assert.match(html,/if\(ui.study&&showNotes&&\(t.notas\[j\].trim\(\)\|\|pulseComments.length\)\)/);
+ assert.match(html,/else if\(showNotes&&data\?\.img\)/);
  assert.match(html,/if\(showNotes&&data\?\.img\)/);
  assert.match(html,/if\(staves\?\.has\(j\)\)m.append\(staves.get\(j\)\)/);
  assert.match(sketch,/\.filter\(item=>root.MetriqaStudyAids\?\.visible\(t,item.n,'sketch'\)!==false\)/);

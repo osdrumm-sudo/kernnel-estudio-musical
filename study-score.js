@@ -91,7 +91,7 @@ window.MetriqaStudyScore=(()=>{
    const cell=$('score').querySelector('.measure[data-measure="'+(pos.measureIndex+1)+'"]');
    if(!cell)return;
    cursor=mk('span',{class:'study-cursor','aria-hidden':'true','data-index':pos.measureIndex});
-   (cell.querySelector('.study-staff')||cell).append(cursor);
+   (cell.querySelector('.study-staff')||cell.querySelector('.beats')||cell).append(cursor);
   }
   cursor.style.left=100*(pos.tick-m.startTick)/m.durationTicks+'%';
  }
