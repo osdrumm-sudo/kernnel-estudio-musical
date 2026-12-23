@@ -71,7 +71,7 @@ function startOnboarding(user){
  const store=new window.KernnelOnboardingStore(state.sdk,state.db,uid,valid);
  window.KernnelOnboarding.connect(uid,store);
 }
-async function grant(user,offline=false,verifiedAdmin=false){
+async function grant(user,offline=false,verifiedAdmin=false,verifiedFull=false){
  const epoch=state.epoch;
  if(state.account!==user.uid){await window.KernnelBridge.selectAccount(user.uid);if(epoch!==state.epoch)return;state.account=user.uid;}
  state.allowed=true;
@@ -82,7 +82,7 @@ async function grant(user,offline=false,verifiedAdmin=false){
  const admin=Boolean(state.adminUid);
  byId('access-admin-open').hidden=!admin;
  if(admin){window.MetriqaLayout?.authorize(user.uid);window.MetriqaAdminPanel?.authorize(user.uid,adminSession());window.MetriqaSketchVisual?.authorize(user.uid);}
- else{window.MetriqaSketchVisual?.revoke();window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
+ else{if(!offline&&verifiedFull)window.MetriqaSketchVisual?.authorize(user.uid,'full');else window.MetriqaSketchVisual?.revoke();window.MetriqaLayout?.revoke();window.MetriqaAdminPanel?.revoke();}
  window.MetriqaPlayer?.authorize(user.uid,user.email===ADMIN);
  info(offline?'Sin conexión. Los cambios se guardan localmente y se enviarán al reconectar.':'Acceso autorizado. Cargando canciones y repertorios…');
  if(!offline){try{localStorage.setItem(RECEIPT,JSON.stringify({uid:user.uid,email:user.email}))}catch{}}
@@ -103,7 +103,7 @@ async function checkAccess(){
  if(token.signInProvider!=='google.com'||!token.claims.email_verified){forget();byId('access-google').hidden=false;return info('Ingresa con Google para continuar.');}
  const doc=await state.sdk.getDocFromServer(state.sdk.doc(state.db,'authorizedEmails',user.email));
  if(epoch!==state.epoch)return;
- if(user.email===ADMIN||(doc.exists()&&doc.data().active===true)){byId('access-request').hidden=true;await grant(user,false,user.email===ADMIN);return;}
+ if(user.email===ADMIN||(doc.exists()&&doc.data().active===true)){byId('access-request').hidden=true;await grant(user,false,user.email===ADMIN,token.claims.plan==='full');return;}
  forget();byId('access-request').hidden=false;byId('access-email').textContent=user.email;byId('access-name').value=user.displayName||'';
  info('Tu cuenta aún no está autorizada. Puedes solicitar acceso.');
  const request=await state.sdk.getDocFromServer(state.sdk.doc(state.db,'accessRequests',user.uid));
