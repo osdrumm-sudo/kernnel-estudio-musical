@@ -49,13 +49,12 @@
    field('Revisa el tamaño de los botones','Esta casilla amplía los controles para que sea más fácil tocarlos.',at('appearance-settings','Botones y controles más grandes')),
    field('Pantalla encendida','Puedes solicitar que la pantalla permanezca encendida mientras estudias, si el navegador lo permite.',at('appearance-settings','Mantener pantalla encendida (si es compatible)'))
   ]},
-  {id:'data',details:'menu-data',title:'Respaldos y papelera',view:'home',steps:[
-   explain('Exportar un respaldo completo','Este botón descarga tus canciones y repertorios en un JSON. En el tutorial está protegido: solo pulsa Continuar.',b('data-settings','Exportar todo')),
-   field('Configura el recordatorio','Esta casilla indica cada cuántos días quieres recordar la exportación.',at('data-settings','Recordar exportar cada (días)')),
-   explain('Importar un archivo','Este botón permite revisar un JSON antes de incorporarlo. La guía no abre archivos ni importa contenido.',b('data-settings','Importar archivo JSON')),
-   explain('Exportar una canción','Esta lista permite elegir una sola canción para exportar. No seleccionaremos ni descargaremos contenido durante la guía.',at('data-settings','Exportar canción individual')),
-   explain('Exportar un repertorio','Esta lista permite exportar un repertorio. En la guía se explica sin iniciar una descarga.',at('data-settings','Exportar repertorio completo')),
-   explain('Recuperar elementos eliminados','Aquí aparecen los elementos de la papelera y sus botones Restaurar. La guía no restaura ni elimina elementos.',h('data-settings','Papelera de recuperación'))
+  {id:'data',details:'menu-data',title:'Respaldos y recuperación',view:'home',steps:[
+   explain('Descargar respaldo','El guardado es automático. Puedes descargar una copia adicional de la biblioteca. La guía no inicia descargas.',b('data-settings','Descargar respaldo')),
+   explain('Restaurar respaldo','Revisa el archivo antes de agregar copias o reemplazar tu biblioteca. La guía no importa datos.',b('data-settings','Restaurar respaldo')),
+   explain('Recuperar versiones anteriores','Con conexión puedes recuperar una versión anterior como copia sin sobrescribir la actual.',b('data-settings','Recuperar versiones anteriores')),
+   explain('Descargas individuales','Despliega esta sección para descargar una canción o un repertorio por separado.','#backup-advanced>summary'),
+   explain('Papelera','Pulsa Restaurar junto al elemento que quieras recuperar. La guía no modifica tu biblioteca.',h('data-settings','Papelera'))
   ]},
   {id:'cloud',details:'menu-cloud',title:'Sincronización Google',view:'home',steps:[
    explain('Comprueba el estado','Aquí se informa si el acceso y la sincronización están disponibles. En esta demostración no hay conexión con Google.','#cloud-status'),
