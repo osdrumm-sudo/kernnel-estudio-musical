@@ -32,12 +32,12 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-20261223-flow-order/);
+  assert.match(sw, /kernnel-shell-20261223-backups/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for(const resource of ['ui-v2.js','design-layout.css']){
-    assert.ok(html.includes('./'+resource+'?v=20261223-flow-order'));
-    assert.ok(sw.includes('./'+resource+'?v=20261223-flow-order'));
+    assert.ok(html.includes('./'+resource+'?v=20261223-rep-colors'));
+    assert.ok(sw.includes('./'+resource+'?v=20261223-rep-colors'));
   }
   assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261222-score'/);
   assert.ok(html.includes('./sketch-visual.js?v=20261222-score'));
@@ -129,4 +129,18 @@ test('Estudio oculta exclusivamente la barra fija y recupera espacio horizontal 
  assert.match(html,/<nav class="design-rail" aria-label="Accesos rápidos">/);
  assert.match(html,/<button id="nav-home"/);assert.match(html,/<button id="nav-edit"/);
  assert.match(html,/classList\.toggle\('study',ui\.study\)/);
+});
+
+test('respaldo opcional, recuperación y tutorial sin recordatorios periódicos',()=>{
+ const guide=file('menu-tutorials-core.js');
+ const code=html.slice(html.indexOf('function renderData()'),html.indexOf('function restoreTrash('));
+ for(const name of ['Descargar respaldo','Restaurar respaldo','Recuperar versiones anteriores','Descargas individuales','Papelera']){
+  assert.ok(code.includes(name));assert.ok(guide.includes(name));
+ }
+ assert.doesNotMatch(code+guide,/Recordar exportar|reminderDays|archivo JSON|Exportar todo/);
+ assert.ok(code.includes('history.click()'));
+ assert.ok(code.includes('restoreTrash(item)'));
+ assert.ok(html.includes("downloadJSON(D,"));
+ assert.ok(html.includes("JSON.parse(await file.text())"));
+ assert.ok(html.includes("$('import-mode').value='merge'"));
 });
