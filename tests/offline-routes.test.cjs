@@ -62,9 +62,9 @@ test('las reglas respetan una instalación bajo subruta, métodos y otros oríge
 test('portada y aplicación conservan copias offline distintas en PWA y subruta',async()=>{
  for(const base of ['/','/proyecto/']){
   const h=harness(base);await h.emit('install');h.setOffline(true);
-  for(const file of ['bienvenida.html','portada.js','portada-demo.js','index.html']){
-   const response=await h.emit('fetch',h.request(base+file,file.endsWith('js')?'cors':'navigate'));
-   assert.equal(await response.response.text(),file==='index.html'?'APP':file);
+  for(const file of ['bienvenida.html','portada.js','portada-demo.js?v=20261222-study-demo','portada-demo.css?v=20261222-study-demo','index.html']){
+   const response=await h.emit('fetch',h.request(base+file,/\.(js|css)(\?|$)/.test(file)?'cors':'navigate'));
+   assert.equal(await response.response.text(),file==='index.html'?'APP':file.split('?')[0]);
   }
  }
 });

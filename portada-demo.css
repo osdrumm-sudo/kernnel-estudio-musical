@@ -1,0 +1,82 @@
+/* Portada: vista de Estudio basada en el diseño Pro vigente, aislada de la página comercial. */
+.demo{
+ --bg:#141b27;--panel:#202938;--panel2:#283345;--raised:#232e3e;--ink:#edf2f7;--muted:#acbacb;--border:#3b4a5e;--accent:#c4ed68;--accent-ink:#172016;--soft:#344332;--staff:#8090a6;--gold:#ffd071;
+ color:var(--ink);color-scheme:dark;text-align:left;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+ width:min(94%,1120px);margin:clamp(32px,4vw,62px) auto 0;padding:12px;border:1px solid var(--border);border-radius:18px;
+ background:var(--bg);box-shadow:0 16px 50px #0008;position:relative
+}
+.demo [hidden]{display:none!important}
+.demo button,.demo input,.demo select{font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--border);border-radius:8px;min-height:46px;padding:9px 11px;font-weight:650}
+.demo button{cursor:pointer;touch-action:manipulation}
+.demo button:hover,.demo button:focus-visible{border-color:var(--accent)}
+.demo button:disabled{opacity:.5;cursor:not-allowed}
+.demo button.demo-primary,.demo button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.demo-transport,.demo-song,.demo-score{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px}
+.demo-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.demo-controls>button{flex:0 0 auto;min-width:46px}
+.demo-controls #play{flex:1;min-width:120px;font-size:15px}
+.demo-controls #loop[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.demo-controls #demo-menu-toggle,.demo-controls #demo-sections-toggle{font-size:21px;line-height:1;padding:0}
+.demo-tempo{display:flex;gap:6px;align-items:center}
+.demo-tempo #tempo{min-width:85px;border-style:dashed}
+.demo-beatstrip{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted);min-height:19px}
+#demo-dots{display:flex;gap:5px;flex:none}
+.demo-dot{width:14px;height:14px;border:1px solid var(--border);border-radius:50%;background:var(--panel2)}
+.demo-dot:first-child{border-color:var(--accent)}
+.demo-dot.is-active{background:var(--accent);box-shadow:0 0 0 2px #c4ed6833}
+.demo-song{margin-top:8px;text-align:center;display:grid;gap:2px}
+.demo-song strong{font-size:17px}
+.demo-song span{font-size:12px;color:var(--muted)}
+.demo-score{margin-top:8px;padding:12px}
+.demo-score>strong{display:block;font-size:14px;margin-bottom:12px}
+#demo-score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 0}
+.demo-measure{position:relative;min-width:0;border-top:2px solid var(--accent);border-right:2px solid var(--ink);padding:4px 5px 3px;cursor:pointer;min-height:120px;outline-offset:-2px;touch-action:manipulation}
+.demo-measure:nth-child(4n){border-right:1px solid var(--border)}
+.demo-measure.is-active{outline:2px solid #efac4e;background:#f3aa351a;z-index:1}
+.demo-measure-header{display:flex;align-items:center;gap:5px;min-height:23px}
+.demo-section{display:grid;gap:2px;margin:2px 0}
+.demo-section i{height:6px;border-radius:4px;background:var(--section)}
+.demo-section span{padding:2px 4px;text-transform:uppercase;font-size:11px;font-weight:750;background:color-mix(in srgb,var(--section) 22%,transparent)}
+.demo-beats{display:flex;align-items:stretch;position:relative;border-top:1px solid var(--staff);border-bottom:1px solid var(--staff);min-height:63px;padding:4px 0;gap:1px}
+.demo-beat{flex:1;display:flex;align-items:center;justify-content:center;border-radius:4px;min-width:0}
+.demo-beat.is-active{background:var(--soft)}
+.demo-beat svg{height:32px;width:22px;max-width:100%;fill:var(--ink);stroke:var(--ink)}
+.demo-beat.accented{background:#e3c26e24;border-bottom:3px solid var(--gold)}
+.demo-cursor{position:absolute;width:2px;top:0;bottom:0;background:#ffbe50;box-shadow:0 0 6px #ffbe50;pointer-events:none}
+.demo-annotations{margin:5px 0 2px;padding:6px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;line-height:1.35;font-size:12px;overflow-wrap:anywhere;cursor:text;user-select:text}
+.demo-annotations p{margin:0;white-space:pre-wrap}
+.demo-annotations p+p{margin-top:4px}
+.demo-annotations strong{color:var(--accent)}
+.demo-floating{position:fixed;z-index:100;display:grid;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px #0008;padding:10px;width:min(350px,calc(100vw - 24px));overflow-y:auto;overscroll-behavior:contain}
+.demo-aids{display:grid;gap:6px;border:1px solid var(--border);border-radius:9px;padding:10px}
+.demo-aids strong{font-size:15px;white-space:nowrap}
+.demo-aids select{width:100%;min-width:0}
+.demo-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.demo-check input{min-height:0;width:22px;height:22px;accent-color:var(--accent);margin:0;flex:none}
+#demo-section-list{display:grid;gap:6px}
+#demo-section-list button{text-align:left;border-left:5px solid var(--section)}
+#demo-section-list button[aria-current=true]{border-color:var(--accent);background:var(--soft)}
+.demo dialog{margin:auto;width:min(400px,calc(100vw - 28px));background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 12px 40px #0009}
+.demo dialog::backdrop{background:#0008}
+.demo dialog form,.demo dialog label{display:grid;gap:9px}
+.demo dialog form{gap:14px}
+.demo dialog input{width:100%;min-width:0}
+.demo-range{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo-dialog-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#demo-loop-error{color:#ff9c9a;font-size:12px}
+@media(max-width:760px){
+ .demo{padding:8px}
+ .demo-controls .demo-tempo{order:5;width:100%;justify-content:center}
+ .demo-tempo button{flex:1}
+ #demo-score-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+ .demo-measure:nth-child(2n){border-right:1px solid var(--border)}
+ .demo-beatstrip{align-items:flex-start}
+ .demo-beatstrip #demo-status{text-align:right}
+}
+@media(max-width:360px){
+ .demo-controls{gap:4px}
+ .demo-controls>button{min-width:40px;padding:7px}
+ .demo-controls #play{min-width:105px;font-size:13px}
+ .demo-tempo{gap:4px}
+ .demo-tempo button{padding:6px}
+}

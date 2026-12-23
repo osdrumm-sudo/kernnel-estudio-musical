@@ -1,3 +1,9 @@
+## 2026-12-22 · Demostración de Estudio en la portada
+
+- La portada utiliza una demostración del modo Estudio basada en la paleta Pro y en la partitura de pulsos vigente, con ocho compases de un tema de ejemplo. Desaparece la representación de batería en canvas que no correspondía a la aplicación.
+- Metrónomo con el reloj musical compartido, cuenta de entrada, pausa/reanudación, BPM editable, vuelta al tempo original, selección de compases, loop configurable y selección de secciones desde menú flotante. Anotaciones dentro del compás, ocultables por tema, sección o compás.
+- La demostración no accede a cuentas, no escribe bibliotecas ni simula herramientas exclusivas de Full. La portada conserva el resto del contenido, las opciones de entrada y los tres ejercicios. Actualización de caché PWA.
+
 ## 2026-12-22 · Corrección de Estudio en iPad y anotaciones dentro del compás
 
 - Menú flotante de Estudio con título «Ayudas de estudio» en una línea, ancho adaptativo, posición limitada al área visual disponible y desplazamiento táctil interno. Se abre siempre desde el primer control.
