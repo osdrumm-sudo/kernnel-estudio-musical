@@ -147,9 +147,7 @@
 <script src="./device-capabilities.js"></script>
 <script>
 document.documentElement.dataset.metriqaPhone=String(window.MetriqaDevice?.phone!==false);
-if(window.MetriqaDevice && !window.MetriqaDevice.phone){
-  document.write('<link rel="stylesheet" href="./music-editor.css">');
-}
+
 </script>
 <style>
 #metriqa-player-host[hidden]{display:none!important}
@@ -214,7 +212,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
-<link rel="stylesheet" href="./sketch-visual.css?v=20261222-pulse">
+<link rel="stylesheet" href="./sketch-visual.css?v=20261223-kit">
 <link rel="stylesheet" href="./study-score.css?v=20261222-inline-notes">
 <link rel="stylesheet" href="./minimal-interface.css?v=20261222-inline-notes">
 <style>#backup-advanced>summary{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;font-weight:700}#backup-advanced .field{margin:8px 0}#data-settings>button{min-height:44px}</style>
@@ -365,7 +363,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
   </div>
  </div>
  </div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
- <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
+ <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-kit-toggle" type="button" hidden>Solo piezas usadas</button><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="dialog" aria-label="Imagen de estudio" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este equipo. Antes de cambiar de dispositivo, comprueba que aparezca «Guardado en la nube».</p>
@@ -1002,7 +1000,6 @@ function renderScore(){
  const per=beatsPerMeasure(x), eighth=x.meter.endsWith('/8');
  const sketchEdit=!ui.study&&window.MetriqaSketchVisual?.enabled?.()&&typeof window.MetriqaSketchVisual.openPulse==='function';
  const measureClock=t.musica?window.MetriqaMusicalClock.measuresFor(t,x.practiceBpm??120):null;
- const staves=ui.study&&measureClock?window.MetriqaMusic?.studyStaves?.(t,measureClock):null;
  for(let i=0;i<t.notas.length;i+=4){
   const line=mk('div',{class:'scoreline'+(i+4>=t.notas.length?' last':'')});
   const ts=mk('div',{class:'time-signature'});ts.innerHTML=`${esc(x.meter.split('/')[0])}<br>${esc(x.meter.split('/')[1])}`;line.append(ts);
@@ -1035,7 +1032,6 @@ function renderScore(){
    const bars=mk('div',{class:'sectionbars'});(t.secciones||[]).filter(s=>n>=s.desde&&n<=s.hasta).forEach(s=>{
     bars.append(mk('div',{style:`background:${s.color}`}),mk('span',{class:'section-name',text:s.nombre,style:`background:${s.color}25;color:var(--ink)`}));
    });m.append(bars);
-   if(staves?.has(j))m.append(staves.get(j));
    const beatrow=mk('div',{class:'beats'}),pulseComments=[];
    for(let k=0;k<measurePulseCount;k++){
     const data=(t.tiempos||[])[j]?.[k]||null;
@@ -1744,11 +1740,7 @@ window.KernnelBridge = Object.freeze({
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>
 <script src="./music-clock.js"></script>
-<script>
-if(window.MetriqaDevice && !window.MetriqaDevice.phone){
-  document.write('<script src="./music-editor.js"><\/script>');
-}
-</script>
+
 <section id="metriqa-player-host" hidden aria-label="Metriqa Player Full"><div><span>METRIQA PLAYER · FULL · PRUEBA</span><button type="button" id="metriqa-player-expand" aria-expanded="false" aria-controls="metriqa-player-slot">⌃ Audio y marcadores</button></div><div id="metriqa-player-slot"></div></section>
 <script>
 if(window.MetriqaDevice && !window.MetriqaDevice.phone){
@@ -1756,7 +1748,7 @@ if(window.MetriqaDevice && !window.MetriqaDevice.phone){
 }
 </script>
 <script>
-initEvents();initStudyTouch();manageWake();window.MetriqaMusic?.init?.();
+initEvents();initStudyTouch();manageWake();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',updateThemeColor);
 document.querySelector('[data-rail-view]').addEventListener('click',()=>$('nav-home').click());
 document.querySelector('[data-rail-library]').addEventListener('click',()=>confirmLeaveEditV2(()=>{
@@ -1846,7 +1838,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./admin-onboarding.js?v=20261218-onboarding"></script>
 <script src="./admin-plans.js?v=20261221"></script>
 <script src="./admin-panel.js?v=20261221-plans"></script>
-<script src="./sketch-visual.js?v=20261222-score"></script>
+<script src="./sketch-visual.js?v=20261223-kit"></script>
 <script src="./firebase-config.js"></script>
 <script type="module" src="./cloud.js"></script>
 </body>
