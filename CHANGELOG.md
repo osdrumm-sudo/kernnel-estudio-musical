@@ -1,3 +1,10 @@
+## 2026-12-22 · Partitura completa y ayudas de Estudio
+
+- Se elimina de todos los diseños el cuadro de sección/compases/extractos y las notas duplicadas. La partitura completa permanece visible y se sigue con el reloj musical cuando el desplazamiento automático está activo.
+- En el menú de Estudio, «Ayudas de estudio» permite mostrar u ocultar anotaciones e imágenes y Sketch de forma independiente: tema, sección o compás actual. Las preferencias se guardan dentro de cada canción, sin tocar los datos musicales, los colores de pulso ni los permisos existentes.
+- Los Sketch actuales y anticipados respetan cada compás; el minieditor anterior se oculta en Estudio al desactivar Sketch sin borrar su notación en la partitura.
+- Caché PWA actualizada. Pruebas automáticas con datos ficticios; lectura en Safari físico y despliegue externo por comprobar.
+
 ## 2026-12-22 · Interfaz definitiva de Estudio e Inicio (todos los planes)
 
 - Menús de Estudio y secciones en dos iconos flotantes independientes. Se elimina la barra de posición y se centra el cuadro de compases al reproducir o reanudar; el transporte sigue visible y la partitura conserva su seguimiento al seleccionarla.

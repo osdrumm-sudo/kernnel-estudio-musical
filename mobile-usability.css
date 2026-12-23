@@ -6,7 +6,7 @@
  body.app .transport button,body.app.study.mq-amber #play-button{font-size:14px;min-height:44px}
  body.app .view-nav button,body.app.mq-amber .mq-theme-toggle{font-size:14px}
  body.app .mq-song-change select{font-size:16px;min-height:44px}
- body.app :is(.field,.panelbody p,.hint,.status,.footnote,.mqm-field,.mqm-helper,.mqm-status,.mq-position,.mq-note-card p){font-size:14px;line-height:1.55}
+ body.app :is(.field,.panelbody p,.hint,.status,.footnote,.mqm-field,.mqm-helper,.mqm-status){font-size:14px;line-height:1.55}
  body.app :is(.check,.colors){min-height:44px}
  body.app input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:0 0 24px}
  body.app :is(.sidebar-toggle,.menu-help-toggle,.tiny-control,.measure-header .mark,.measure-header .measure-comment){min-width:44px;min-height:44px}

@@ -120,7 +120,7 @@ function frame(position,plan){
  const frameKey=JSON.stringify([t.id,running,position?.phase,position?.measureIndex,manual]);
  if(lastFrame!==frameKey||lastPlan!==plan||lastSong!==t||!contextKey){
   lastFrame=frameKey;lastPlan=plan;lastSong=t;
-  const items=running?contextItems(t,position,plan):manual&&get(t,manual)?[{n:manual,role:'manual',s:get(t,manual)}]:[];
+  const items=(running?contextItems(t,position,plan):manual&&get(t,manual)?[{n:manual,role:'manual',s:get(t,manual)}]:[]).filter(item=>root.MetriqaStudyAids?.visible(t,item.n,'sketch')!==false);
   const key=JSON.stringify([t.id,items.map(x=>[x.n,x.role])]);
   if(key!==contextKey){if(dismissed!==key)dismissed='';renderContext(items,key)}
  }
@@ -128,7 +128,7 @@ function frame(position,plan){
 }
 function reset(){manual=null;dismissed='';lastFrame=null;lastPlan=null;lastSong=null;hideContext()}
 function header(song,n,study){
- if(!enabled()||!song)return null;
+ if(!enabled()||!song||(study&&root.MetriqaStudyAids?.visible(song,n,'sketch')===false))return null;
  const s=get(song,n);if(!s)return null;
  const b=btn('▦ SV',()=>{
   if(!enabled()||song!==current())return;

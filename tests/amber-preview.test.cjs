@@ -75,41 +75,23 @@ test('vista ámbar conserva código clásico oculto y CSS válido',()=>{
   assert.match(css,/data-contrast="true"/);
   assert.match(file('sw.js'),/metriqa-amber\.(css|js)/);
 });
-test('renderiza canción, sección actual y compases sin barra de posición',()=>{
+test('renderiza la cabecera sin recrear el cuadro, extractos ni notas redundantes',()=>{
   const h=harness();
   assert.equal(h.nodes['mq-song-name'].textContent,'Tema de prueba');
   assert.equal(h.nodes['mq-song-select'].children.length,1);
-  assert.equal(h.nodes['mq-section-buttons'].children.length,0);
-  assert.equal(h.nodes['mq-measure-strip'].children.length,4);
-  assert.doesNotMatch(html,/id="mq-seek"/);
-  assert.equal(h.nodes['mq-measure-strip'].children[0].attributes['aria-current'],'true');
-  assert.equal(h.nodes['mq-attachments'].children.length,1);
+  assert.equal(h.nodes['mq-measure-strip'].children.length,0);
+  for(const id of ['mq-seek','mq-measure-strip','mq-attachments','mq-section-name','mq-note-list','mq-image-dialog','mq-show-score','study-measure-focus']){
+   assert.ok(!html.includes('id="'+id+'"'),id);
+  }
+  assert.doesNotMatch(css,/scorebox:not\(/);
+  assert.doesNotMatch(js,/renderMeasureStrip|renderImages|renderNotes|toggleScore/);
 });
-test('navegar por compases conserva sección actual y anotaciones',()=>{
-  const h=harness();
-  h.nodes['mq-measure-strip'].children[2].click();
-  assert.equal(h.nodes['mq-measure-strip'].children[2].attributes['aria-current'],'true');
-  assert.equal(h.nodes['mq-section-name'].textContent,'Coro');
-  assert.equal(h.nodes['mq-note-list'].children.length,2);
-  assert.equal(h.nodes['mq-note-list'].children[0].children[1].textContent,'Acentuar el 3');
-  assert.equal(h.nodes['mq-note-list'].children[1].children[1].textContent,'Crescendo');
-});
-test('la partitura abre al entrar y volver a Estudio; ocultarla no altera datos',()=>{
+test('entrar o volver a Estudio conserva siempre la partitura y los datos',()=>{
   const h=harness(),before=JSON.stringify(h.song);
-  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'true');
-  assert.equal(h.document.querySelector('.scorebox').classList.contains('mq-score-open'),true);
-  h.nodes['mq-show-score'].click();
-  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'false');
   h.state.ui.view='home';h.window.renderStudioAmber();
   h.state.ui.view='study';h.window.renderStudioAmber();
-  assert.equal(h.nodes['mq-show-score'].attributes['aria-expanded'],'true');
-  assert.equal(h.document.querySelector('.scorebox').classList.contains('mq-score-open'),true);
+  assert.ok(html.includes('Partitura completa'));
   assert.equal(JSON.stringify(h.song),before);
-});
-test('permite ampliar los recursos de partitura reales',()=>{
-  const h=harness();h.nodes['mq-attachments'].children[0].click();
-  assert.equal(h.nodes['mq-image-dialog'].open,true);
-  assert.equal(h.nodes['mq-image-full'].src,'data:image/png;base64,QUJD');
 });
 test('vista clásica deshabilitada incluso con preferencia anterior y sin mutar canciones',()=>{
   const h=harness('classic'),before=JSON.stringify(h.song);
