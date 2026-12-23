@@ -20,21 +20,27 @@ const KIT=[
  ['pedal','Pedal hi-hat','HHP',1],['cow','Cencerro','CB',5],
  ['china','China','CH',2],['splash','Splash','SP',2],['stack','Stack','ST',2],['floor2','Tom de piso 2','FT2',3]
 ].map(([id,name,abbr,i])=>({...row(id,name,i),abbr}));
+const BASIC=new Set(['d0','d1','d2','d4','d5','floor','d3','d6']);
+const isBasic=r=>BASIC.has(r.id);
 const DRUM_MARKS={normal:'Normal',accent:'Acento',ghost:'Fantasma',flam:'Flam',double:'Doble golpe',roll:'Redoble'};
 const symbols={accent:'>',ghost:'G',flam:'F',double:'2',roll:'R',soft:'·',silence:'—'};
 const shortName=r=>r.abbr||r.name.slice(0,4).toUpperCase();
 const prefs=()=>typeof D!=='undefined'?D.prefs:null;
 function kitRows(){
  const saved=prefs()?.drumKit;
- if(Array.isArray(saved)&&saved.length&&saved.length<=32&&valid({...base({numerator:4,denominator:4}),rows:saved}))return clone(saved);
+ if(Array.isArray(saved)&&saved.length&&saved.length<=32&&valid({...base({numerator:4,denominator:4}),rows:saved})){
+  const fixed=defaultRows('drums').map(r=>saved.find(x=>x.id===r.id)||r);
+  return clone([...fixed,...saved.filter(r=>!isBasic(r))]);
+ }
  return defaultRows('drums');
 }
 function withKit(s){
  if(s.instrument!=='drums')return s;
- const rows=!prefs()?.drumKit&&s.rows.some(r=>r.abbr)?clone(s.rows):kitRows(),used=new Set(s.events.map(e=>e.row));
+ const rows=kitRows(),used=new Set(s.events.map(e=>e.row));
  for(const old of s.rows){
   const index=rows.findIndex(r=>r.id===old.id);
   if(index<0&&used.has(old.id))rows.push(old);
+  else if(index>=0&&!prefs()?.drumKit&&old.abbr)rows[index]=old;
   else if(index>=0&&!old.abbr&&old.name!==['Crash','Ride','Hi-hat','Caja','Tom 1','Tom 2','Bombo'][Number(old.id.slice(1))]&&used.has(old.id))rows[index]=old;
  }
  return {...s,rows};
@@ -46,8 +52,11 @@ function kitControls(details,layout){
   name.setAttribute('aria-label','Nombre de '+r.name);abbr.setAttribute('aria-label','Abreviatura de '+r.name);
   name.oninput=()=>{if(name.value.trim()){r.name=name.value.trim();updateDirty()}};
   abbr.oninput=()=>{if(abbr.value.trim()){r.abbr=abbr.value.trim().toUpperCase();updateDirty()}};
-  const remove=btn('×',()=>{if(draft.events.some(e=>e.row===r.id))return say('Esta pieza tiene golpes en el compás. Retíralos primero.');modify(()=>draft.rows.splice(i,1))});
-  remove.disabled=draft.rows.length===1;remove.setAttribute('aria-label','Quitar '+r.name);
+  if(isBasic(r)){
+   line.append(name,abbr,mk('span','','Fija'));layout.append(line);return;
+  }
+  const remove=btn('Quitar',()=>{if(draft.events.some(e=>e.row===r.id))return say('Esta pieza tiene golpes en el compás. Retíralos primero.');modify(()=>draft.rows.splice(i,1))});
+  remove.setAttribute('aria-label','Quitar '+r.name);
   line.append(name,abbr,remove);layout.append(line);
  });
  const extra=KIT.filter(r=>!draft.rows.some(x=>x.id===r.id));
@@ -70,14 +79,14 @@ function kitControls(details,layout){
  });
  details.open=!!opening.showKit;
  details.ontoggle=()=>{if(opening&&details.isConnected)opening.showKit=details.open};
- details.append(mk('p','','El kit se aplica a todos tus compases en este equipo. Las piezas retiradas seguirán visibles donde tengan golpes.'),layout,field('Pieza adicional',picker),addPiece,saveKit);
+ details.append(mk('p','','Las 8 piezas básicas siempre se muestran. Agrega o quita las demás y guarda tu kit para este equipo. Las piezas retiradas seguirán visibles donde tengan golpes.'),field('Pieza adicional',picker),addPiece,saveKit,layout);
 }
 function rowsFor(s,all=false){
  if(pitch(s))return (all?[6,5,4,3,2,1]:[s.octave]).flatMap(o=>pitches.map((n,i)=>row('p'+(o*12+i),n+' '+o,i)).reverse());
  return s.rows;
 }
 function defaultRows(type){
- if(type==='drums')return clone(KIT.slice(0,15));
+ if(type==='drums')return clone(KIT.filter(isBasic));
  if(strings[type])return strings[type].map((n,i)=>row('s'+i,n,i));
  return ['Referencia','Entrada','Corte'].map((n,i)=>row('r'+i,n,i));
 }
@@ -139,7 +148,7 @@ function board(s,editing=false,cursor=false){
  for(let i=0;i<count;i++){const pos=i%s.division,lab=pos===0?String(1+Math.floor(i/s.division)):s.division===4?['','e','+','a'][pos]:s.division===2?'+':'·';const tick=mk('span','mqsv-tick'+(pos===0?' beat':''),lab);if(focus===Math.floor(i/s.division)){tick.classList.add('pulse-focus');if(pos===0)tick.setAttribute('aria-label','Pulso seleccionado '+(focus+1))}hcells.append(tick)}
  head.append(hcells);grid.append(head);
  let rs=rowsFor(s,!editing&&pitch(s));
- if(!editing&&(s.instrument!=='drums'||prefs()?.compactDrums)){const used=new Set(s.events.map(e=>e.row)),visible=rs.filter(r=>used.has(r.id));rs=visible.length?visible:s.instrument==='drums'?[]:rs.slice(0,3)}
+ if(!editing&&(s.instrument!=='drums'||prefs()?.compactDrums)){const used=new Set(s.events.map(e=>e.row)),visible=rs.filter(r=>used.has(r.id)||(s.instrument==='drums'&&isBasic(r)));rs=visible.length?visible:s.instrument==='drums'?[]:rs.slice(0,3)}
  for(const r of rs){
   const line=mk('div','mqsv-row'), label=mk('span','mqsv-label',!editing&&s.instrument==='drums'?shortName(r):r.name),cells=mk('div','mqsv-cells');
   label.title=r.name;label.style.color=r.color;line.append(label);
@@ -167,7 +176,7 @@ function renderContext(items,key){
  if(!items.length||key===dismissed){hideContext();contextKey=key;return}
  const toggle=$('mqsv-kit-toggle');
  toggle.hidden=!items.some(x=>x.s.instrument==='drums');
- toggle.textContent=prefs()?.compactDrums?'Ver kit completo':'Solo piezas usadas';
+ toggle.textContent=prefs()?.compactDrums?'Ver kit completo':'Ocultar extras sin golpes';
  toggle.onclick=()=>{
   if(!active()||!prefs())return;
   prefs().compactDrums=!prefs().compactDrums;save(false);
