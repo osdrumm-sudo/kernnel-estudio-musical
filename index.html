@@ -217,6 +217,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 <link rel="stylesheet" href="./sketch-visual.css?v=20261222-pulse">
 <link rel="stylesheet" href="./study-score.css?v=20261222-inline-notes">
 <link rel="stylesheet" href="./minimal-interface.css?v=20261222-inline-notes">
+<style>#backup-advanced>summary{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;font-weight:700}#backup-advanced .field{margin:8px 0}#data-settings>button{min-height:44px}</style>
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -273,9 +274,9 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </div>
  <div class="sidebar-group">Datos y seguridad</div>
  <div class="menu-unit menu-data">
- <details class="accordion" id="menu-data"><summary><span class="icon" aria-hidden="true" title="Respaldos y papelera">▣</span> Respaldos y papelera</summary><div class="panelbody" id="data-settings"></div></details>
- <button class="menu-help-toggle" type="button" title="Ayuda: Respaldos y papelera" aria-label="¿Para qué sirve Respaldos y papelera?" aria-controls="help-data" aria-expanded="false">?</button>
- <div class="menu-help-card" id="help-data" role="region" aria-label="Ayuda de Respaldos y papelera" hidden><strong>¿Para qué sirve esta sección?</strong><p>Exporta o importa canciones y repertorios, crea copias de seguridad completas y configura avisos de respaldo. Recupera elementos borrados por error desde la papelera; los archivos se guardan localmente.</p></div>
+ <details class="accordion" id="menu-data"><summary><span class="icon" aria-hidden="true" title="Respaldos y recuperación">▣</span> Respaldos y recuperación</summary><div class="panelbody" id="data-settings"></div></details>
+ <button class="menu-help-toggle" type="button" title="Ayuda: Respaldos y recuperación" aria-label="¿Para qué sirve Respaldos y recuperación?" aria-controls="help-data" aria-expanded="false">?</button>
+ <div class="menu-help-card" id="help-data" role="region" aria-label="Ayuda de Respaldos y recuperación" hidden><strong>¿Para qué sirve esta sección?</strong><p>Puedes descargar una copia de tu biblioteca, restaurar un archivo, recuperar versiones anteriores o revisar la papelera.</p></div>
 </div>
 
  <div class="menu-unit menu-cloud">
@@ -367,7 +368,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="dialog" aria-label="Imagen de estudio" hidden></aside>
- <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
+ <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este equipo. Antes de cambiar de dispositivo, comprueba que aparezca «Guardado en la nube».</p>
 </section>
 </main>
 <footer class="app-credits" aria-label="Créditos">Kernnel Estudio musical <span aria-hidden="true">·</span> <strong>Realizado por OSS/26</strong></footer>
@@ -404,7 +405,7 @@ const DBNAME='compases-db', METERS=['2/4','3/4','4/4','6/8','9/8','12/8'];
 const COLORS=['#e5484d','#f08c00','#f2c200','#2f9e44','#1c7ed6'];
 const NOTE4='<svg viewBox="0 0 20 30" aria-hidden="true"><ellipse cx="7" cy="24" rx="6" ry="4.3" transform="rotate(-20 7 24)"/><line x1="12.4" y1="22.5" x2="12.4" y2="3" stroke-width="1.6"/></svg>';
 const NOTE8='<svg viewBox="0 0 20 30" aria-hidden="true"><ellipse cx="7" cy="24" rx="6" ry="4.3" transform="rotate(-20 7 24)"/><path d="M12.4 22.5V3Q23 7 16 14" fill="none" stroke-width="1.7"/></svg>';
-const fresh=()=>({temas:[],sel:null,repertorios:[],papelera:[],prefs:{theme:'system',highContrast:false,bigControls:false,wake:true,reminderDays:14},backupAt:null,updatedAt:Date.now()});
+const fresh=()=>({temas:[],sel:null,repertorios:[],papelera:[],prefs:{theme:'system',highContrast:false,bigControls:false,wake:true},backupAt:null,updatedAt:Date.now()});
 let D=fresh(),writing=0,delayedSave=null,loadedStorage=false;
 let ui={query:'',rep:'all',view:'home',study:false,studyMenu:false,mobileMenu:false,sidebarCollapsed:true,beatDraft:null,importDraft:null,originRep:null,homeFocusSong:null,homeOpenReps:[],createReps:[],pendingReps:[],createFromRep:null,creatingSong:false,createExpanded:false};
 const clock={ctx:null,voices:new Set(),timer:null,timeouts:new Set(),token:0,starting:false,playing:false,paused:false,phase:'idle',cursor:null,lastVisual:null,nextTime:0,visualMeasure:0,visualBeat:-1,visualCount:0,playSongId:null,playStart:1,playEnd:1,loop:false,wakeLock:null,musicalPlan:null,audioAnchor:0,pausedElapsed:0,scheduledUntil:0,raf:null,position:null,tickRange:null};
@@ -470,7 +471,7 @@ function save(notify=true,onSaved){
   const saved=local||dbOk;
   if(writing===version){
    const status=$('save-indicator');
-   status.textContent=saved?'✓ Guardado en este equipo':'⚠ No se guardó: exporta un respaldo';
+   status.textContent=saved?'✓ Guardado en este equipo':'⚠ No se guardó. Descarga un respaldo';
    status.style.color=saved?'var(--muted)':'var(--danger)';
   }
   onSaved?.(saved);
@@ -951,24 +952,27 @@ function renderAppearance(){
 function downloadJSON(data,filename){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=mk('a',{href:url,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
-function backupFull(){save();D.backupAt=Date.now();save();downloadJSON(D,`kernnel-estudio-respaldo-${new Date().toISOString().slice(0,10)}.json`);renderData();toast('Respaldo completo preparado. Verifica que el archivo se haya descargado.')}
+function backupFull(){D.backupAt=Date.now();save();downloadJSON(D,`kernnel-estudio-respaldo-${new Date().toISOString().slice(0,10)}.json`);renderData();toast('Respaldo completo preparado. Verifica que el archivo se haya descargado.')}
 function exportSong(t){downloadJSON({format:'compases-transfer',version:2,temas:[clone(t)],repertorios:[],exportedAt:Date.now()},`cancion-${safeFilename(t.nombre)}.json`)}
 function exportRep(r){downloadJSON({format:'compases-transfer',version:2,temas:D.temas.filter(t=>r.songs.includes(t.id)).map(clone),repertorios:[clone(r)],exportedAt:Date.now()},`repertorio-${safeFilename(r.nombre)}.json`)}
 function safeFilename(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\d_-]+/gi,'-').slice(0,65)||'archivo'}
 function renderData(){
- const box=$('data-settings');box.replaceChildren(title('Respaldo completo'));
- const days=bounded(D.prefs.reminderDays,1,365,14),since=D.backupAt?Math.floor((Date.now()-D.backupAt)/86400000):null;
- box.append(button('⬇ Exportar todo (JSON)',backupFull,'primary'));
- box.append(info(since===null?'Todavía no hay un respaldo registrado.':`Último respaldo exportado hace ${since} día(s).`));
- if(since===null||since>=days)box.append(mk('div',{class:'notice',text:'Recomendación: guarda una copia externa de tus canciones y repertorios.'}));
- box.append(label('Recordar exportar cada (días)',number(days,1,365,v=>{D.prefs.reminderDays=v;save();renderData()})));
- box.append(button('⬆ Importar archivo JSON',()=>{const inp=$('import-file');inp.value='';inp.click()}));
- box.append(hr(),title('Exportación selectiva'));
+ const box=$('data-settings');box.replaceChildren();
+ box.append(info('El guardado es automático. Antes de cambiar de equipo, espera «Guardado en la nube».'));
+ box.append(button('Descargar respaldo',backupFull,'primary'));
+ box.append(button('Restaurar respaldo',()=>{const inp=$('import-file');inp.value='';inp.click()}));
+ box.append(button('Recuperar versiones anteriores',()=>{
+  const history=$('sync-history-open');
+  if(!navigator.onLine||$('cloud-signed').hidden||!history?.onclick)return toast('El historial requiere conexión y una sesión sincronizada.');
+  history.click();
+ }));
+ box.append(info('El respaldo incluye tu biblioteca, preferencias y papelera. Guarda los archivos de audio por separado.'));
+ const advanced=mk('details',{id:'backup-advanced'},[mk('summary',{text:'Descargas individuales'})]);
  const songSel=sel([['','Seleccionar canción…'],...D.temas.map(t=>[t.id,t.nombre])],'',id=>{const t=D.temas.find(z=>z.id===id);if(t)exportSong(t)});
- box.append(label('Exportar canción individual',songSel));
+ advanced.append(label('Descargar canción',songSel));
  const repSel=sel([['','Seleccionar repertorio…'],...D.repertorios.map(r=>[r.id,r.nombre])],'',id=>{const r=D.repertorios.find(z=>z.id===id);if(r)exportRep(r)});
- box.append(label('Exportar repertorio completo',repSel));
- box.append(hr(),title('Papelera de recuperación'));
+ advanced.append(label('Descargar repertorio',repSel));box.append(advanced);
+ box.append(hr(),title('Papelera'));
  if(!D.papelera.length)box.append(info('No hay elementos eliminados.'));
  D.papelera.slice().reverse().forEach(item=>{
   const kind=item.type==='song'?'Canción':item.type==='repertoire'?'Repertorio':'Compás';
@@ -1598,7 +1602,7 @@ function initEvents(){
   try{const parsed=JSON.parse(await file.text()),normalized=normalize(parsed);ui.importDraft=normalized;
    $('import-description').textContent=`Archivo válido: ${normalized.temas.length} canción(es) y ${normalized.repertorios.length} repertorio(s). Puedes agregarlos como copias o reemplazar toda la biblioteca actual.`;
    $('import-mode').value='merge';$('import-dialog').showModal();
-  }catch(error){toast(`No se pudo importar: ${error.message}`)}
+  }catch(error){toast('No se pudo leer el archivo. Elige un respaldo o una descarga de Metriqa.')}
  });
  $('import-cancel').addEventListener('click',()=>$('import-dialog').close());
  $('import-confirm').addEventListener('click',()=>{
@@ -1836,7 +1840,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./onboarding-store.js"></script>
 <script src="./onboarding-spotlight.js"></script>
 <script src="./onboarding-ui.js"></script>
-<script src="./menu-tutorials-core.js"></script>
+<script src="./menu-tutorials-core.js?v=20261223-backups"></script>
 <script src="./menu-tutorials.js"></script>
 <script src="./ui3-layout.js?v=20261218-admin"></script>
 <script src="./admin-onboarding.js?v=20261218-onboarding"></script>
