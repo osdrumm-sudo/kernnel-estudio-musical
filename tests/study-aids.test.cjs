@@ -33,13 +33,13 @@ test('persistencia JSON, reducción de compases y datos antiguos',()=>{
  assert.equal(A.set(copy,'section',7,'notes',false),false);
  assert.equal(A.set(copy,'song',1,'invalid',false),false);
 });
-test('partitura y sketch respetan visibilidad, sin eliminar notación ni rutas de edición',()=>{
+test('partitura y sketch respetan visibilidad, conservando datos anteriores y rutas de edición',()=>{
  const html=fs.readFileSync('index.html','utf8'),sketch=fs.readFileSync('sketch-visual.js','utf8');
  assert.match(html,/showNotes=!ui.study\|\|window.MetriqaStudyAids\?\.visible/);
  assert.match(html,/if\(ui.study&&showNotes&&\(t.notas\[j\].trim\(\)\|\|pulseComments.length\)\)/);
  assert.match(html,/else if\(showNotes&&data\?\.img\)/);
  assert.match(html,/if\(showNotes&&data\?\.img\)/);
- assert.match(html,/if\(staves\?\.has\(j\)\)m.append\(staves.get\(j\)\)/);
+ assert.doesNotMatch(html,/studyStaves|music-editor\.js/);assert.ok(html.includes('next.musica.measures')); 
  assert.match(sketch,/\.filter\(item=>root.MetriqaStudyAids\?\.visible\(t,item.n,'sketch'\)!==false\)/);
  assert.match(sketch,/study&&root.MetriqaStudyAids\?\.visible\(song,n,'sketch'\)===false/);
  assert.match(sketch,/function openPulse/);
