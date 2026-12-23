@@ -193,13 +193,23 @@ function changeRepertoireOrderV2(repId,songId,offset){
   [rep.songs[i],rep.songs[j]]=[rep.songs[j],rep.songs[i]];
   save();renderHomeV2();return true;
 }
+function focusRepertoireOrderV2(repId,songId,offset){
+  const card=[...document.querySelectorAll('.home-rep-card')].find(el=>el.dataset.repertoireId===repId);
+  if(!card)return;
+  if(songId){
+    const controls=[...card.querySelectorAll('[data-order-song]')].filter(el=>el.dataset.orderSong===songId&&!el.disabled);
+    const target=controls.find(el=>Number(el.dataset.orderOffset)===offset)||controls[0];
+    if(target){target.focus({preventScroll:true});return}
+  }
+  card.querySelector('.home-order-toggle')?.focus({preventScroll:true});
+}
 function renderRepertoireOrganizerV2(g){
   const box=mk('div',{class:'home-rep-organize'});
   const open=(ui.homeOrganizeReps||[]).includes(g.id);
-  const toggle=button(open?'Cerrar organización':'Organizar temas',()=>{
+  const toggle=button(open?'✓ Listo':'↕ Ordenar canciones',()=>{
     ui.homeOrganizeReps=open?(ui.homeOrganizeReps||[]).filter(id=>id!==g.id):[...(ui.homeOrganizeReps||[]),g.id];
-    renderHomeV2();
-  },'compact',{'aria-expanded':String(open),'aria-label':(open?'Cerrar organización de ':'Organizar temas en ')+g.nombre});
+    renderHomeV2();focusRepertoireOrderV2(g.id);
+  },'compact home-order-toggle',{'aria-expanded':String(open),'aria-label':(open?'Terminar de ordenar ':'Ordenar canciones en ')+g.nombre});
   box.append(toggle);
   if(!open)return box;
   const panel=mk('div',{class:'home-rep-order-panel','aria-label':'Orden del repertorio '+g.nombre});
@@ -215,19 +225,22 @@ function renderRepertoireOrganizerV2(g){
     if(!loadedStorage||KEY!==account||ui.view!=='home'||!live||!D.temas.some(t=>t.id===id)||live.songs.includes(id))return;
     live.songs.push(id);save();renderHomeV2();
   });
-  panel.append(select);
+  panel.append(mk('p',{class:'hint',text:'Usa las flechas para cambiar el orden. Cada cambio se guarda automáticamente.'}));
+  const list=mk('ol',{class:'home-order-list','aria-label':'Canciones en orden'});
   g.songs.forEach((t,index)=>{
-    const row=mk('div',{class:'rowitem'},[mk('span',{text:(index+1)+'. '+t.nombre})]);
-    const move=offset=>{if(KEY===account)changeRepertoireOrderV2(g.id,t.id,offset)};
-    row.append(button('↑',()=>move(-1),'compact',{'aria-label':'Subir '+t.nombre,disabled:index===0||!loadedStorage}),
-      button('↓',()=>move(1),'compact',{'aria-label':'Bajar '+t.nombre,disabled:index===g.songs.length-1||!loadedStorage}),
+    const row=mk('li',{class:'rowitem home-order-row'},[mk('span',{text:(index+1)+'. '+t.nombre})]);
+    const move=offset=>{if(KEY===account&&changeRepertoireOrderV2(g.id,t.id,offset))focusRepertoireOrderV2(g.id,t.id,offset)};
+    row.append(button('↑',()=>move(-1),'compact',{'aria-label':'Subir '+t.nombre,title:'Subir una posición','data-order-song':t.id,'data-order-offset':'-1',disabled:index===0||!loadedStorage}),
+      button('↓',()=>move(1),'compact',{'aria-label':'Bajar '+t.nombre,title:'Bajar una posición','data-order-song':t.id,'data-order-offset':'1',disabled:index===g.songs.length-1||!loadedStorage}),
       button('×',()=>{
         const live=D.repertorios.find(r=>r.id===g.id);
         if(!loadedStorage||KEY!==account||ui.view!=='home'||!live||!live.songs.includes(t.id))return;
         live.songs=live.songs.filter(id=>id!==t.id);save();renderHomeV2();
       },'danger compact',{'aria-label':'Quitar '+t.nombre+' del repertorio',title:'Quitar del repertorio, sin borrar la canción',disabled:!loadedStorage}));
-    panel.append(row);
+    list.append(row);
   });
+  if(g.songs.length)panel.append(list);
+  panel.append(select);
   panel.append(button('Eliminar repertorio',()=>{
     const live=D.repertorios.find(r=>r.id===g.id);
     if(!loadedStorage||KEY!==account||ui.view!=='home'||!live||!confirm('¿Eliminar el repertorio «'+live.nombre+'»? Las canciones se conservarán.'))return;
@@ -264,8 +277,10 @@ function renderHomeV2(){
     card.append(heading);if(g.syncConflict)card.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(g)}));else if(modificationLabelV2(g,'repertorios'))card.append(mk('small',{class:'modification-date',text:modificationLabelV2(g,'repertorios')}));
     if(open&&!ui.createExpanded){
       const songs=mk('div',{class:'home-rep-songs'});
+      const organizing=g.id!==NO_REPERTOIRE_V2&&(ui.homeOrganizeReps||[]).includes(g.id);
+      if(g.id!==NO_REPERTOIRE_V2)songs.append(renderRepertoireOrganizerV2(g));
       if(!g.songs.length)songs.append(info('Este repertorio no tiene canciones.'));
-      g.songs.forEach(t=>{
+      if(!organizing)g.songs.forEach(t=>{
         const row=mk('div',{class:'home-song'+(ui.homeFocusSong===t.id?' last-song':'')});
         const study=button('Estudiar',()=>chooseSongV2(t.id,'study',g.id),'home-song-edit',{'aria-label':'Estudiar '+t.nombre});
         const edit=button('Editar',()=>chooseSongV2(t.id,'edit',g.id),'home-song-edit',{title:'Editar '+t.nombre,'aria-label':'Editar '+t.nombre});
@@ -274,8 +289,7 @@ function renderHomeV2(){
         for(const text of songStudySummaryV2(t))row.append(mk('small',{class:'modification-date home-song-study-info',text}));
         songs.append(row);
       });
-      if(g.id!==NO_REPERTOIRE_V2){
-        songs.append(renderRepertoireOrganizerV2(g));
+      if(g.id!==NO_REPERTOIRE_V2&&!organizing){
         songs.append(button('＋ Crear tema',()=>openCreateSongFromRepertoireV2(g.id),'primary home-rep-create-song',{
           'aria-label':'Crear tema en el repertorio '+g.nombre,
           title:'Crear un tema directamente en '+g.nombre
