@@ -23,10 +23,10 @@ let saved=0,rendered=0,events=0;
 const g={document:{getElementById:get,createElement:t=>new El(t),documentElement:html,body,querySelectorAll:s=>body.querySelectorAll(s)},MetriqaMusicCore:C,MetriqaMusicalClock:Clock,MetriqaDevice:{phone:false},KEY:'compases-v1:admin',loadedStorage:true,current:()=>song,ui:{view:'edit',study:false},clock:{playing:false,paused:false,starting:false},sectionWritePending:()=>false,editCheckpoint:null,renderScore:()=>rendered++,renderTitle:()=>{},stopMetro:()=>{},toast:()=>{},confirm:()=>true,save:(_,cb)=>{saved++;cb?.(true)},Event:class{},dispatchEvent:()=>events++};
 g.window=g;vm.createContext(g);vm.runInContext(fs.readFileSync(require.resolve('../sketch-visual.js'),'utf8'),g);
 const S=g.MetriqaSketchVisual;ok(!S.enabled());eq(S.header(song,4,false),null);eq(S.openPulse(song,5,2),false);S.authorize('other');ok(!S.enabled());S.authorize('admin');ok(S.enabled());ok(rendered===1);
-let b=S.header(song,5,false);eq(b,null);eq(S.openPulse(song,5,2),true);ok(dialog.open);ok(get('mqsv-edit-board').querySelectorAll('.mqsv-cell').length===112);ok(get('mqsv-editor-title').textContent.includes('Compás 5 · Pulso 3'));eq(get('mqsv-edit-board').querySelectorAll('.pulse-focus').length,32);eq(get('mqsv-edit-board').querySelectorAll('.mqsv-block').length,0);ok(!song.sketchVisual);
+let b=S.header(song,5,false);eq(b,null);eq(S.openPulse(song,5,2),true);ok(dialog.open);ok(get('mqsv-edit-board').querySelectorAll('.mqsv-cell').length===240);ok(get('mqsv-editor-title').textContent.includes('Compás 5 · Pulso 3'));eq(get('mqsv-edit-board').querySelectorAll('.pulse-focus').length,64);eq(get('mqsv-edit-board').querySelectorAll('.mqsv-block').length,0);ok(!song.sketchVisual);
 get('mqsv-edit-board').querySelectorAll('.mqsv-cell')[2].onclick();get('mqsv-edit-board').querySelectorAll('.mqsv-cell')[34].onclick();get('mqsv-save').onclick();eq(saved,1);eq(events,1);ok(!dialog.open);eq(song.sketchVisual[5].events.length,2);eq(song.sketchVisual[5].events[0].tick,480);
 b=S.header(song,5,false);ok(b);eq(S.openPulse(song,5,1),true);ok(dialog.open);ok(get('mqsv-editor-title').textContent.includes('Compás 5 · Pulso 2'));eq(get('mqsv-edit-board').querySelectorAll('.mqsv-block').length,2);eq(get('mqsv-save').disabled,false);get('mqsv-dest').value='6';get('mqsv-dest').onchange();ok(!get('mqsv-copy').disabled);get('mqsv-copy').onclick();ok(!dialog.open);eq(song.sketchVisual[6].events.length,2);
-song.estudio.meter='6/8';eq(S.openPulse(song,7,5),true);ok(get('mqsv-editor-title').textContent.includes('Pulso 6 · 6/8'));eq(get('mqsv-edit-board').querySelectorAll('.pulse-focus').length,32);eq(get('mqsv-edit-board').querySelectorAll('.mqsv-block').length,0);get('mqsv-close').onclick();ok(!dialog.open);song.estudio.meter='4/4';
+song.estudio.meter='6/8';eq(S.openPulse(song,7,5),true);ok(get('mqsv-editor-title').textContent.includes('Pulso 6 · 6/8'));eq(get('mqsv-edit-board').querySelectorAll('.pulse-focus').length,64);eq(get('mqsv-edit-board').querySelectorAll('.mqsv-block').length,0);get('mqsv-close').onclick();ok(!dialog.open);song.estudio.meter='4/4';
 g.ui={view:'study',study:true};eq(S.openPulse(song,5,0),false);ok(!dialog.open);ok(S.header(song,5,true));eq(S.header(song,4,true),null);
 const plan=Clock.createPlan(song,{bpm:120,startMeasureIndex:3,endMeasureIndex:6,countInMeasures:0});
 g.clock.playing=true;S.frame(plan.positionAt(.01),plan);ok(!context.hidden);eq(cards.children.length,1);ok(cards.children[0].classList.contains('next'));S.frame(plan.positionAt(2.01),plan);eq(cards.children.length,2);ok(cards.children[0].classList.contains('current'));ok(cards.children[1].classList.contains('next'));g.clock.playing=false;g.clock.paused=true;S.frame(plan.positionAt(2.01),plan);eq(cards.children.length,2);g.clock.paused=false;S.reset();ok(context.hidden);
@@ -59,4 +59,21 @@ selector.value='2';selector.onchange();ok(get('beat-dialog-title').textContent.i
 get('beat-comment').value='Borrador';g.confirm=()=>false;selector.value='1';selector.onchange();eq(g.ui.beatDraft.beat,2);eq(selector.value,'2');eq(get('beat-comment').value,'Borrador');
 g.confirm=()=>true;selector.value='0';selector.onchange();eq(g.ui.beatDraft.beat,0);eq(get('beat-comment').value,'Original');beatDialog.close();
 S.revoke();eq(score.querySelectorAll('.mqsv-annotate').length,0);score.querySelectorAll('.beat')[18].onclick();ok(!dialog.open);ok(beatDialog.open);ok(get('beat-pulse-field').hidden);eq(g.ui.beatDraft.beat,2);beatDialog.close();
+g.D={prefs:{}};S.authorize('admin','full');eq(html.dataset.sketchVisual,'full');
+ok(S.openPulse(song,8,0));const rows=get('mqsv-rows');
+const findButton=(host,text)=>host.querySelectorAll('button').find(b=>b.textContent===text);
+const extra=rows.querySelector('select');extra.value='china';findButton(rows,'Agregar pieza').onclick();
+findButton(rows,'Guardar mi kit').onclick();eq(g.D.prefs.drumKit.length,16);
+get('mqsv-close').onclick();S.openPulse(song,7,0);
+eq(get('mqsv-edit-board').querySelectorAll('.mqsv-cell').length,256);
+const mark=get('mqsv-editor-controls').querySelectorAll('select').find(e=>e.children.some(o=>o.value==='flam'));
+for(const [i,v] of ['normal','accent','ghost','flam','double','roll'].entries()){
+ mark.value=v;mark.onchange();get('mqsv-edit-board').querySelectorAll('.mqsv-cell')[i].onclick();
+}
+get('mqsv-save').onclick();eq(song.sketchVisual[7].events.map(x=>x.style).join(','),'normal,accent,ghost,flam,double,roll');
+g.ui={view:'study',study:true};S.header(song,7,true).onclick();
+eq(cards.querySelectorAll('.mqsv-row').length,17);eq(cards.querySelectorAll('.mqsv-label')[1].textContent,'CR1');
+get('mqsv-kit-toggle').onclick();eq(cards.querySelectorAll('.mqsv-row').length,2);
+get('mqsv-kit-toggle').onclick();eq(cards.querySelectorAll('.mqsv-row').length,17);
+S.revoke();ok(!S.enabled());
 console.log(checks+' verificaciones de interfaz simulada y sesión OK');
