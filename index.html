@@ -156,7 +156,7 @@ if(window.MetriqaDevice && !window.MetriqaDevice.phone){
 html[data-metriqa-phone="true"] #metriqa-player-host,html[data-metriqa-phone="true"] #metriqa-mini-editor{display:none!important}
 html[data-metriqa-phone="true"] body.metriqa-player-active{padding-bottom:0!important}#metriqa-player-host{position:fixed;left:0;right:0;bottom:0;z-index:70;background:transparent;color:#e8e5dd;border:0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}#metriqa-player-host>div:first-child{display:none}#metriqa-player-host button{min-height:30px;padding:3px 10px}body.metriqa-player-active{padding-bottom:var(--metriqa-player-height,150px)!important}body.auth-locked #metriqa-player-host{display:none!important}
 </style>
-<link rel="stylesheet" href="./design-layout.css?v=20261223-flow-order">
+<link rel="stylesheet" href="./design-layout.css?v=20261223-rep-colors">
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
 <link rel="stylesheet" href="./mobile-usability.css?v=20261222-inline-notes">
@@ -301,7 +301,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  <section id="kernnel-home" class="home-screen" aria-label="Inicio, repertorios y creación de canciones">
   <div class="home-intro"><div><h2>Mis repertorios</h2><p>Organiza tus canciones y prepara tu próxima práctica.</p></div><span class="pill">Kernnel · Inicio</span></div>
   <form id="home-create-repertoire" class="home-repertoire-create"><label for="home-repertoire-name">Crear repertorio</label><div class="home-repertoire-form"><input id="home-repertoire-name" type="text" maxlength="120" required placeholder="Nombre del nuevo repertorio" autocomplete="off"><button type="submit" class="primary">＋ Crear repertorio</button></div></form>
-   <section id="ui3-overview" aria-label="Resumen de mi biblioteca" hidden></section><div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
+   <section id="ui3-overview" aria-label="Resumen de mi biblioteca" hidden></section><button type="button" id="rep-tools-toggle" aria-controls="home-repertories" aria-expanded="false" hidden>Ordenar y colorear repertorios</button><div id="home-repertories" class="home-repertories" aria-label="Listado de repertorios"></div>
   <details id="home-create" class="home-create"><summary>＋ Crear canción</summary><div class="home-create-body"><p>Crea un tema y asígnalo a los repertorios que necesites. También puedes crear uno nuevo desde aquí.</p><form id="create-song" class="stack"><label class="field">Título<input id="song-new-title" required maxlength="150" placeholder="Ej. Fortunate Son"></label><div class="grid2"><label class="field">Compases<input id="song-new-count" type="number" min="1" max="256" value="8" required></label><label class="field">Métrica<select id="song-new-meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select></label></div><label class="field">BPM original (opcional)<input id="song-new-bpm" type="number" min="30" max="300" step="any" inputmode="decimal" placeholder="Sin definir"></label><div class="stack"><strong>Repertorios asociados</strong><small>Selecciona uno, varios o ninguno. Sin selección, se guardará en «Canciones sin repertorio».</small><div id="new-song-repertoires" class="repertoire-choices" aria-label="Repertorios disponibles"></div><div class="new-song-counter">Seleccionados: <strong id="create-reps-count">0</strong></div><button id="new-repertoire-toggle" type="button" aria-expanded="false" aria-controls="new-repertoire-inline">＋ Crear un repertorio nuevo</button><div id="new-repertoire-inline" class="new-repertoire-inline" hidden><label class="field">Nombre del nuevo repertorio<input id="new-repertoire-title" maxlength="120" placeholder="Ej. Ensayo acústico"></label><button id="new-repertoire-add" type="button">Agregar al formulario</button><small>El repertorio se guardará junto con la canción.</small></div></div><div class="new-song-actions"><button id="new-song-submit" class="primary" type="submit">＋ Crear canción y abrir edición</button></div></form></div></details>
   <details class="home-whats-new" id="home-whats-new">
     <summary><span class="update-icon" aria-hidden="true">✦</span><span class="update-title"><strong>Novedades de la plataforma</strong><small>Nuevos controles de repertorios y práctica</small></span><time class="update-date" datetime="2026-11-23">23 nov 2026</time></summary>
@@ -445,6 +445,8 @@ function normalize(data){if(!data||typeof data!=='object'||!Array.isArray(data.t
  }
  if(!Array.isArray(o.repertorios))o.repertorios=[];o.repertorios=o.repertorios.filter(r=>r&&typeof r.id==='string'&&typeof r.nombre==='string'&&Array.isArray(r.songs)).map(r=>({...r,songs:r.songs.filter(id=>o.temas.some(t=>t.id===id))}));
  if(!Array.isArray(o.papelera))o.papelera=[];if(o.papelera.length>120)o.papelera=o.papelera.slice(-120);
+ const repRank=r=>Number.isSafeInteger(r.displayOrder)&&r.displayOrder>=0?r.displayOrder:Number.MAX_SAFE_INTEGER;
+ o.repertorios.sort((a,b)=>repRank(a)-repRank(b));
  o.prefs={...fresh().prefs,...(o.prefs&&typeof o.prefs==='object'?o.prefs:{})};
  if(!['system','light','dark'].includes(o.prefs.theme))o.prefs.theme='system';
  if(!o.temas.some(t=>t.id===o.sel))o.sel=o.temas[0]?.id||null;return o;
@@ -1733,7 +1735,7 @@ window.KernnelBridge = Object.freeze({
 <script src="./study-touch.js"></script>
 <script src="./study-score.js?v=20261222-inline-notes"></script>
 <script src="./minimal-interface.js?v=20261222-inline-notes"></script>
-<script src="./ui-v2.js?v=20261223-flow-order"></script>
+<script src="./ui-v2.js?v=20261223-rep-colors"></script>
 <script src="./metriqa-amber.js?v=20261222-score"></script>
 <script src="./metronome-audio.js"></script>
 <script src="./music-core.js"></script>
