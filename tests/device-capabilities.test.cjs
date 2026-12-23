@@ -19,8 +19,27 @@ test('política por tipo de dispositivo e independiente de orientación',()=>{fo
 test('los módulos avanzados no se cargan en celular y se conserva el reloj musical',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.equal((html.match(/if\(window\.MetriqaDevice && !window\.MetriqaDevice\.phone\)/g)||[]).length,3);
+ assert.equal((html.match(/if\(window\.MetriqaDevice && !window\.MetriqaDevice\.phone\)/g)||[]).length,2);
  for(const asset of ['music-core.js','music-clock.js','metronome-audio.js'])assert.ok(html.includes('<script src="./'+asset+'"></script>'));
- for(const asset of ['music-editor.js','metriqa-player-bridge.js']){const s=fs.readFileSync(path.join(__dirname,'../'+asset),'utf8');assert.match(s,/if\((?:root|window)\.MetriqaDevice\?\.phone\)return;/);}
+ for(const asset of ['sketch-visual.js','metriqa-player-bridge.js']){const s=fs.readFileSync(path.join(__dirname,'../'+asset),'utf8');assert.match(s,/if\((?:root|window)\.MetriqaDevice\?\.phone\)return;/);}
  assert.match(sw,/if\(!self\.MetriqaDevice\.phone\) SHELL.push\(\.\.\.ADVANCED\)/);
+});
+test('solo se carga Sketch Visual y se mantiene fuera de celulares',()=>{
+ const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ assert.doesNotMatch(html+sw,/music-editor\.(js|css)/);
+ const gate=html.slice(html.lastIndexOf('if(window.MetriqaDevice && !window.MetriqaDevice.phone){')).split('</script>')[0];
+ assert.ok(gate.includes('./sketch-visual.js'));
+});
+test('Sketch distingue administrador, Full verificado, Free y sesión sin verificar',async()=>{
+ const vm=require('node:vm'),cloud=fs.readFileSync('cloud.js','utf8');
+ const grant=cloud.slice(cloud.indexOf('async function grant('),cloud.indexOf('async function checkAccess('));
+ const roles=[];
+ const ctx={state:{epoch:1,account:'u'},ADMIN:'admin',byId:()=>({}),window:{MetriqaSketchVisual:{authorize:(id,role)=>roles.push(role||'admin'),revoke:()=>roles.push('none')}},document:{body:{classList:{remove(){}}}},info(){},startProfile(){},startOnboarding(){},startSync(){}};
+ vm.runInNewContext(grant,ctx);
+ await ctx.grant({uid:'u',email:'admin'},false,true);
+ await ctx.grant({uid:'u',email:'user'},false,false,true);
+ await ctx.grant({uid:'u',email:'user'},false,false,false);
+ await ctx.grant({uid:'u',email:'user'},true,false,true);
+ assert.deepEqual(roles,['admin','full','none','none']);
+ assert.ok(cloud.includes("token.claims.plan==='full'"));
 });
