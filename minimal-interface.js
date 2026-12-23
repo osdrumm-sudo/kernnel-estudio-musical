@@ -12,17 +12,28 @@
   }
  }
  function positionPanel(trigger,panel){
-  const rect=trigger.getBoundingClientRect(),width=Math.min(290,innerWidth-24),below=innerHeight-rect.bottom-12,above=rect.top-12;
-  const height=Math.min(440,Math.max(64,below>=150||below>=above?below:above));
-  panel.style.width=width+'px';panel.style.maxHeight=height+'px';
-  panel.style.left=Math.max(12,Math.min(innerWidth-width-12,rect.right-width))+'px';
-  panel.style.top=(below>=150||below>=above?rect.bottom+8:Math.max(8,rect.top-Math.min(height,panel.scrollHeight)-8))+'px';
+  const rect=trigger.getBoundingClientRect(),viewport=window.visualViewport;
+  const x=viewport?.offsetLeft||0,y=viewport?.offsetTop||0,w=viewport?.width||innerWidth,h=viewport?.height||innerHeight;
+  const margin=Math.min(12,Math.max(0,h/8),Math.max(0,w/8)),gap=8;
+  const left=x+margin,right=x+w-margin,top=y+margin,bottom=y+h-margin;
+  const width=Math.max(1,Math.min(panel.id==='study-menu-panel'?350:290,right-left));
+  const below=Math.max(0,bottom-rect.bottom-gap),above=Math.max(0,rect.top-gap-top);
+  panel.style.width=width+'px';
+  panel.style.maxHeight=Math.max(1,bottom-top)+'px';
+  const contentHeight=Math.min(panel.scrollHeight+2,bottom-top);
+  // En horizontal, si no cabe a ningún lado, ocupar el área útil con scroll.
+  const side=below>=contentHeight?'below':above>=contentHeight?'above':below>=200&&below>=above?'below':above>=200?'above':'overlay';
+  const maxHeight=Math.max(1,side==='below'?below:side==='above'?above:bottom-top);
+  const height=Math.min(contentHeight,maxHeight);
+  panel.style.maxHeight=maxHeight+'px';
+  panel.style.left=Math.max(left,Math.min(right-width,rect.right-width))+'px';
+  panel.style.top=Math.max(top,Math.min(bottom-height,side==='below'?rect.bottom+gap:side==='above'?rect.top-gap-height:top))+'px';
  }
  function reposition(){for(const [t,p] of menus)if(!el(p).hidden)positionPanel(el(t),el(p))}
  function toggle(triggerId,panelId){
   const trigger=el(triggerId),panel=el(panelId),opening=panel.hidden;
   close();
-  if(opening){if(panelId==='study-menu-panel')window.MetriqaStudyAids?.open();panel.hidden=false;trigger.setAttribute('aria-expanded','true');positionPanel(trigger,panel)}
+  if(opening){if(panelId==='study-menu-panel')window.MetriqaStudyAids?.open();panel.hidden=false;panel.scrollTop=0;trigger.setAttribute('aria-expanded','true');positionPanel(trigger,panel)}
  }
  for(const [trigger,panel] of menus)el(trigger).addEventListener('click',()=>toggle(trigger,panel));
  document.addEventListener('click',event=>{
@@ -50,6 +61,8 @@
  function onStart(){if(ui.study)close()}
  window.addEventListener('scroll',reposition,{passive:true});
  window.addEventListener('resize',reposition);
+ window.visualViewport?.addEventListener('resize',reposition);
+ window.visualViewport?.addEventListener('scroll',reposition);
  window.addEventListener('pageshow',event=>{if(event.persisted)close()});
  window.MetriqaMinimalInterface=Object.freeze({refresh,close,onStart});
 })();

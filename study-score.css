@@ -16,3 +16,10 @@ body.app.study #score .study-staff + .beats button.beat{min-height:36px}
 body.app.study #score .study-staff + .beats .beat svg{width:10px;height:14px}
 body.app.study #score .study-staff + .beats .has-beat-color{padding-bottom:12px}
 @media print{.study-cursor{display:none}}
+
+/* Las anotaciones se leen en el propio compás: sin recortes ni ventanas automáticas. */
+body.app.study #score .beats{position:relative}
+body.app.study #score .study-inline-annotations{display:grid;gap:5px;min-width:0;margin:5px 0 2px;padding:6px 5px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--ink);cursor:text;font-size:calc(13px * var(--zoom));line-height:1.4;user-select:text;-webkit-user-select:text}
+body.app.study #score .study-inline-annotations p{margin:0;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+body.app.study #score .study-inline-pulse strong{color:var(--accent)}
+@media print{body.app.study #score .study-inline-annotations{color:#000;background:#fff;border-color:#999}}

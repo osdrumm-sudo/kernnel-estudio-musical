@@ -52,5 +52,13 @@ test('Pulsar el comentario no inicia el metrónomo y pulsar el fondo sí',()=>{
   window:{MetriqaStudyScore:{jump(n){selected=n}}}};
  vm.runInNewContext(src.slice(src.indexOf('const selectMeasure=()=>'),src.indexOf("m.addEventListener('keydown',e=>")),ctx);
  listener({target:{closest:q=>q.includes('button')}});assert.equal(selected,undefined);
+ listener({target:{closest:q=>q.includes('.study-inline-annotations')}});assert.equal(selected,undefined);
  listener({target:{closest:()=>null}});assert.equal(selected,3);
+});
+
+test('Cursor de reproducción queda en los pulsos para no atravesar las anotaciones',()=>{
+ const {api,song,$}=setup(),plan=music.createPlan(song,{bpm:120});
+ let marker;const beats={append(e){marker=e;e.remove=()=>{marker=null}}};
+ $('score').querySelector=()=>({querySelector:selector=>selector==='.beats'?beats:null,append(){assert.fail('cursor fuera de pulsos')}});
+ api.frame(plan.positionAt(1),plan);assert.equal(marker.style.left,'50%');api.frame(null);assert.equal(marker,null);
 });

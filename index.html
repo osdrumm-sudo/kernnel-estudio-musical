@@ -156,10 +156,10 @@ if(window.MetriqaDevice && !window.MetriqaDevice.phone){
 html[data-metriqa-phone="true"] #metriqa-player-host,html[data-metriqa-phone="true"] #metriqa-mini-editor{display:none!important}
 html[data-metriqa-phone="true"] body.metriqa-player-active{padding-bottom:0!important}#metriqa-player-host{position:fixed;left:0;right:0;bottom:0;z-index:70;background:transparent;color:#e8e5dd;border:0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom,0px)}#metriqa-player-host>div:first-child{display:none}#metriqa-player-host button{min-height:30px;padding:3px 10px}body.metriqa-player-active{padding-bottom:var(--metriqa-player-height,150px)!important}body.auth-locked #metriqa-player-host{display:none!important}
 </style>
-<link rel="stylesheet" href="./design-layout.css">
+<link rel="stylesheet" href="./design-layout.css?v=20261222-inline-notes">
 <link rel="stylesheet" href="./access.css">
 <link rel="stylesheet" href="./metriqa-amber.css">
-<link rel="stylesheet" href="./mobile-usability.css">
+<link rel="stylesheet" href="./mobile-usability.css?v=20261222-inline-notes">
 <link rel="stylesheet" href="./study-mode.css?v=20261217-touch-large">
 <link rel="stylesheet" href="./onboarding.css">
 <style>
@@ -215,8 +215,8 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
 <link rel="stylesheet" href="./sketch-visual.css?v=20261222-pulse">
-<link rel="stylesheet" href="./study-score.css">
-<link rel="stylesheet" href="./minimal-interface.css?v=20261222-score">
+<link rel="stylesheet" href="./study-score.css?v=20261222-inline-notes">
+<link rel="stylesheet" href="./minimal-interface.css?v=20261222-inline-notes">
 </head>
 <body class="app home auth-locked sidebar-collapsed" id="app">
 <button id="fullscreen-exit" type="button" hidden aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⛶ Salir</button>
@@ -346,12 +346,12 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
    <button id="study-to-repertoire" type="button">⌂ Inicio / repertorio</button>
    <button id="study-to-edit" type="button">✎ Modo edición</button>
    <button id="study-other-repertoire" type="button">▤ Cambiar repertorio</button>
-   <fieldset id="study-aids">
-    <legend>Ayudas de estudio</legend>
+   <div id="study-aids" role="group" aria-labelledby="study-aids-title">
+    <strong id="study-aids-title">Ayudas de estudio</strong>
     <label for="study-aid-scope">Aplicar a</label><select id="study-aid-scope"></select>
     <label><input id="study-aid-notes" type="checkbox"> Mostrar anotaciones e imágenes</label>
     <label id="study-aid-sketch-row" hidden><input id="study-aid-sketch" type="checkbox"> Mostrar Metriqa Sketch</label>
-   </fieldset>
+   </div>
    <button id="mq-open-settings" type="button" aria-label="Herramientas de estudio" aria-expanded="false" aria-controls="sidebar">⚙ Herramientas</button>
    <button id="study-touch-button" class="study-only" type="button" aria-haspopup="dialog" aria-controls="study-touch-choice" aria-label="Bloqueo táctil" title="Bloqueo táctil">🔒 <span class="touch-button-label">Táctil</span></button>
    <button id="study-fullscreen" type="button">⛶ Pantalla completa</button>
@@ -366,7 +366,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
  </div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
  <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
- <aside id="study-comment-popup" class="study-comment-popup" role="tooltip" hidden></aside>
+ <aside id="study-comment-popup" class="study-comment-popup" role="dialog" aria-label="Imagen de estudio" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este navegador. Para descargar un respaldo, abre «Respaldos y papelera» desde las herramientas de Inicio.</p>
 </section>
 </main>
@@ -1005,7 +1005,7 @@ function renderScore(){
    if(ui.study){
     const selectMeasure=()=>window.MetriqaStudyScore.jump(n);
     m.setAttribute('tabindex','0');m.setAttribute('aria-label','Reproducir desde el compás '+n);
-    m.addEventListener('click',e=>{if(!e.target.closest('button,a,input,textarea,select,summary'))selectMeasure()});
+    m.addEventListener('click',e=>{if(!e.target.closest('button,a,input,textarea,select,summary,.study-inline-annotations'))selectMeasure()});
     m.addEventListener('keydown',e=>{if(e.target===m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();selectMeasure()}});
    }
    const measurePulseCount=measureClock?.[j]?.pulseCount||per;
@@ -1016,7 +1016,6 @@ function renderScore(){
    if(ui.study){
     if(caption)header.append(mk('span',{class:'measure-caption',text:caption}));
     if(star)header.append(mk('span',{class:'measure-bookmark',text:'★',title:'Compás difícil'}));
-    if(showNotes&&t.notas[j].trim())header.append(mk('button',{class:'measure-comment',type:'button',text:'Nota','aria-label':`Ver comentario del compás ${n}`,'data-study-measure':t.notas[j]}));
    }else{
     header.append(mk('input',{value:caption,placeholder:'Nombre',maxLength:80,title:'Nombre del compás',on:{input:e=>{if(!Array.isArray(t.nombres))t.nombres=[];t.nombres[j]=e.target.value;saveSoon()}}}));
     header.append(button(star?'★':'☆',()=>{if(star)x.marcadores=x.marcadores.filter(v=>v!==n);else x.marcadores.push(n);save();renderScore();renderPractice()},'mark'+(star?' on':''),{'aria-label':star?'Desmarcar compás difícil':'Marcar compás difícil',title:'Marcar compás difícil'}));
@@ -1031,7 +1030,7 @@ function renderScore(){
     bars.append(mk('div',{style:`background:${s.color}`}),mk('span',{class:'section-name',text:s.nombre,style:`background:${s.color}25;color:var(--ink)`}));
    });m.append(bars);
    if(staves?.has(j))m.append(staves.get(j));
-   const beatrow=mk('div',{class:'beats'});
+   const beatrow=mk('div',{class:'beats'}),pulseComments=[];
    for(let k=0;k<measurePulseCount;k++){
     const data=(t.tiempos||[])[j]?.[k]||null;
     const comment=typeof data?.txt==='string'&&data.txt.trim()?data.txt:'';
@@ -1040,10 +1039,10 @@ function renderScore(){
      title:sketchEdit?'Abrir Sketch Visual en el pulso '+(k+1):'Editar comentario, color e imagen del pulso '+(k+1),
      'aria-label':sketchEdit?`Abrir Sketch de compás ${n}, pulso ${k+1}`:`Editar pulso ${k+1} del compás ${n}`,
      on:{click:()=>{if(current()!==t||ui.study)return;if(sketchEdit&&window.MetriqaSketchVisual?.openPulse?.(t,n,k))return;openBeatDialog(j,k)}}});
-    else if(showNotes&&(comment||data?.img)){
-     const annotation=comment&&data?.img?'comentario e imagen':comment?'comentario':'imagen';
-     Object.assign(beatProps,{type:'button','aria-label':`Ver ${annotation} del pulso ${k+1} del compás ${n}`,'data-study-note':comment});
+    else if(showNotes&&data?.img){
+     Object.assign(beatProps,{type:'button','aria-label':`Ampliar imagen del pulso ${k+1} del compás ${n}`,'data-study-image':'true','aria-controls':'study-comment-popup','aria-expanded':'false'});
     }
+    if(ui.study&&showNotes&&comment)pulseComments.push({pulse:k+1,text:comment});
     const beat=mk(beatProps.type?'button':'div',beatProps);
     beat.innerHTML=measureIsEighth?NOTE8:NOTE4;
     applyPulseColor(beat,data?.color,`Pulso ${k+1} del compás ${n}`);
@@ -1051,6 +1050,14 @@ function renderScore(){
     if(showNotes&&data?.img){const img=mk('img',{src:data.img,alt:'Imagen del pulso '+(k+1)});beat.append(img)}
     beatrow.append(beat);
    }m.append(beatrow);
+   if(ui.study&&showNotes&&(t.notas[j].trim()||pulseComments.length)){
+    const annotations=mk('div',{class:'study-inline-annotations','aria-label':`Anotaciones del compás ${n}`});
+    if(t.notas[j].trim())annotations.append(mk('p',{class:'study-inline-note',text:t.notas[j]}));
+    for(const item of pulseComments)annotations.append(mk('p',{class:'study-inline-pulse'},[
+     mk('strong',{text:`Pulso ${item.pulse}: `}),mk('span',{text:item.text})
+    ]));
+    m.append(annotations);
+   }
    if(sketchEdit)m.append(button('✎ Anotar pulso',()=>{if(current()===t&&!ui.study&&window.MetriqaSketchVisual?.enabled?.())openBeatDialog(j,0,measurePulseCount)},'mqsv-annotate',{'aria-label':`Editar anotaciones de texto, color e imagen del compás ${n}`}));
    if(!ui.study)m.append(mk('textarea',{class:'measure-note',rows:4,value:t.notas[j],placeholder:'Notas del compás…',title:`Anotaciones del compás ${n}`,'aria-label':`Anotaciones del compás ${n}`,on:{input:e=>{t.notas[j]=e.target.value;saveSoon()}}}));
    line.append(m);
@@ -1149,7 +1156,6 @@ function visualUpdate(){
  const measure=clock.visualMeasure?document.querySelector(`.measure[data-measure="${clock.visualMeasure}"]`):null;
  const beat=measure?.querySelector(`.beat[data-beat="${clock.visualBeat}"]`);
  measure?.classList.add('playing');beat?.classList.add('playing');
- studyComments.update(ui.study?measure:null,beat,!clock.playing);
  const x=setting(t),dots=$('beat-dots');
  const count=clock.position?.pulseCount||beatsPerMeasure(x);
  if(dots.children.length!==count)renderTransport();
@@ -1723,10 +1729,10 @@ window.KernnelBridge = Object.freeze({
 </script>
 <script src="./display-profile.js"></script>
 <script src="./study-aids.js"></script>
-<script src="./study-comments.js"></script>
+<script src="./study-comments.js?v=20261222-inline-notes"></script>
 <script src="./study-touch.js"></script>
-<script src="./study-score.js"></script>
-<script src="./minimal-interface.js?v=20261222-score"></script>
+<script src="./study-score.js?v=20261222-inline-notes"></script>
+<script src="./minimal-interface.js?v=20261222-inline-notes"></script>
 <script src="./ui-v2.js"></script>
 <script src="./metriqa-amber.js?v=20261222-score"></script>
 <script src="./metronome-audio.js"></script>

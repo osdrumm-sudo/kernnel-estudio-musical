@@ -9,7 +9,7 @@
  body.app :is(.field,.panelbody p,.hint,.status,.footnote,.mqm-field,.mqm-helper,.mqm-status){font-size:14px;line-height:1.55}
  body.app :is(.check,.colors){min-height:44px}
  body.app input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:0 0 24px}
- body.app :is(.sidebar-toggle,.menu-help-toggle,.tiny-control,.measure-header .mark,.measure-header .measure-comment){min-width:44px;min-height:44px}
+ body.app :is(.sidebar-toggle,.menu-help-toggle,.tiny-control,.measure-header .mark){min-width:44px;min-height:44px}
  body.app .measure-header{flex-wrap:wrap;overflow:visible;height:auto}
  body.app .mqm-grid{grid-template-columns:repeat(var(--mqm-cols,16),minmax(44px,1fr));gap:5px;max-width:100%;overscroll-behavior-x:contain}
  body.app .mqm-cell{min-width:44px!important;min-height:44px}

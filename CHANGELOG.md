@@ -1,3 +1,10 @@
+## 2026-12-22 · Corrección de Estudio en iPad y anotaciones dentro del compás
+
+- Menú flotante de Estudio con título «Ayudas de estudio» en una línea, ancho adaptativo, posición limitada al área visual disponible y desplazamiento táctil interno. Se abre siempre desde el primer control.
+- En Estudio se elimina el botón Nota. El texto completo del compás y los comentarios de pulsos identificados aparecen directamente bajo las figuras musicales, con altura automática y sin paneles flotantes de texto.
+- Las miniaturas de imágenes conservan ampliación manual; Sketch SV conserva su funcionamiento y restricciones. El cursor de reproducción permanece sobre los pulsos. Los controles de visibilidad y guardado aprobados anteriormente se mantienen.
+- Actualización de caché PWA y pruebas de solapamiento/viewport, renderizado y conservación de datos musicales. Comprobación en iPad físico pendiente.
+
 ## 2026-12-22 · Partitura completa y ayudas de Estudio
 
 - Se elimina de todos los diseños el cuadro de sección/compases/extractos y las notas duplicadas. La partitura completa permanece visible y se sigue con el reloj musical cuando el desplazamiento automático está activo.

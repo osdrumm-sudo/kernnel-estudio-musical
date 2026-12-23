@@ -40,8 +40,8 @@ test('navegar por evaluaciones o API nunca reemplaza la aplicación ni recibe su
 test('la instalación incluye recursos vigentes y la activación retira solo cachés antiguas de la app',async()=>{
  const h=harness();h.stores.set('kernnel-shell-anterior',new Map());h.stores.set('otra-aplicacion',new Map());await h.emit('install');await h.emit('activate');
  assert.equal(h.stores.has('kernnel-shell-anterior'),false);assert.equal(h.stores.has('otra-aplicacion'),true);
- h.setOffline(true);const css=await h.emit('fetch',h.request('/mobile-usability.css','cors'));assert.equal(await css.response.text(),'mobile-usability.css');
- for(const asset of ['/study-mode.css?v=20261217-touch-large','/metriqa-amber.js?v=20261222-score','/study-aids.js','/metronome-audio.js']){
+ h.setOffline(true);const css=await h.emit('fetch',h.request('/mobile-usability.css?v=20261222-inline-notes','cors'));assert.equal(await css.response.text(),'mobile-usability.css');
+ for(const asset of ['/study-mode.css?v=20261217-touch-large','/metriqa-amber.js?v=20261222-score','/study-aids.js','/study-comments.js?v=20261222-inline-notes','/study-score.js?v=20261222-inline-notes','/minimal-interface.css?v=20261222-inline-notes','/metronome-audio.js']){
   const result=await h.emit('fetch',h.request(asset,'cors'));assert.equal(result.response.status,200,asset);
  }
  assert.equal(await (await h.emit('fetch',h.request('/index.html'))).response.text(),'APP');
