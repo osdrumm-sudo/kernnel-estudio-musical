@@ -17,6 +17,7 @@ function setViewV2(view){
   stopMetro();
   if(view==='home'&&typeof exitScoreFullscreen==='function')exitScoreFullscreen();
   if(ui.study && view!=='study' && clock.tickRange){clock.tickRange=null;initSelection();}
+  if(view!=='home')ui.repTools=false;
   ui.view=view;
   ui.study=view==='study';
   ui.studyMenu=false;
@@ -251,6 +252,49 @@ function renderRepertoireOrganizerV2(g){
   },'danger compact',{disabled:!loadedStorage}));
   box.append(panel);return box;
 }
+const repColorsV2=[
+ ['','Sin color','transparent'],['blue','Azul','#3177d1'],['green','Verde','#16956a'],
+ ['amber','Ámbar','#df951b'],['coral','Coral','#df574b'],['violet','Violeta','#9458cf'],['pink','Rosa','#d14e89']
+];
+function editRepV2(account,id,field,value){
+  if(!loadedStorage||ui.view!=='home'||KEY!==account||!ui.repTools)return false;
+  const reps=D.repertorios,i=reps.findIndex(rep=>rep.id===id);
+  if(i<0)return false;
+  if(field==='move'){
+    const j=i+value;
+    if(![-1,1].includes(value)||j<0||j>=reps.length)return false;
+    [reps[i],reps[j]]=[reps[j],reps[i]];
+    reps.forEach((rep,pos)=>{rep.displayOrder=pos});
+  }else if(field==='color'&&repColorsV2.some(c=>c[0]===value)){
+    if((reps[i].headerColor||'')===value)return false;
+    if(value)reps[i].headerColor=value;else delete reps[i].headerColor;
+  }else return false;
+  save();renderHomeV2();
+  return true;
+}
+function repToolsV2(rep,index){
+  const account=KEY, box=mk('div',{class:'rep-tools',role:'group','aria-label':'Organizar '+rep.nombre});
+  function choose(field,value){
+    if(!editRepV2(account,rep.id,field,value))return;
+    const card=[...document.querySelectorAll('.home-rep-card')].find(el=>el.dataset.repertoireId===rep.id);
+    const target=card?.querySelector('[data-rep-action="'+field+value+'"]:not(:disabled)')||card?.querySelector('.rep-tools button:not(:disabled)');
+    target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  const actions=mk('div',{class:'rep-position'});
+  actions.append(mk('strong',{text:'Posición '+(index+1)+' de '+D.repertorios.length}));
+  for(const step of [-1,1]){
+    const title=(step<0?'Subir ':'Bajar ')+rep.nombre;
+    actions.append(button(step<0?'↑':'↓',()=>choose('move',step),'',{'aria-label':title,title,'data-rep-action':'move'+step,disabled:!loadedStorage||index+step<0||index+step>=D.repertorios.length}));
+  }
+  const palette=mk('div',{class:'rep-palette',role:'group','aria-label':'Color del encabezado de '+rep.nombre});
+  for(const [key,name,color] of repColorsV2){
+    const active=(rep.headerColor||'')===key;
+    const swatch=button('',()=>choose('color',key),'rep-swatch',{'data-rep-action':'color'+key,'aria-label':name+' para '+rep.nombre,'aria-pressed':String(active),title:name,disabled:!loadedStorage});
+    swatch.append(mk('span',{'aria-hidden':'true',style:'background:'+color,text:key?'':'∅'}));
+    palette.append(swatch);
+  }
+  box.append(actions,palette);return box;
+}
 function renderHomeV2(){
   const container=$('home-repertories');
   if(!container)return;
@@ -260,14 +304,30 @@ function renderHomeV2(){
     if(D.repertorios.length){if(container.nextElementSibling!==create)parent.insertBefore(create,container.nextSibling);}
     else if(create.nextElementSibling!==container)parent.insertBefore(create,container);
   }
+  const tools=$('rep-tools-toggle');
+  if(tools){
+    tools.hidden=!D.repertorios.length||!!ui.createExpanded;
+    tools.textContent=ui.repTools?'✓ Listo':'↕ Ordenar y colorear repertorios';
+    tools.setAttribute?.('aria-expanded',String(!!ui.repTools));
+    tools.disabled=!loadedStorage;
+  }
   container.replaceChildren();
   const unassigned=D.temas.filter(t=>!D.repertorios.some(r=>r.songs.includes(t.id)));
   const groups=[...D.repertorios.map(r=>({id:r.id,nombre:r.nombre,syncConflict:r.syncConflict,songs:r.songs.map(id=>D.temas.find(t=>t.id===id)).filter(Boolean)})),{id:NO_REPERTOIRE_V2,nombre:'Canciones sin repertorio',songs:unassigned}];
-  groups.forEach(g=>{
-    const open=ui.homeOpenReps.includes(g.id);
+  groups.forEach((g,index)=>{
+    const editing=ui.repTools&&!ui.createExpanded&&D.repertorios.length>0;
+    if(editing&&g.id===NO_REPERTOIRE_V2)return;
+    const open=!editing&&ui.homeOpenReps.includes(g.id);
     const card=mk('section',{class:'home-rep-card'+(ui.createExpanded?' compact':'')+(open&&!ui.createExpanded?' is-open':''),'data-repertoire-id':g.id});
     const heading=mk('button',{type:'button',class:'home-rep-heading','aria-expanded':String(open&&!ui.createExpanded),'aria-label':'Repertorio '+g.nombre+', '+g.songs.length+' canciones'});
     heading.append(mk('span',{class:'home-rep-label'},[mk('strong',{text:g.nombre}),mk('small',{text:g.songs.length+' canción(es)'})]),mk('span',{class:'home-rep-arrow',text:open&&!ui.createExpanded?'⌃':'⌄'}));
+    const rep=D.repertorios[index];
+    const tint=repColorsV2.find(c=>c[0]&&c[0]===rep?.headerColor);
+    if(tint){
+      heading.setAttribute('data-rep-tint',tint[0]);
+      heading.setAttribute('style','--rep-tint:'+tint[2]);
+    }
+    if(editing)heading.disabled=true;
     heading.addEventListener('click',()=>{
       const wasCreating=ui.createExpanded;
       if(wasCreating){$('home-create').open=false;ui.createExpanded=false}
@@ -275,6 +335,7 @@ function renderHomeV2(){
       renderHomeV2();
     });
     card.append(heading);if(g.syncConflict)card.append(mk('small',{class:'conflict-notice',text:conflictLabelV2(g)}));else if(modificationLabelV2(g,'repertorios'))card.append(mk('small',{class:'modification-date',text:modificationLabelV2(g,'repertorios')}));
+    if(editing&&rep)card.append(repToolsV2(rep,index));
     if(open&&!ui.createExpanded){
       const songs=mk('div',{class:'home-rep-songs'});
       const organizing=g.id!==NO_REPERTOIRE_V2&&(ui.homeOrganizeReps||[]).includes(g.id);
@@ -471,6 +532,11 @@ function closeToolsV2(){
   applyPrefs();window.MetriqaMusic?.collapse?.();
 }
 function initV2(){
+  ui.repTools=false;
+  $('rep-tools-toggle')?.addEventListener('click',()=>{
+    if(!loadedStorage||ui.view!=='home')return;
+    ui.repTools=!ui.repTools;renderHomeV2();
+  });
   window.addEventListener?.('pageshow',event=>{if(event.persisted)closeToolsV2()});
   // La biblioteca inicia en Inicio, y el formulario de repertorios no guarda nada hasta crear canción.
   ui.view='home';
