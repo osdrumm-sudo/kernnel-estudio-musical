@@ -1,4 +1,4 @@
-/* Sólo se renderiza bajo sesión administrativa validada. */
+/* Metriqa Sketch Visual · batería y otros instrumentos */
 #mqsv-context[hidden],#mqsv-dialog [hidden]{display:none!important}
 .mqsv-measure{font-size:11px!important;font-weight:750;min-height:25px!important;min-width:36px!important;padding:2px 5px!important;white-space:nowrap;color:var(--muted);border:1px solid var(--border);border-radius:6px;background:var(--panel2)}
 .mqsv-measure.has{color:var(--accent);border-color:var(--accent);background:var(--soft)}
@@ -62,3 +62,18 @@ button.mqsv-cell:hover{background:#465368}
 .mqsv-board.editing .mqsv-tick.pulse-focus{color:#ffde9f;background:#523b28;font-weight:800;border:1px solid #c89b55}
 .mqsv-board.editing .mqsv-cell.pulse-focus{background:#38362d;border-color:#806b48}
 .mqsv-board.editing button.mqsv-cell.pulse-focus:hover{background:#524939}
+#mqsv-kit-toggle{margin-left:auto;min-height:36px;padding:4px 10px;font-size:13px}
+#mqsv-kit-toggle[hidden]{display:none!important}
+#mqsv-context .mqsv-cards{max-height:min(52vh,470px)}
+.mqsv-board.compact .mqsv-row{min-height:17px}
+.mqsv-board.compact .mqsv-block{top:1px;bottom:1px;font-size:10px;line-height:1}
+.mqsv-board.editing{--label-width:136px}
+.mqsv-board .mqsv-label{position:sticky;left:0;z-index:3;background:#131b24}
+.mqsv-board.editing .mqsv-label{white-space:normal;overflow-wrap:anywhere;font-size:12px}
+#mqsv-edit-board{max-height:48vh;overflow:hidden}
+#mqsv-edit-board .mqsv-scroll{max-height:47vh}
+.mqsv-board.editing .mqsv-row:first-child{position:sticky;top:0;background:#131b24;z-index:4}
+.mqsv-block.ghost{background:transparent!important;color:var(--color)!important;border:1px dashed var(--color)}
+.mqsv-rowsettings-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.mqsv-row-setting input:nth-child(2){flex:0 0 64px}
+.mqsv-rowsettings button{min-height:44px;min-width:44px;margin:3px}
