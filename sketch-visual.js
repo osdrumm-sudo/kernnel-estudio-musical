@@ -21,14 +21,17 @@ const KIT=[
  ['china','China','CH',2],['splash','Splash','SP',2],['stack','Stack','ST',2],['floor2','Tom de piso 2','FT2',3]
 ].map(([id,name,abbr,i])=>({...row(id,name,i),abbr}));
 const BASIC=new Set(['d0','d1','d2','d4','d5','floor','d3','d6']);
-const isBasic=r=>BASIC.has(r.id);
+let adminKit=false;
+const kitKey=()=>adminKit?'adminDrumKit':'drumKit';
+const isBasic=r=>adminKit&&BASIC.has(r.id);
 const DRUM_MARKS={normal:'Normal',accent:'Acento',ghost:'Fantasma',flam:'Flam',double:'Doble golpe',roll:'Redoble'};
 const symbols={accent:'>',ghost:'G',flam:'F',double:'2',roll:'R',soft:'·',silence:'—'};
 const shortName=r=>r.abbr||r.name.slice(0,4).toUpperCase();
 const prefs=()=>typeof D!=='undefined'?D.prefs:null;
 function kitRows(){
- const saved=prefs()?.drumKit;
+ const saved=prefs()?.[kitKey()];
  if(Array.isArray(saved)&&saved.length&&saved.length<=32&&valid({...base({numerator:4,denominator:4}),rows:saved})){
+  if(!adminKit)return clone(saved);
   const fixed=defaultRows('drums').map(r=>saved.find(x=>x.id===r.id)||r);
   return clone([...fixed,...saved.filter(r=>!isBasic(r))]);
  }
@@ -36,11 +39,11 @@ function kitRows(){
 }
 function withKit(s){
  if(s.instrument!=='drums')return s;
- const rows=kitRows(),used=new Set(s.events.map(e=>e.row));
+ const rows=!adminKit&&!prefs()?.drumKit&&s.rows.some(r=>r.abbr)?clone(s.rows):kitRows(),used=new Set(s.events.map(e=>e.row));
  for(const old of s.rows){
   const index=rows.findIndex(r=>r.id===old.id);
   if(index<0&&used.has(old.id))rows.push(old);
-  else if(index>=0&&!prefs()?.drumKit&&old.abbr)rows[index]=old;
+  else if(adminKit&&index>=0&&!prefs()?.[kitKey()]&&old.abbr)rows[index]=old;
   else if(index>=0&&!old.abbr&&old.name!==['Crash','Ride','Hi-hat','Caja','Tom 1','Tom 2','Bombo'][Number(old.id.slice(1))]&&used.has(old.id))rows[index]=old;
  }
  return {...s,rows};
@@ -55,8 +58,8 @@ function kitControls(details,layout){
   if(isBasic(r)){
    line.append(name,abbr,mk('span','','Fija'));layout.append(line);return;
   }
-  const remove=btn('Quitar',()=>{if(draft.events.some(e=>e.row===r.id))return say('Esta pieza tiene golpes en el compás. Retíralos primero.');modify(()=>draft.rows.splice(i,1))});
-  remove.setAttribute('aria-label','Quitar '+r.name);
+  const remove=btn(adminKit?'Quitar':'×',()=>{if(draft.events.some(e=>e.row===r.id))return say('Esta pieza tiene golpes en el compás. Retíralos primero.');modify(()=>draft.rows.splice(i,1))});
+  remove.disabled=draft.rows.length===1;remove.setAttribute('aria-label','Quitar '+r.name);
   line.append(name,abbr,remove);layout.append(line);
  });
  const extra=KIT.filter(r=>!draft.rows.some(x=>x.id===r.id));
@@ -68,17 +71,21 @@ function kitControls(details,layout){
  addPiece.disabled=draft.rows.length>=32;
  const saveKit=btn('Guardar mi kit',()=>{
   if(!canEdit()||busy||!prefs()||draft.rows.length>32||!valid(draft))return say('Revisa las filas del kit antes de guardar.');
-  const p=prefs(),previous=p.drumKit,next=clone(draft.rows);
-  p.drumKit=next;
+  const p=prefs(),key=kitKey(),previous=p[key],next=clone(draft.rows);
+  p[key]=next;
   const capture=opening;
   save(false,ok=>{
-   if(!ok&&p.drumKit===next)p.drumKit=previous;
+   if(!ok&&p[key]===next)p[key]=previous;
    if(opening===capture)say(ok?'Kit guardado para esta cuenta en este equipo. Guarda el Sketch para conservar sus golpes.':'No se pudo guardar el kit.');
   });
   renderEditor();
  });
  details.open=!!opening.showKit;
  details.ontoggle=()=>{if(opening&&details.isConnected)opening.showKit=details.open};
+ if(!adminKit){
+  details.append(mk('p','','El kit se aplica a todos tus compases en este equipo. Las piezas retiradas seguirán visibles donde tengan golpes.'),layout,field('Pieza adicional',picker),addPiece,saveKit);
+  return;
+ }
  details.append(mk('p','','Las 8 piezas básicas siempre se muestran. Agrega o quita las demás y guarda tu kit para este equipo. Las piezas retiradas seguirán visibles donde tengan golpes.'),field('Pieza adicional',picker),addPiece,saveKit,layout);
 }
 function rowsFor(s,all=false){
@@ -86,7 +93,7 @@ function rowsFor(s,all=false){
  return s.rows;
 }
 function defaultRows(type){
- if(type==='drums')return clone(KIT.filter(isBasic));
+ if(type==='drums')return clone(adminKit?KIT.filter(isBasic):KIT.slice(0,15));
  if(strings[type])return strings[type].map((n,i)=>row('s'+i,n,i));
  return ['Referencia','Entrada','Corte'].map((n,i)=>row('r'+i,n,i));
 }
@@ -176,7 +183,7 @@ function renderContext(items,key){
  if(!items.length||key===dismissed){hideContext();contextKey=key;return}
  const toggle=$('mqsv-kit-toggle');
  toggle.hidden=!items.some(x=>x.s.instrument==='drums');
- toggle.textContent=prefs()?.compactDrums?'Ver kit completo':'Ocultar extras sin golpes';
+ toggle.textContent=prefs()?.compactDrums?'Ver kit completo':adminKit?'Ocultar extras sin golpes':'Solo piezas usadas';
  toggle.onclick=()=>{
   if(!active()||!prefs())return;
   prefs().compactDrums=!prefs().compactDrums;save(false);
@@ -318,8 +325,8 @@ function init(){
  $('mqsv-remove').onclick=()=>change(()=>{draft.events=draft.events.filter(e=>e.id!==selected);selected=null});
  $('mqsv-dismiss').onclick=()=>{dismissed=contextKey;const k=contextKey;manual=null;hideContext();contextKey=k};
 }
-function authorize(id,role='admin'){if(typeof id!=='string'||KEY!=='compases-v1:'+id)return;account=id;document.documentElement.dataset.sketchVisual=role==='full'?'full':'admin';reset();renderScore();root.MetriqaMusic?.render?.()}
-function revoke(){const wasAdmin=account!==null;account=null;delete document.documentElement.dataset.sketchVisual;close(true);reset();document.querySelectorAll('.mqsv-measure,.mqsv-annotate').forEach(e=>e.remove());if(wasAdmin&&loadedStorage)renderScore();root.MetriqaMusic?.render?.()}
+function authorize(id,role='admin'){if(typeof id!=='string'||KEY!=='compases-v1:'+id)return;if(account!==null&&(account!==id||adminKit!==(role==='admin')))close(true);adminKit=role==='admin';account=id;document.documentElement.dataset.sketchVisual=role==='full'?'full':'admin';reset();renderScore();root.MetriqaMusic?.render?.()}
+function revoke(){const wasAdmin=account!==null;account=null;adminKit=false;delete document.documentElement.dataset.sketchVisual;close(true);reset();document.querySelectorAll('.mqsv-measure,.mqsv-annotate').forEach(e=>e.remove());if(wasAdmin&&loadedStorage)renderScore();root.MetriqaMusic?.render?.()}
 init();
 root.MetriqaSketchVisual=Object.freeze({authorize,revoke,enabled,header,openPulse,frame,reset,trim,hasSketches:t=>!!t?.sketchVisual&&Object.keys(t.sketchVisual).length>0});
 })(typeof globalThis!=='undefined'?globalThis:this);
