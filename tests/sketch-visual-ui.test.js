@@ -60,6 +60,10 @@ get('beat-comment').value='Borrador';g.confirm=()=>false;selector.value='1';sele
 g.confirm=()=>true;selector.value='0';selector.onchange();eq(g.ui.beatDraft.beat,0);eq(get('beat-comment').value,'Original');beatDialog.close();
 S.revoke();eq(score.querySelectorAll('.mqsv-annotate').length,0);score.querySelectorAll('.beat')[18].onclick();ok(!dialog.open);ok(beatDialog.open);ok(get('beat-pulse-field').hidden);eq(g.ui.beatDraft.beat,2);beatDialog.close();
 g.D={prefs:{}};S.authorize('admin','full');eq(html.dataset.sketchVisual,'full');
+ok(S.openPulse(song,8,0));
+eq(get('mqsv-rows').querySelectorAll('.mqsv-row-setting').length,15);
+eq(get('mqsv-rows').querySelectorAll('button').filter(b=>b.textContent==='×').length,15);
+S.revoke();ok(!dialog.open);S.authorize('admin');
 ok(S.openPulse(song,8,0));const rows=get('mqsv-rows');
 const findButton=(host,text)=>host.querySelectorAll('button').find(b=>b.textContent===text);
 eq(rows.querySelectorAll('.mqsv-row-setting').length,8);
@@ -68,7 +72,7 @@ rows.querySelector('select').value='bell';findButton(rows,'Agregar pieza').oncli
 eq(rows.querySelectorAll('.mqsv-row-setting').length,9);
 findButton(rows,'Quitar').onclick();eq(rows.querySelectorAll('.mqsv-row-setting').length,8);
 const extra=rows.querySelector('select');extra.value='china';findButton(rows,'Agregar pieza').onclick();
-findButton(rows,'Guardar mi kit').onclick();eq(g.D.prefs.drumKit.length,9);
+findButton(rows,'Guardar mi kit').onclick();eq(g.D.prefs.adminDrumKit.length,9);
 get('mqsv-close').onclick();S.openPulse(song,7,0);
 eq(get('mqsv-edit-board').querySelectorAll('.mqsv-cell').length,144);
 const mark=get('mqsv-editor-controls').querySelectorAll('select').find(e=>e.children.some(o=>o.value==='flam'));
@@ -83,10 +87,15 @@ get('mqsv-kit-toggle').onclick();eq(cards.querySelectorAll('.mqsv-row').length,1
 g.ui={view:'edit',study:false};
 const old=song.sketchVisual[7];
 old.events[0].row='china';
-g.D.prefs.drumKit=old.rows.filter(r=>r.id==='d6');
+g.D.prefs.adminDrumKit=old.rows.filter(r=>r.id==='d6');
 ok(S.openPulse(song,7,0));eq(rows.querySelectorAll('.mqsv-row-setting').length,9);
 findButton(rows,'Quitar').onclick();eq(rows.querySelectorAll('.mqsv-row-setting').length,9);
 get('mqsv-close').onclick();ok(S.openPulse(song,8,0));eq(rows.querySelectorAll('.mqsv-row-setting').length,8);
 get('mqsv-close').onclick();
-S.revoke();ok(!S.enabled());
+S.revoke();ok(!S.enabled());eq(g.D.prefs.drumKit,undefined);
+S.authorize('admin','full');ok(S.openPulse(song,8,0));eq(rows.querySelectorAll('.mqsv-row-setting').length,15);
+get('mqsv-close').onclick();g.ui={view:'study',study:true};S.header(song,7,true).onclick();
+eq(get('mqsv-kit-toggle').textContent,'Solo piezas usadas');
+get('mqsv-kit-toggle').onclick();eq(cards.querySelectorAll('.mqsv-row').length,3);
+S.revoke();
 console.log(checks+' verificaciones de interfaz simulada y sesión OK');
