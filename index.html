@@ -212,7 +212,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
 </style>
 <link rel="stylesheet" href="./ui3-layout.css?v=20261218-admin">
 <link rel="stylesheet" href="./admin-panel.css?v=20261221-plans">
-<link rel="stylesheet" href="./sketch-visual.css?v=20261223-kit">
+<link rel="stylesheet" href="./sketch-visual.css?v=20261223-basico">
 <link rel="stylesheet" href="./study-score.css?v=20261222-inline-notes">
 <link rel="stylesheet" href="./minimal-interface.css?v=20261222-inline-notes">
 <style>#backup-advanced>summary{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;font-weight:700}#backup-advanced .field{margin:8px 0}#data-settings>button{min-height:44px}</style>
@@ -363,7 +363,7 @@ body.app.study .measure[tabindex]:focus-visible{outline:2px solid var(--active);
   </div>
  </div>
  </div><div class="beatstrip"><div class="beatdots" id="beat-dots" aria-label="Pulsos del compás"></div><span class="status" id="playback-status" role="status">Listo para practicar</span></div>
- <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-kit-toggle" type="button" hidden>Solo piezas usadas</button><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
+ <section id="mqsv-context" aria-label="Sketch Visual" hidden><div class="mqsv-context-head"><strong>Sketch Visual</strong><button id="mqsv-kit-toggle" type="button" hidden>Ocultar extras sin golpes</button><button id="mqsv-dismiss" type="button">Cerrar</button></div><div class="mqsv-cards"></div></section></section>
  <div class="scorebox"><div class="score-heading"><div><strong class="study-score-label">Partitura completa</strong><h3 id="score-title">Partitura</h3><small id="score-subtitle">Selecciona una canción para comenzar</small></div><div class="flex"><button id="study-settings-button" class="study-only" type="button">⚙ Ajustes</button><button id="fullscreen-button" type="button" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span><span class="fullscreen-label"> Pantalla completa</span></button></div></div><div id="score" class="score-inner"><div class="empty">Crea o selecciona una canción desde «Biblioteca y repertorios».</div></div></div>
  <aside id="study-comment-popup" class="study-comment-popup" role="dialog" aria-label="Imagen de estudio" hidden></aside>
  <p class="footnote nonscore edit-only">Las anotaciones se guardan automáticamente en este equipo. Antes de cambiar de dispositivo, comprueba que aparezca «Guardado en la nube».</p>
@@ -1840,7 +1840,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script src="./admin-panel.js?v=20261221-plans"></script>
 <script>
 if(window.MetriqaDevice && !window.MetriqaDevice.phone){
-  document.write('<script src="./sketch-visual.js?v=20261223-kit"><\/script>');
+  document.write('<script src="./sketch-visual.js?v=20261223-basico"><\/script>');
 }
 </script>
 <script src="./firebase-config.js"></script>

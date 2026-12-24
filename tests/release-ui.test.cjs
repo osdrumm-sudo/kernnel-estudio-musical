@@ -32,17 +32,17 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-20261223-kit/);
+  assert.match(sw, /kernnel-shell-20261223-basico/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for(const resource of ['ui-v2.js','design-layout.css']){
     assert.ok(html.includes('./'+resource+'?v=20261223-rep-colors'));
     assert.ok(sw.includes('./'+resource+'?v=20261223-rep-colors'));
   }
-  assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261223-kit'/);
-  assert.ok(html.includes('./sketch-visual.js?v=20261223-kit'));
-  assert.ok(html.includes('./sketch-visual.css?v=20261223-kit'));
-  assert.ok(sw.includes('./sketch-visual.css?v=20261223-kit'));
+  assert.match(sw, /const ADVANCED = \[.*'\.\/sketch-visual\.js\?v=20261223-basico'/);
+  assert.ok(html.includes('./sketch-visual.js?v=20261223-basico'));
+  assert.ok(html.includes('./sketch-visual.css?v=20261223-basico'));
+  assert.ok(sw.includes('./sketch-visual.css?v=20261223-basico'));
   for (const name of ['music-core.js','music-clock.js','metriqa-player-bridge.js','metriqa-player-v02.html']) {
     assert.ok(sw.includes("'./" + name + "'"), name + ' no aparece en la caché PWA');
     assert.ok((name==='metriqa-player-v02.html'?file('metriqa-player-bridge.js'):html).includes('./' + name), name + ' no está enlazado en la aplicación');
