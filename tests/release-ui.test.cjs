@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-20261226-portgroove/);
+  assert.match(sw, /kernnel-shell-20261226-practiland/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for(const resource of ['ui-v2.js','design-layout.css']){

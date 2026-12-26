@@ -12,7 +12,7 @@
  box.addEventListener('change',()=>{
   try{
    if(box.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);
-   notice.textContent=box.checked?'Puedes volver a activarla desde Perfil.':'La portada aparecerá al abrir PortGroove.';
+   notice.textContent=box.checked?'Puedes volver a activarla desde Perfil.':'La portada aparecerá al abrir Practiland.';
   }catch{unavailable()}
  });
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});

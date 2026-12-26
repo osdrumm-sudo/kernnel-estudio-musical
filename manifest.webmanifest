@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "PortGroove Estudio musical",
-  "short_name": "PortGroove",
+  "name": "Practiland Estudio musical",
+  "short_name": "Practiland",
   "description": "Partituras, compases, metronomo y repertorios. Realizado por OSS/26.",
   "start_url": "./index.html",
   "scope": "./",

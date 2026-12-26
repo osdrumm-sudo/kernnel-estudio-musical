@@ -1,4 +1,4 @@
-/* PortGroove · Laboratorio de onboarding: aislado de la sesión musical y de Firebase.
+/* Practiland · Laboratorio de onboarding: aislado de la sesión musical y de Firebase.
    La autorización la proporciona cloud.js tras verificar el acceso administrativo. */
 (function(){
  'use strict';
@@ -32,7 +32,7 @@
   close();
   try{channel=crypto.randomUUID();}catch{channel=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-');}
   frame=document.createElement('iframe');
-  frame.title='PortGroove · Inicio y encuesta (modelos A, B y C)';
+  frame.title='Practiland · Inicio y encuesta (modelos A, B y C)';
   frame.setAttribute('sandbox','allow-scripts');
   frame.setAttribute('allow','autoplay');
   frame.src='./admin-onboarding/index.html?v=20261218-onboarding';
