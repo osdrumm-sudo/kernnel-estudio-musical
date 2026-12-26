@@ -1,3 +1,9 @@
+## 2026-12-26 · Nueva identidad Practiland
+
+- Cambio de marca visible de PortGroove a Practiland en la portada, aplicación, acceso, Sketch, Player, onboarding, invitaciones, demos públicas y manifiesto PWA.
+- Se mantienen las rutas, el dominio actual, las claves de almacenamiento, Firebase, los formatos de respaldo y la plataforma de evaluadores congelada.
+- Renovación de caché PWA y actualización de la guía oficial por separado.
+
 ## 2026-12-26 · Cambio de identidad a PortGroove
 
 - Cambio de marca visible en la portada, aplicación, acceso, Sketch, Player, onboarding administrativo, invitaciones y manifiesto PWA. Se conservan las claves de almacenamiento, formatos de copia, rutas, dominios y Firebase existentes.
