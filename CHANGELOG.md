@@ -1,3 +1,9 @@
+## 2026-12-26 · Cambio de identidad a PortGroove
+
+- Cambio de marca visible en la portada, aplicación, acceso, Sketch, Player, onboarding administrativo, invitaciones y manifiesto PWA. Se conservan las claves de almacenamiento, formatos de copia, rutas, dominios y Firebase existentes.
+- Actualización de manual público por separado. La plataforma de evaluadores queda en mantenimiento congelado, fuera de nuevas integraciones; no se elimina ni se modifican sus datos o permisos.
+- Renovación de la caché de recursos PWA sin tocar los datos del usuario.
+
 ## 2026-12-22 · Demostración de Estudio en la portada
 
 - La portada utiliza una demostración del modo Estudio basada en la paleta Pro y en la partitura de pulsos vigente, con ocho compases de un tema de ejemplo. Desaparece la representación de batería en canvas que no correspondía a la aplicación.
