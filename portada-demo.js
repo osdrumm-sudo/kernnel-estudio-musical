@@ -16,10 +16,8 @@ const song={notas:notes,estudio:{meter:'4/4',bpm:original,accents:[1]}};
 const NOTE4='<svg viewBox="0 0 20 30" aria-hidden="true"><ellipse cx="7" cy="24" rx="6" ry="4.3" transform="rotate(-20 7 24)"/><line x1="12.4" y1="22.5" x2="12.4" y2="3" stroke-width="1.6"/></svg>';
 const measures=[],dots=[],sectionButtons=[],shown=notes.map(()=>true);
 let bpm=original,selected=1,loop=null,plan=null,phase='idle',audio,anchor=0,offset=0,scheduled=0,frame,queue,token=0,stopArmed=false,voices=new Set(),popup=null,aidAnchor=1,lastVisual='';
-let g=document.querySelector('.brand canvas').getContext('2d');g.strokeStyle='#fff8ee';g.lineWidth=8;
-for(const y of [22,45,68]){g.beginPath();g.moveTo(4,y);g.bezierCurveTo(39,y-28,76,y+28,116,y-4);g.stroke()}
-g=document.querySelector('.wave').getContext('2d');g.lineWidth=1.3;g.shadowColor='#ff9828';g.shadowBlur=10;
-for(let i=0;i<46;i++){g.strokeStyle='rgba(255,169,66,'+(.11+.7*(i%11===0))+')';g.beginPath();for(let x=0;x<1800;x+=3)g.lineTo(x,257+Math.sin(x/84+i*.045)*Math.cos(x/191+i*.024)*118+Math.sin(x/51+i*.11)*28);g.stroke()}
+const g=document.querySelector('.wave').getContext('2d');g.lineWidth=1.3;g.shadowColor='#FF4D2E';g.shadowBlur=10;
+for(let i=0;i<46;i++){g.strokeStyle='rgba(255,77,46,'+(.11+.7*(i%11===0))+')';g.beginPath();for(let x=0;x<1800;x+=3)g.lineTo(x,257+Math.sin(x/84+i*.045)*Math.cos(x/191+i*.024)*118+Math.sin(x/51+i*.11)*28);g.stroke()}
 const sectionAt=n=>sections.find(s=>s.from<=n&&n<=s.to);
 for(let n=1;n<=notes.length;n++){
  const section=sectionAt(n),m=el('div','demo-measure');m.tabIndex=0;m.setAttribute('role','button');m.setAttribute('aria-label','Reproducir desde el compás '+n);m.dataset.measure=n;
