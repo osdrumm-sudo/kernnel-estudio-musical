@@ -64,12 +64,12 @@ test('controlador modal selecciona fuente, procesa pulsación única, ignora arr
  }finally{controller.close()}
 });
 
-test('transporte de 66 px, PLAY/STOP visible de 132 px y PWA instalable con nombre Metriqa',()=>{
+test('transporte de 66 px, PLAY/STOP visible de 132 px y PWA instalable con nombre PortGroove',()=>{
  const css=read('study-mode.css'),html=read('index.html'),manifest=JSON.parse(read('manifest.webmanifest'));
  assert.match(css,/--study-control-size:66px/);
  assert.match(css,/\.transport-row button\{min-height:var\(--study-control-size\);min-width:var\(--study-control-size\)/);
  assert.match(css,/\.study-touch-indicator\{[^}]*min-height:132px/);
  assert.match(css,/#study-touch-surface\{position:absolute;inset:0;width:100%;height:100%/);
  assert.match(html,/<strong id="study-touch-action" aria-hidden="true">▶ PLAY<\/strong>/);
- assert.equal(manifest.display,'standalone');assert.equal(manifest.id,'./');assert.equal(manifest.short_name,'Metriqa');
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.id,'./');assert.equal(manifest.short_name,'PortGroove');
 });

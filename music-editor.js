@@ -1,10 +1,10 @@
-/* Metriqa Full - minieditor táctil, primera entrega funcional.
+/* PortGroove Full - minieditor táctil, primera entrega funcional.
    Mantiene intacta la notación antigua; sólo crea datos v2 por acción explícita. */
 (function (root) {
   'use strict';
   if(root.MetriqaDevice?.phone)return;
   const C = root.MetriqaMusicCore || (typeof require === 'function' ? require('./music-core.js') : null);
-  if (!C) throw Error('No se cargó el modelo musical de Metriqa.');
+  if (!C) throw Error('No se cargó el modelo musical de PortGroove.');
   // Mapa fijo de esta entrega. step cuenta espacios de media línea desde la superior.
   const drumMap = Object.freeze([
     {id:'crash',name:'Platillo crash',step:-2,head:'cross'},
@@ -503,7 +503,7 @@
     const scorebox = document.querySelector('.scorebox');
     if (!scorebox) return;
     host = h('section','mqm-panel');host.id='metriqa-mini-editor';
-    host.setAttribute('aria-label','Minieditor Musical de Metriqa');
+    host.setAttribute('aria-label','Minieditor Musical de PortGroove');
     scorebox.parentElement.insertBefore(host,scorebox);
     render();
   }

@@ -1,7 +1,7 @@
 /* Laboratorio administrativo. Estado efímero sin conexión con la biblioteca musical. */
 (function(){
  'use strict';
- const tools=['Metriqa Sketch','Metriqa Player','Estadísticas avanzadas','Metrónomo avanzado','Plantillas'];
+ const tools=['PortGroove Sketch','PortGroove Player','Estadísticas avanzadas','Metrónomo avanzado','Plantillas'];
  const modes={free:'Free',full:'Full',new:'Prueba · 7 días',existing:'Prueba · 60 días',expired:'Full vencido',gift:'Cortesía'};
  const names=['Repertorios','Temas por repertorio','Temas totales','Letras y números por nota'];
  function fresh(){return {mode:'free',day:0,end:null,checked:0,offline:false,limits:{free:[2,4,8,50],full:[0,0,0,0]},used:tools.map(()=>0),demo:-1,selected:[],draft:[],next:0,hits:0,bonus:false}}
