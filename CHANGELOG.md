@@ -1,3 +1,8 @@
+## 2026-12-26 · Identidad oficial de Practiland
+
+- Incorporación de los logotipos entregados por el propietario, iconos PWA, favicon, portada, acceso, menú, Sketch, Player, demos y onboarding; variantes de alto contraste y colores de marca aplicados sin alterar las paletas de práctica.
+- Se preservan rutas, almacenamiento, Firebase y comportamiento musical. Evaluadores congelados.
+
 ## 2026-12-26 · Nueva identidad Practiland
 
 - Cambio de marca visible de PortGroove a Practiland en la portada, aplicación, acceso, Sketch, Player, onboarding, invitaciones, demos públicas y manifiesto PWA.

@@ -32,7 +32,7 @@ test('colores por módulo respetan los modos oscuro y alto contraste', () => {
 
 test('la PWA versiona su caché y precarga módulos avanzados únicamente en dispositivos compatibles', () => {
   const sw = file('sw.js');
-  assert.match(sw, /kernnel-shell-20261226-practiland/);
+  assert.match(sw, /kernnel-shell-20261226-practiland-brand-v2/);
   assert.ok(sw.includes('if(!self.MetriqaDevice.phone) SHELL.push(...ADVANCED)'));
   assert.ok(html.includes('device-capabilities.js'));
   for(const resource of ['ui-v2.js','design-layout.css']){
@@ -143,4 +143,20 @@ test('respaldo opcional, recuperación y tutorial sin recordatorios periódicos'
  assert.ok(html.includes("downloadJSON(D,"));
  assert.ok(html.includes("JSON.parse(await file.text())"));
  assert.ok(html.includes("$('import-mode').value='merge'"));
+});
+
+
+test('identidad Practiland oficial y recursos de marca disponibles sin conexión', () => {
+  const brand=file('brand/identity.css'), welcome=file('bienvenida.html'), sw=file('sw.js');
+  for (const hex of ['#0E1116','#FF4D2E','#2563EB','#0F766E','#64748B']) assert.ok(brand.includes(hex));
+  for (const p of ['brand/identity.css','brand/practiland_logo_horizontal_transparente.webp','brand/practiland_app_icon.webp','icons/icon-maskable-512.png','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png']) {
+    assert.ok(fs.existsSync(path.join(root,p)),p);
+    assert.ok(sw.includes('./'+p),p);
+  }
+  assert.ok(html.includes('practiland_logo_horizontal_transparente.webp'));
+  assert.ok(welcome.includes('practiland_logo_horizontal_transparente.webp'));
+  assert.ok(!welcome.includes('<canvas width="120" height="90"></canvas>'));
+  assert.ok(!file('portada-demo.js').includes('.brand canvas'));
+  const manifest=JSON.parse(file('manifest.webmanifest'));
+  assert.ok(manifest.icons.some(i=>i.purpose==='maskable' && i.src.endsWith('icon-maskable-512.png')));
 });

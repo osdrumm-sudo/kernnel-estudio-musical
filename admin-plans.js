@@ -54,7 +54,7 @@
   const html=[
    '<h3>Planes y suscripciones</h3><p>Simulación de sesión · Sin cobros ni cambios en cuentas reales.</p>',
    '<label>Escenario de prueba<select data-scenario>'+Object.entries(modes).filter(([k])=>k!=='gift'||s.mode==='gift').map(([k,v])=>'<option value="'+k+'" '+(s.mode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>',
-   '<div class="plan-summary"><strong>'+status+'</strong> · Día '+s.day+
+   '<div class="plan-summary" data-brand-plan="'+(a.full?'full':'free')+'"><strong>'+status+'</strong> · Día '+s.day+
    (s.end!==null&&!a.expired?' · Quedan '+(s.end-s.day)+' días':'')+
    '<p>'+(a.verify?'Conecta para revalidar Full. Tu biblioteca se conserva.':a.full?'Bloqueo táctil con clic y audio en dispositivos compatibles.':'Bloqueo táctil con metrónomo.')+'</p>'+
    (a.full&&s.offline?'<p>Revalidación en '+(15-s.day+s.checked)+' días.</p>':'')+'</div>',
